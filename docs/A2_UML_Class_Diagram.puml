@@ -1,0 +1,169 @@
+@startuml
+title Scenario.mine Class Diagram - Kopitiam Ordering Agent (G26)
+'https://plantuml.com/class-diagram
+
+interface ScenarioModule {
+    +scenario(): Scenario
+    +tools(): List<Object>
+    +inputGuardrails(): List<InputGuardrail>
+    +outputGuardrails(): List<OutputGuardrail>
+    +structuredActionLabel(): String
+    +defaultUserId(): String
+    +dataFiles(): List<Path>
+    +runStructured(userId, userText): StructuredResult
+    }
+
+class MyScenarioModule {
+  -profile: GroupProfile {readOnly}
+  -dataDir: Path {readOnly}
+  -runtimeDir: Path {readOnly}
+  -model: ChatModel {readOnly}
+  -trace: TraceLogger {readOnly}
+  -clock: Clock {readOnly}
+  +MyScenarioModule(profile: GroupProfile, dataDir: Path, runtimeDir: Path, model: ChatModel, trace: TraceLogger, clock: Clock)
+  +scenario(): Scenario
+  +tools(): List<Object>
+  +inputGuardrails(): List<InputGuardrail>
+  +outputGuardrails(): List<OutputGuardrail>
+  +structuredActionLabel(): String
+  +defaultUserId(): String
+  +dataFiles(): List<Path>
+  +runStructured(userId: String, userText: String): StructuredResult
+}
+
+class KopitiamRules <<record>> {
+  +freeToastThresholdSen: int {readOnly}
+  +rushHourTehTarikCap: int {readOnly}
+  +rushHourEndMinute: int {readOnly}
+  +serviceChargePercent: int {readOnly}
+  +{static} TEH_TARIK: String
+  +{static} KAYA_TOAST: String
+  +{static} CONTAINER_FEE_SEN: int
+  +{static} TREAT_START_MINUTE: int
+  +{static} TREAT_END_MINUTE: int
+  +{static} from(profile): KopitiamRules
+}
+
+class MenuItem <<record>> {
+  +code: String {readOnly}
+  +name: String {readOnly}
+  +category: String {readOnly}
+  +priceSen: int {readOnly}
+  +allergens: List<String> {readOnly}
+  +available: boolean {readOnly}
+  +isDrink(): boolean
+}
+
+class OrderRequest <<record>> {
+  +dineIn: boolean {readOnly}
+  +customerName: String {readOnly}
+}
+
+class OrderLine <<record>> {
+  +itemCode: String {readOnly}
+  +quantity: int {readOnly}
+}
+
+class Quote <<record>> {
+  +subtotalSen: long {readOnly}
+  +freeToastApplied: boolean {readOnly}
+  +serviceChargeSen: long {readOnly}
+  +containerFeeSen: long {readOnly}
+  +unroundedSen: long {readOnly}
+  +totalSen: long {readOnly}
+  +dineIn: boolean {readOnly}
+  +describe(): String
+}
+
+class Line <<record>> {
+  +code: String {readOnly}
+  +name: String {readOnly}
+  +quantity: int {readOnly}
+  +unitSen: long {readOnly}
+  +lineSen: long {readOnly}
+}
+
+class MyKopitiamService {
+  -clock: Clock {readOnly}
+  +MyKopitiamService(menu: List<MenuItem>, rules: KopitiamRules, clock: Clock)
+  +menu(): List<MenuItem>
+  +find(code: String): MenuItem
+  +search(keyword: String): List<MenuItem>
+  +{static} parseItems(items: String): List<OrderLine>
+  +quote(requested: List<OrderLine>, dineIn: boolean): Quote
+}
+
+abstract class RuleViolationException {
+  -ruleId: String {readOnly}
+  +RuleViolationException(ruleId: String, message: String)
+  +ruleId(): String
+}
+
+class RushHourLimitException extends RuleViolationException {
+  +RushHourLimitException(requested: int, cap: int, until: String)
+}
+class UnknownMenuItemException extends RuleViolationException {
+  +UnknownMenuItemException(code: String)
+}
+class ItemUnavailableException extends RuleViolationException {
+  +ItemUnavailableException(item: MenuItem)
+}
+class InvalidQuantityException extends RuleViolationException {
+  +InvalidQuantityException(code: String, qty: int)
+}
+class OrderFormatException extends RuleViolationException {
+  +OrderFormatException(fragment: String)
+}
+
+class MyKopitiamTools {
+  -clock: Clock {readOnly}
+  +MyKopitiamTools(service: MyKopitiamService, orders: JsonStore, clock: Clock)
+  +searchMenu(keyword: String): String
+  +checkAllergens(itemCode: String): String
+  +quoteOrder(items: String, dineIn: boolean): String
+  +explainPromotion(items: String): String
+  +placeOrder(items: String, dineIn: boolean, customerName: String): String
+  +checkOrderStatus(orderId: String): String
+}
+
+interface OrderExtractor {
+  +extract(text: String, menu: String): OrderRequest
+}
+
+interface OutputGuardrail {
+  + validate(responseFromLLM : AiMessage) : OutputGuardrailResult
+}
+
+class MyOutputGuardrail implements OutputGuardrail {
+  - trace : TraceLogger {readOnly}
+  + MyOutputGuardrail(trace : TraceLogger)
+  + validate(responseFromLLM : AiMessage) : OutputGuardrailResult
+}
+
+' Relationships
+MyScenarioModule ..|> ScenarioModule
+
+MyScenarioModule --> "1" MyKopitiamService : - service
+MyScenarioModule --> "1" MyKopitiamTools : - tools
+MyScenarioModule --> "1" MyOutputGuardrail : - guardrail
+MyScenarioModule --> "1" OrderExtractor : - extractor
+
+MyKopitiamTools --> "1" MyKopitiamService : - service
+
+MyKopitiamService --> "0..*" MenuItem : - menuByCode
+MyKopitiamService --> "1" KopitiamRules : - rules
+MyKopitiamService ..> Quote : <<creates>>
+MyKopitiamService ..> OrderLine : <<uses>>
+MyKopitiamService ..> RushHourLimitException : <<throws>>
+MyKopitiamService ..> UnknownMenuItemException : <<throws>>
+MyKopitiamService ..> ItemUnavailableException : <<throws>>
+MyKopitiamService ..> InvalidQuantityException : <<throws>>
+MyKopitiamService ..> OrderFormatException : <<throws>>
+
+OrderExtractor ..> OrderRequest : <<creates>>
+OrderRequest *-- "1..*" OrderLine : contains
+Quote *-- "1..*" Line : contains
+
+MyOutputGuardrail ..> MenuItem : <<uses>>
+
+@enduml
