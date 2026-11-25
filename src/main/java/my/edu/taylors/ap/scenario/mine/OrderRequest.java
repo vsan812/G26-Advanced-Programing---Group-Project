@@ -1,4 +1,4 @@
-package my.edu.taylors.ap.scenario.kopitiam;
+package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.model.output.structured.Description;
 

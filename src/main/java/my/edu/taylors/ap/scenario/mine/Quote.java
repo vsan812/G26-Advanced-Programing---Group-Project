@@ -1,4 +1,4 @@
-package my.edu.taylors.ap.scenario.kopitiam;
+package my.edu.taylors.ap.scenario.mine;
 
 import my.edu.taylors.ap.scenario.common.Money;
 

@@ -10,7 +10,7 @@ interface ScenarioModule {
     +structuredActionLabel(): String
     +defaultUserId(): String
     +dataFiles(): List<Path>
-    +runStructured(userId, userText): StructuredResult
+    +runStructured(userId: String, userText: String): StructuredResult
     }
 
 class MyScenarioModule {
@@ -20,7 +20,7 @@ class MyScenarioModule {
   -model: ChatModel {readOnly}
   -trace: TraceLogger {readOnly}
   -clock: Clock {readOnly}
-  +MyScenarioModule(profile: GroupProfile, dataDir: Path, runtimeDir: Path, model: ChatModel, trace: TraceLogger, clock: Clock)
+  +<<create>> MyScenarioModule(profile: GroupProfile, dataDir: Path, runtimeDir: Path, model: ChatModel, trace: TraceLogger, clock: Clock)
   +scenario(): Scenario
   +tools(): List<Object>
   +inputGuardrails(): List<InputGuardrail>
@@ -31,7 +31,7 @@ class MyScenarioModule {
   +runStructured(userId: String, userText: String): StructuredResult
 }
 
-class KopitiamRules <<record>> {
+class MyKopitiamRules <<record>> {
   +freeToastThresholdSen: int {readOnly}
   +rushHourTehTarikCap: int {readOnly}
   +rushHourEndMinute: int {readOnly}
@@ -41,7 +41,8 @@ class KopitiamRules <<record>> {
   +{static} CONTAINER_FEE_SEN: int
   +{static} TREAT_START_MINUTE: int
   +{static} TREAT_END_MINUTE: int
-  +{static} from(profile): KopitiamRules
+  +«create» MyKopitiamRules(freeToastThresholdSen: int, rushHourTehTarikCap: int, rushHourEndMinute: int, serviceChargePercent: int)
+  +{static} from(profile: GroupProfile): MyKopitiamRules
 }
 
 class MenuItem <<record>> {
@@ -51,17 +52,20 @@ class MenuItem <<record>> {
   +priceSen: int {readOnly}
   +allergens: List<String> {readOnly}
   +available: boolean {readOnly}
+  +«create» MenuItem(code: String, name: String, category: String, priceSen: int, allergens: List<String>, available: boolean)
   +isDrink(): boolean
 }
 
 class OrderRequest <<record>> {
   +dineIn: boolean {readOnly}
   +customerName: String {readOnly}
+  +«create» OrderRequest(lines: List<OrderLine>, dineIn: boolean, customerName: String)
 }
 
 class OrderLine <<record>> {
   +itemCode: String {readOnly}
   +quantity: int {readOnly}
+  +«create» OrderLine(itemCode: String, quantity: int)
 }
 
 class Quote <<record>> {
@@ -72,6 +76,7 @@ class Quote <<record>> {
   +unroundedSen: long {readOnly}
   +totalSen: long {readOnly}
   +dineIn: boolean {readOnly}
+  +«create» Quote(lines: List<Line>, subtotalSen: long, freeToastApplied: boolean, serviceChargeSen: long, containerFeeSen: long, unroundedSen: long, totalSen: long, dineIn: boolean)
   +describe(): String
 }
 
@@ -81,11 +86,24 @@ class Line <<record>> {
   +quantity: int {readOnly}
   +unitSen: long {readOnly}
   +lineSen: long {readOnly}
+  +«create» Line(code: String, name: String, quantity: int, unitSen: long, lineSen: long)
+}
+
+class PlacedOrder <<record>> {
+  +orderId: String {readOnly}
+  +customerName: String {readOnly}
+  +items: String {readOnly}
+  +dineIn: boolean {readOnly}
+  +totalSen: long {readOnly}
+  +placedAt: String {readOnly}
+  +«create» PlacedOrder(orderId: String, customerName: String, items: String, dineIn: boolean, totalSen: long, placedAt: String)
 }
 
 class MyKopitiamService {
+  -menuByCode: Map<String, MenuItem> {readOnly}
+  -rules: MyKopitiamRules {readOnly}
   -clock: Clock {readOnly}
-  +MyKopitiamService(menu: List<MenuItem>, rules: KopitiamRules, clock: Clock)
+  +«create» MyKopitiamService(menu: List<MenuItem>, rules: MyKopitiamRules, clock: Clock)
   +menu(): List<MenuItem>
   +find(code: String): MenuItem
   +search(keyword: String): List<MenuItem>
@@ -93,36 +111,43 @@ class MyKopitiamService {
   +quote(requested: List<OrderLine>, dineIn: boolean): Quote
 }
 
-abstract class RuleViolationException {
+
+class RuleViolationException {
   -ruleId: String {readOnly}
-  +RuleViolationException(ruleId: String, message: String)
+  +<<create>> RuleViolationException(ruleId: String, message: String)
   +ruleId(): String
 }
 
+class MyKopitiamExceptions <<leaf>> {
+  -«create» MyKopitiamExceptions()
+}
+
 class RushHourLimitException extends RuleViolationException {
-  +RushHourLimitException(requested: int, cap: int, until: String)
+  +<<create>> RushHourLimitException(requested: int, cap: int, until: String)
 }
 class UnknownMenuItemException extends RuleViolationException {
-  +UnknownMenuItemException(code: String)
+  +<<create>> UnknownMenuItemException(code: String)
 }
 class ItemUnavailableException extends RuleViolationException {
-  +ItemUnavailableException(item: MenuItem)
+  +<<create>> ItemUnavailableException(item: MenuItem)
 }
 class InvalidQuantityException extends RuleViolationException {
-  +InvalidQuantityException(code: String, qty: int)
+  +<<create>> InvalidQuantityException(code: String, qty: int)
 }
 class OrderFormatException extends RuleViolationException {
-  +OrderFormatException(fragment: String)
+  +<<create>> OrderFormatException(fragment: String)
 }
 
 class MyKopitiamTools {
+  -service: MyKopitiamService {readOnly}
+  -orders: JsonStore<PlacedOrder> {readOnly}
   -clock: Clock {readOnly}
-  +MyKopitiamTools(service: MyKopitiamService, orders: JsonStore, clock: Clock)
+  +«create» MyKopitiamTools(service: MyKopitiamService, orders: JsonStore<PlacedOrder>, clock: Clock)
   +searchMenu(keyword: String): String
-  +checkAllergens(itemCode: String): String
+  +getAllergens(itemCode: String): String
   +quoteOrder(items: String, dineIn: boolean): String
-  +explainPromotion(items: String): String
   +placeOrder(items: String, dineIn: boolean, customerName: String): String
+  +explainPromotion(items: String): String
   +checkOrderStatus(orderId: String): String
 }
 
@@ -131,27 +156,58 @@ interface OrderExtractor {
 }
 
 interface OutputGuardrail {
-  + validate(responseFromLLM : AiMessage) : OutputGuardrailResult
-}
+   +validate(responseFromLLM: AiMessage): OutputGuardrailResult
+ }
+
 
 class MyOutputGuardrail implements OutputGuardrail {
   - trace : TraceLogger {readOnly}
-  + MyOutputGuardrail(trace : TraceLogger)
+  +<<create>> MyOutputGuardrail(trace : TraceLogger)
   + validate(responseFromLLM : AiMessage) : OutputGuardrailResult
 }
 
+interface InputGuardrail {
+  +validate(request: InputGuardrailRequest): InputGuardrailResult
+  +validate(userMessage: UserMessage): InputGuardrailResult
+}
+
+class ScopeInputGuardrail implements InputGuardrail {
+  +{static} MAX_CHARS: int
+  -trace: TraceLogger {readOnly}
+  +<<create>> ScopeInputGuardrail(trace: TraceLogger)
+  +validate(request: InputGuardrailRequest): InputGuardrailResult
+  +validate(userMessage: UserMessage): InputGuardrailResult
+}
+
+class "JsonStore<T>" as JsonStore <<leaf>> {
+  -file: Path {readOnly}
+  -listType: Type {readOnly}
+  -<<create>> JsonStore(file: Path, listType: Type)
+  +{static} of(file: Path, elementType: Class<T>): JsonStore<T>
+  +{static} seeded(seed: Path, live: Path, elementType: Class<T>): JsonStore<T>
+  +file(): Path
+  +findAll(): List<T>
+  +findWhere(filter: Predicate<? super T>): List<T>
+  +saveAll(items: List<T>): void
+  +append(item: T): void
+}
 ' Relationships
 MyScenarioModule ..|> ScenarioModule
 
 MyScenarioModule --> "1" MyKopitiamService : - service
 MyScenarioModule --> "1" MyKopitiamTools : - tools
-MyScenarioModule --> "1" MyOutputGuardrail : - guardrail
 MyScenarioModule --> "1" OrderExtractor : - extractor
+MyScenarioModule ..> MyOutputGuardrail : <<creates>>
+MyScenarioModule ..> ScopeInputGuardrail : <<creates>>
+MyScenarioModule ..> MyKopitiamRules : <<creates>>
+MyScenarioModule ..> JsonStore : <<uses>>
 
 MyKopitiamTools --> "1" MyKopitiamService : - service
+MyKopitiamTools --> "1" JsonStore : - orders
+MyKopitiamTools +-- PlacedOrder
 
 MyKopitiamService --> "0..*" MenuItem : - menuByCode
-MyKopitiamService --> "1" KopitiamRules : - rules
+MyKopitiamService --> "1" MyKopitiamRules : - rules
 MyKopitiamService ..> Quote : <<creates>>
 MyKopitiamService ..> OrderLine : <<uses>>
 MyKopitiamService ..> RushHourLimitException : <<throws>>
@@ -160,10 +216,19 @@ MyKopitiamService ..> ItemUnavailableException : <<throws>>
 MyKopitiamService ..> InvalidQuantityException : <<throws>>
 MyKopitiamService ..> OrderFormatException : <<throws>>
 
+MyKopitiamExceptions +-- RushHourLimitException
+MyKopitiamExceptions +-- UnknownMenuItemException
+MyKopitiamExceptions +-- ItemUnavailableException
+MyKopitiamExceptions +-- InvalidQuantityException
+MyKopitiamExceptions +-- OrderFormatException
+
 OrderExtractor ..> OrderRequest : <<creates>>
 OrderRequest *-- "1..*" OrderLine : contains
 Quote *-- "1..*" Line : contains
 
 MyOutputGuardrail ..> MenuItem : <<uses>>
+
+JsonStore ..> MenuItem : <<deserializes>>
+JsonStore ..> PlacedOrder : <<serializes>>
 
 @enduml
