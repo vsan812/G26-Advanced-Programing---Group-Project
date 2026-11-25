@@ -109,6 +109,14 @@ class MyKopitiamService {
   +search(keyword: String): List<MenuItem>
   +{static} parseItems(items: String): List<OrderLine>
   +quote(requested: List<OrderLine>, dineIn: boolean): Quote
+  -validateAndMergeLines(requested: List<OrderLine>): Map<String, Integer>
+  -checkRushHourCap(qty: Map<String, Integer>, minute: int, weekday: boolean): void
+  -buildLines(qty: Map<String, Integer>): List<Line>
+  -calculateSubtotal(lines: List<Line>): long
+  -countDrinkUnits(lines: List<Line>): int
+  -applyAfternoonTreat(lines: List<Line>, minute: int, subtotal: long): boolean
+  -calculateServiceCharge(subtotal: long, dineIn: boolean): long
+  -calculateContainerFee(drinkUnits: int, dineIn: boolean): long
 }
 
 
