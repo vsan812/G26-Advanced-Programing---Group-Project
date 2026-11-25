@@ -1,18 +1,13 @@
 package my.edu.taylors.ap.scenario.mine;
 
-import my.edu.taylors.ap.scenario.common.RuleViolationException;
-import my.edu.taylors.ap.scenario.kopitiam.KopitiamExceptions;
-import my.edu.taylors.ap.scenario.kopitiam.KopitiamRules;
-import my.edu.taylors.ap.scenario.mine.*;
-import my.edu.taylors.ap.scenario.mine.MenuItem;
 import my.edu.taylors.ap.config.HouseRules;
 import my.edu.taylors.ap.scenario.common.Money;
+import my.edu.taylors.ap.scenario.common.RuleViolationException;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.InvalidQuantityException;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.ItemUnavailableException;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.OrderFormatException;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.RushHourLimitException;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.UnknownMenuItemException;
-import my.edu.taylors.ap.scenario.mine.OrderRequest.OrderLine;
 
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -90,9 +85,34 @@ public class MyKopitiamService {
         }
         return lines;
     }
-    /** Applies house rules K1-K4 and returns the priced order. */
     public Quote quote(List<OrderRequest.OrderLine> requested, boolean dineIn) throws RuleViolationException {
-        // 1. Validate and merge duplicate codes (e.g. "D01x1, D01x2" -> D01 x3)
+        Map<String, Integer> qty = validateAndMergeLines(requested);
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        int minute = now.getHour() * 60 + now.getMinute();
+        boolean weekday = now.getDayOfWeek().getValue() <= DayOfWeek.FRIDAY.getValue();
+
+        checkRushHourCap(qty, minute, weekday);
+
+        List<Quote.Line> lines = buildLines(qty);
+        long subtotal = calculateSubtotal(lines);
+
+        boolean treat = applyAfternoonTreat(lines, minute, subtotal);
+
+        int drinkUnits = countDrinkUnits(lines);
+        long serviceCharge = calculateServiceCharge(subtotal, dineIn);
+        long containers = calculateContainerFee(drinkUnits, dineIn);
+
+        // K4: round the final total to the nearest 5 sen
+        long unrounded = subtotal + serviceCharge + containers;
+        long total = Money.roundToNearest5Sen(unrounded);
+
+        return new Quote(List.copyOf(lines), subtotal, treat, serviceCharge, containers, unrounded, total, dineIn);
+    }
+
+    /** Step 1: check every line is valid, then merge duplicate codes together. */
+    private Map<String, Integer> validateAndMergeLines(List<OrderRequest.OrderLine> requested)
+            throws UnknownMenuItemException, ItemUnavailableException, InvalidQuantityException {
         Map<String, Integer> qty = new LinkedHashMap<>();
         for (OrderRequest.OrderLine l : requested) {
             MenuItem item = find(l.itemCode());
@@ -104,47 +124,79 @@ public class MyKopitiamService {
             }
             qty.merge(item.code(), l.quantity(), Integer::sum);
         }
-        LocalDateTime now = LocalDateTime.now(clock);
-        int minute = now.getHour() * 60 + now.getMinute();
-        boolean weekday = now.getDayOfWeek().getValue() <= DayOfWeek.FRIDAY.getValue();
+        return qty;
+    }
 
-        // 2. K2 rush-hour cap
-        int tehTarik = qty.getOrDefault(KopitiamRules.TEH_TARIK, 0);
-        if (weekday && minute < rules.rushHourEndMinute() && tehTarik > rules.rushHourTehTarikCap()) {
+    /** Step 2: K2 - reject the order if too many Teh Tarik (6) during weekday rush hour (Mon_Fri before 08:45). */
+    private void checkRushHourCap(Map<String, Integer> qty, int minute, boolean weekday)
+            throws RushHourLimitException {
+        int tehTarik = qty.getOrDefault(MyKopitiamRules.TEH_TARIK, 0);
+        boolean isRushHour = weekday && minute < rules.rushHourEndMinute();
+        if (isRushHour && tehTarik > rules.rushHourTehTarikCap()) {
             throw new RushHourLimitException(tehTarik, rules.rushHourTehTarikCap(),
                     HouseRules.clock(rules.rushHourEndMinute()));
         }
+    }
 
-        // 3. Subtotal
+    /** Step 3: turn the quantity map into priced receipt lines. */
+    private List<Quote.Line> buildLines(Map<String, Integer> qty) {
         List<Quote.Line> lines = new ArrayList<>();
-        long subtotal = 0;
-        int drinkUnits = 0;
         for (Map.Entry<String, Integer> e : qty.entrySet()) {
             MenuItem item = menuByCode.get(e.getKey());
             long lineSen = (long) item.priceSen() * e.getValue();
-            subtotal += lineSen;
-            if (item.isDrink()) {
-                drinkUnits += e.getValue();
-            }
             lines.add(new Quote.Line(item.code(), item.name(), e.getValue(), item.priceSen(), lineSen));
         }
-
-        // 4. K1 afternoon treat (free item does not change the subtotal)
-        boolean treat = minute >= KopitiamRules.TREAT_START_MINUTE && minute < KopitiamRules.TREAT_END_MINUTE
-                && subtotal >= rules.freeToastThresholdSen();
-        if (treat) {
-            MenuItem toast = find(KopitiamRules.KAYA_TOAST);
-            lines.add(new Quote.Line(toast.code(), toast.name() + " (K1 treat)", 1, 0, 0));
-        }
-
-        // 5. K3 charges
-        long service = dineIn ? Money.percentOf(subtotal, rules.serviceChargePercent()) : 0;
-        long containers = dineIn ? 0 : (long) KopitiamRules.CONTAINER_FEE_SEN * drinkUnits;
-
-        // 6. K4 rounding
-        long unrounded = subtotal + service + containers;
-        return new Quote(List.copyOf(lines), subtotal, treat, service, containers, unrounded,
-                Money.roundToNearest5Sen(unrounded), dineIn);
+        return lines;
     }
 
+    /** Adds up every line's price to get the subtotal. */
+    private long calculateSubtotal(List<Quote.Line> lines) {
+        long subtotal = 0;
+        for (Quote.Line line : lines) {
+            subtotal += line.lineSen();
+        }
+        return subtotal;
+    }
+
+
+    /** Step 4: K1 - add a free Kaya Toast line if the afternoon-treat conditions are met. */
+    private boolean applyAfternoonTreat(List<Quote.Line> lines, int minute, long subtotal)
+            throws UnknownMenuItemException {
+        boolean treat = minute >= MyKopitiamRules.TREAT_START_MINUTE
+                && minute < MyKopitiamRules.TREAT_END_MINUTE
+                && subtotal >= rules.freeToastThresholdSen();
+        if (treat) {
+            MenuItem toast = find(MyKopitiamRules.KAYA_TOAST);
+            lines.add(new Quote.Line(toast.code(), toast.name() + " (K1 treat)", 1, 0, 0));
+        }
+        return treat;
+    }
+
+    /** Counts how many drink units are in the order (needed for the takeaway container fee). */
+    private int countDrinkUnits(List<Quote.Line> lines) {
+        int drinkUnits = 0;
+        for (Quote.Line line : lines) {
+            MenuItem item = menuByCode.get(line.code());
+            if (item.isDrink()) {
+                drinkUnits += line.quantity();
+            }
+        }
+        return drinkUnits;
+    }
+
+    /** Step 5a: K3 - dine-in pays a service charge percentage on the subtotal. */
+    private long calculateServiceCharge(long subtotal, boolean dineIn) {
+        if (dineIn) {
+            return Money.percentOf(subtotal, rules.serviceChargePercent());
+        }
+        return 0;
+    }
+
+    /** Step 5b: K3 - takeaway pays a flat fee per drink container instead. */
+    private long calculateContainerFee(int drinkUnits, boolean dineIn) {
+        if (dineIn) {
+            return 0;
+        }
+        return (long) MyKopitiamRules.CONTAINER_FEE_SEN * drinkUnits;
+    }
 }
