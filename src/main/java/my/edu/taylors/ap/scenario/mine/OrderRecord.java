@@ -13,6 +13,8 @@ public record OrderRecord(
         String status,
         String orderTime) {
 
+    public static final String STATUS_RECEIVED = "RECEIVED";
+
     public OrderRecord {
         if (tableNumber == null || tableNumber.isBlank()) {
             throw new IllegalArgumentException("Customer must choose a table or TAKEAWAY first");
