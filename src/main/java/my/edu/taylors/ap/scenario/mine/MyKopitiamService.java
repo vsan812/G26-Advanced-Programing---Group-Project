@@ -199,4 +199,51 @@ public class MyKopitiamService {
         }
         return (long) MyKopitiamRules.CONTAINER_FEE_SEN * drinkUnits;
     }
+
+    /** Only calculates the subtotal for a set of items, without enforcing K2/K3/K4
+        it is used when only when checking promotion eligibility, not placing an order. */
+    public long calculateSubtotalOnly(List<OrderRequest.OrderLine> requested) throws RuleViolationException {
+        Map<String, Integer> qty = validateAndMergeLines(requested);
+        List<Quote.Line> lines = buildLines(qty);
+        return calculateSubtotal(lines);
+    }
+
+    /** K1 - describe the afternoon treat promotion status for a given subtotal. */
+    public String describePromotionStatus(long subtotal) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        int minute = now.getHour() * 60 + now.getMinute();
+        boolean withinWindow = minute >= MyKopitiamRules.TREAT_START_MINUTE && minute < MyKopitiamRules.TREAT_END_MINUTE;
+
+        if (!withinWindow) {
+            return "The afternoon treat promotion runs 15:00-17:59 only. It is not active right now.";
+        }
+        if (subtotal >= rules.freeToastThresholdSen()) {
+            return "Good news! Your current subtotal of " + Money.rm(subtotal)
+                    + " already qualifies for ONE free Kaya Toast (afternoon treat, 15:00-17:59).";
+        }
+        return "The afternoon treat is active now (15:00-17:59). Spend "
+                + Money.rm(rules.freeToastThresholdSen()) + " or more to get a free Kaya Toast. "
+                + "Your current subtotal is " + Money.rm(subtotal) + ".";
+    }
+
+    private static final long MAX_REMINDER_GAP_SEN = 500; // RM5.00
+
+    /** K1 - returns a reminder message ONLY if the customer is within RM5 of the free toast threshold
+        and the afternoon window is active; returns null otherwise (no reminder needed). */
+    public String checkPromotionReminder(long subtotal) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        int minute = now.getHour() * 60 + now.getMinute();
+        boolean withinWindow = minute >= MyKopitiamRules.TREAT_START_MINUTE && minute < MyKopitiamRules.TREAT_END_MINUTE;
+
+        if (!withinWindow) {
+            return null;
+        }
+        long remaining = rules.freeToastThresholdSen() - subtotal;
+        boolean withinReminderGap = remaining > 0 && remaining <= MAX_REMINDER_GAP_SEN;
+        if (!withinReminderGap) {
+            return null;
+        }
+        return "You're only " + Money.rm(remaining) + " away from a free Kaya Toast! "
+                + "Add a bit more to your order before 18:00 to qualify.";
+    }
 }
