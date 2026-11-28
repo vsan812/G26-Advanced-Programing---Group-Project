@@ -90,7 +90,7 @@ class MyServiceTest {
         // Check: weekday (true) AND 524 < 525 (true) AND 7 > 6 (true) -> throws RushHourLimitException
         MyKopitiamService s = serviceAt("2026-11-24T08:44");
         assertThrows(RushHourLimitException.class, //parameter 1: Expected error
-                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false)); //parameter 2: Code to run
+                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7,"")), false)); //parameter 2: Code to run
     }
 
 
@@ -100,7 +100,7 @@ class MyServiceTest {
         // Time: 08:45 -> (8 x 60) + 45 = 525 min; cutoff = 525 min
         // Check: weekday (true) AND 525 < 525 (false) -> cap no longer applies, order proceeds
         MyKopitiamService s = serviceAt("2026-11-24T08:45");
-        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false)); // only 1 parameter as there is no error
+        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7,"")), false)); // only 1 parameter as there is no error
     }
 
     //Case 2: Exactly at the maximum quantity
@@ -110,7 +110,7 @@ class MyServiceTest {
         // Time: 08:00 -> (8 x 60) + 0 = 480 min (< 525 min cutoff)
         // Check: weekday (true) AND 480 < 525 (true) AND 6 > 6 (false) -> allowed at exact cap
         MyKopitiamService s = serviceAt("2026-11-26T08:00");
-        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 6)), false));
+        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 6,"")), false));
     }
 
     @Test
@@ -120,7 +120,7 @@ class MyServiceTest {
         // Check: weekday (true) AND 480 < 525 (true) AND 7 > 6 (true) -> throws RushHourLimitException
         MyKopitiamService s = serviceAt("2026-11-26T08:00");
         assertThrows(RushHourLimitException.class,
-                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false));
+                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7,"")), false));
     }
 
     @Test
@@ -156,7 +156,7 @@ class MyServiceTest {
         // Time: 10:00 (outside K1 window), dineIn = false, 1 x F03 (180 sen), drinkUnits = 0
         // Calculation: service = 0 sen, containerFee = 20 x 0 = 0 sen
         MyKopitiamService s = serviceAt("2026-11-26T10:00");
-        Quote q = s.quote(List.of(new OrderRequest.OrderLine("F03", 1)), false);
+        Quote q = s.quote(List.of(new OrderRequest.OrderLine("F03", 1,"")), false);
         assertEquals(0, q.serviceChargeSen());
         assertEquals(0, q.containerFeeSen());
     }
@@ -166,7 +166,7 @@ class MyServiceTest {
         // Time: 10:00 (outside K1 window), dineIn = false, 3 x D01 (840 sen), drinkUnits = 3
         // Calculation: service = 0 sen, containerFee = 20 x 3 = 60 sen -> total = 840 + 60 = 900 sen
         MyKopitiamService s = serviceAt("2026-11-26T10:00");
-        Quote q = s.quote(List.of(new OrderRequest.OrderLine("D01", 3)), false);
+        Quote q = s.quote(List.of(new OrderRequest.OrderLine("D01", 3,"")), false);
         assertEquals(0, q.serviceChargeSen());
         assertEquals(60, q.containerFeeSen());
         assertEquals(900, q.totalSen());
@@ -178,7 +178,7 @@ class MyServiceTest {
         // Calculation: service = (840 x 8) / 100 = 67.2 -> 67 sen, containerFee = 0 sen
         // Total: 840 + 67 = 907 sen -> rounds down to 905 sen
         MyKopitiamService s = serviceAt("2026-11-26T10:00");
-        Quote q = s.quote(List.of(new OrderRequest.OrderLine("D01", 3)), true);
+        Quote q = s.quote(List.of(new OrderRequest.OrderLine("D01", 3,"")), true);
         assertEquals(0, q.containerFeeSen());
         assertEquals(67, q.serviceChargeSen());
         assertEquals(905, q.totalSen());
