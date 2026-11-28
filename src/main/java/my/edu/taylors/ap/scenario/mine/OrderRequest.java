@@ -17,5 +17,6 @@ public record OrderRequest(
     @Description("one line of an order")
     public record OrderLine(
             @Description("menu item code, e.g. D01") String itemCode,
-            @Description("number of units, at least 1") int quantity) { }
+            @Description("number of units, at least 1") int quantity,
+            @Description("optional preparation note for this item, e.g. 'less sugar', 'kosong', 'no egg'; empty if none") String note) { }
 }

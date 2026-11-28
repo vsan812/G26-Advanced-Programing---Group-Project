@@ -27,7 +27,6 @@ public class MyScenarioModule implements ScenarioModule {
     private final ChatModel model;
     private final TraceLogger trace;
     private final Clock clock;
-    private final ExampleTools exampleTools;
 
     private final MyKopitiamRules rules;
     private final MyKopitiamService service;
@@ -42,7 +41,6 @@ public class MyScenarioModule implements ScenarioModule {
         this.model = model;
         this.trace = trace;
         this.clock = clock;
-        this.exampleTools = new ExampleTools(profile, clock, dataDir);
 
         this.rules = MyKopitiamRules.from(profile);
 
@@ -63,7 +61,6 @@ public class MyScenarioModule implements ScenarioModule {
     @Override
     public List<Object> tools() {
         List<Object> all = new ArrayList<>();
-        all.add(exampleTools);
         all.add(tools);
         return all;
     }

@@ -28,21 +28,22 @@ public class MyKopitiamService {
         this.clock = clock;
     }
 
-    public List<MenuItem> menu() { //returns a list of menu item of MenuItem that exist in menu.json
+    public List<MenuItem> menu() {
         return List.copyOf(menuByCode.values());
     }
 
     public MenuItem find(String code) throws UnknownMenuItemException {
-        if (code == null) { //if its blank
+        if (code == null) {
             throw new UnknownMenuItemException(code);
         }
         String normalised = code.trim().toUpperCase(Locale.ROOT);
         MenuItem item = menuByCode.get(normalised);
-        if (item == null) { //if code is not in menu
+        if (item == null) {
             throw new UnknownMenuItemException(code);
         }
         return item;
     }
+
     public List<MenuItem> search(String keyword) {
         String searchTerm;
         if (keyword == null) {
@@ -51,21 +52,22 @@ public class MyKopitiamService {
             searchTerm = keyword.trim().toLowerCase(Locale.ROOT);
         }
 
-    List<MenuItem> results = new ArrayList<>();
-    for (MenuItem item : menuByCode.values()) {
-        boolean matches = searchTerm.isEmpty() //if its empty("") it will loop every menu item
-                || item.name().toLowerCase(Locale.ROOT).contains(searchTerm)
-                || item.code().equalsIgnoreCase(searchTerm)
-                || item.category().equalsIgnoreCase(searchTerm);
+        List<MenuItem> results = new ArrayList<>();
+        for (MenuItem item : menuByCode.values()) {
+            boolean matches = searchTerm.isEmpty()
+                    || item.name().toLowerCase(Locale.ROOT).contains(searchTerm)
+                    || item.code().equalsIgnoreCase(searchTerm)
+                    || item.category().equalsIgnoreCase(searchTerm);
 
-        if (matches) {
-            results.add(item);
+            if (matches) {
+                results.add(item);
+            }
         }
-    }
         return results;
     }
 
-    /** Parses "D01x2, F03x1" into order lines. */
+    /** Parses "D01x2,F03x1:no egg" into order lines. A ":note" suffix after the quantity
+        is an optional preparation request for that specific item. */
     public static List<OrderRequest.OrderLine> parseItems(String items) throws OrderFormatException {
         if (items == null || items.isBlank()) {
             throw new OrderFormatException(String.valueOf(items));
@@ -73,18 +75,28 @@ public class MyKopitiamService {
         List<OrderRequest.OrderLine> lines = new ArrayList<>();
         for (String raw : items.split(",")) {
             String part = raw.trim();
-            String[] codeQty = part.split("(?i)\\s*x\\s*"); //regex (?!): case-insensitive flag (x,X), \\s*: zero or more whitespace
+
+            String note = "";
+            int colonIndex = part.indexOf(':');
+            if (colonIndex >= 0) {
+                note = part.substring(colonIndex + 1).trim();
+                part = part.substring(0, colonIndex).trim();
+            }
+
+            String[] codeQty = part.split("(?i)\\s*x\\s*");
             if (codeQty.length != 2) {
                 throw new OrderFormatException(part);
             }
             try {
-                lines.add(new OrderRequest.OrderLine(codeQty[0].trim(), Integer.parseInt(codeQty[1].trim())));
+                int quantity = Integer.parseInt(codeQty[1].trim());
+                lines.add(new OrderRequest.OrderLine(codeQty[0].trim(), quantity, note));
             } catch (NumberFormatException e) {
                 throw new OrderFormatException(part);
             }
         }
         return lines;
     }
+
     public Quote quote(List<OrderRequest.OrderLine> requested, boolean dineIn) throws RuleViolationException {
         Map<String, Integer> qty = validateAndMergeLines(requested);
 
@@ -94,7 +106,7 @@ public class MyKopitiamService {
 
         checkRushHourCap(qty, minute, weekday);
 
-        List<Quote.Line> lines = buildLines(qty);
+        List<Quote.Line> lines = buildLinesWithNotes(requested);
         long subtotal = calculateSubtotal(lines);
 
         boolean treat = applyAfternoonTreat(lines, minute, subtotal);
@@ -103,14 +115,14 @@ public class MyKopitiamService {
         long serviceCharge = calculateServiceCharge(subtotal, dineIn);
         long containers = calculateContainerFee(drinkUnits, dineIn);
 
-        // K4: round the final total to the nearest 5 sen
         long unrounded = subtotal + serviceCharge + containers;
         long total = Money.roundToNearest5Sen(unrounded);
 
         return new Quote(List.copyOf(lines), subtotal, treat, serviceCharge, containers, unrounded, total, dineIn);
     }
 
-    /** Step 1: check every line is valid, then merge duplicate codes together. */
+    /** Step 1: check every line is valid, then merge duplicate codes together for rule-checking
+        (e.g. K2's rush-hour cap needs the TRUE total count, regardless of any notes). */
     private Map<String, Integer> validateAndMergeLines(List<OrderRequest.OrderLine> requested)
             throws UnknownMenuItemException, ItemUnavailableException, InvalidQuantityException {
         Map<String, Integer> qty = new LinkedHashMap<>();
@@ -127,7 +139,7 @@ public class MyKopitiamService {
         return qty;
     }
 
-    /** Step 2: K2 - reject the order if too many Teh Tarik (6) during weekday rush hour (Mon_Fri before 08:45). */
+    /** Step 2: K2 - reject the order if too many Teh Tarik during weekday rush hour. */
     private void checkRushHourCap(Map<String, Integer> qty, int minute, boolean weekday)
             throws RushHourLimitException {
         int tehTarik = qty.getOrDefault(MyKopitiamRules.TEH_TARIK, 0);
@@ -138,13 +150,20 @@ public class MyKopitiamService {
         }
     }
 
-    /** Step 3: turn the quantity map into priced receipt lines. */
-    private List<Quote.Line> buildLines(Map<String, Integer> qty) {
+    /** Step 3: builds one receipt line per ORIGINAL request line (not merged), so each item's
+        note stays attached to its own line. Pricing is unaffected: each line is priced
+        individually and summed, same total as before. */
+    private List<Quote.Line> buildLinesWithNotes(List<OrderRequest.OrderLine> requested)
+            throws UnknownMenuItemException {
         List<Quote.Line> lines = new ArrayList<>();
-        for (Map.Entry<String, Integer> e : qty.entrySet()) {
-            MenuItem item = menuByCode.get(e.getKey());
-            long lineSen = (long) item.priceSen() * e.getValue();
-            lines.add(new Quote.Line(item.code(), item.name(), e.getValue(), item.priceSen(), lineSen));
+        for (OrderRequest.OrderLine l : requested) {
+            MenuItem item = find(l.itemCode());
+            long lineSen = (long) item.priceSen() * l.quantity();
+            String displayName = item.name();
+            if (l.note() != null && !l.note().isBlank()) {
+                displayName = displayName + " (" + l.note().trim() + ")";
+            }
+            lines.add(new Quote.Line(item.code(), displayName, l.quantity(), item.priceSen(), lineSen));
         }
         return lines;
     }
@@ -157,7 +176,6 @@ public class MyKopitiamService {
         }
         return subtotal;
     }
-
 
     /** Step 4: K1 - add a free Kaya Toast line if the afternoon-treat conditions are met. */
     private boolean applyAfternoonTreat(List<Quote.Line> lines, int minute, long subtotal)
@@ -200,11 +218,10 @@ public class MyKopitiamService {
         return (long) MyKopitiamRules.CONTAINER_FEE_SEN * drinkUnits;
     }
 
-    /** Only calculates the subtotal for a set of items, without enforcing K2/K3/K4
-        it is used when only when checking promotion eligibility, not placing an order. */
+    /** Only calculates the subtotal for a set of items, without enforcing K2/K3/K4 -
+        used when only checking promotion eligibility, not placing an order. */
     public long calculateSubtotalOnly(List<OrderRequest.OrderLine> requested) throws RuleViolationException {
-        Map<String, Integer> qty = validateAndMergeLines(requested);
-        List<Quote.Line> lines = buildLines(qty);
+        List<Quote.Line> lines = buildLinesWithNotes(requested);
         return calculateSubtotal(lines);
     }
 

@@ -1,6 +1,5 @@
 @startuml
 title Scenario.mine Class Diagram - Kopitiam Ordering Agent (G26)
-'https://plantuml.com/class-diagram
 
 interface ScenarioModule {
     +scenario(): Scenario
@@ -11,7 +10,7 @@ interface ScenarioModule {
     +defaultUserId(): String
     +dataFiles(): List<Path>
     +runStructured(userId: String, userText: String): StructuredResult
-    }
+}
 
 class MyScenarioModule {
   -profile: GroupProfile {readOnly}
@@ -20,6 +19,10 @@ class MyScenarioModule {
   -model: ChatModel {readOnly}
   -trace: TraceLogger {readOnly}
   -clock: Clock {readOnly}
+  -rules: MyKopitiamRules {readOnly}
+  -service: MyKopitiamService {readOnly}
+  -tools: MyKopitiamTools {readOnly}
+  -orders: JsonStore<OrderRecord> {readOnly}
   +<<create>> MyScenarioModule(profile: GroupProfile, dataDir: Path, runtimeDir: Path, model: ChatModel, trace: TraceLogger, clock: Clock)
   +scenario(): Scenario
   +tools(): List<Object>
@@ -68,6 +71,31 @@ class OrderLine <<record>> {
   +«create» OrderLine(itemCode: String, quantity: int)
 }
 
+class StoredQuote <<record>> {
+  +quoteRef: String {readOnly}
+  +chatSessionId: String {readOnly}
+  +items: String {readOnly}
+  +dineIn: boolean {readOnly}
+  +totalSen: long {readOnly}
+  +issuedAt: String {readOnly}
+  +«create» StoredQuote(quoteRef: String, chatSessionId: String, items: String, dineIn: boolean, totalSen: long, issuedAt: String)
+}
+
+class OrderRecord <<record>> {
+  +orderId: String {readOnly}
+  +chatSessionId: String {readOnly}
+  +tableNumber: String {readOnly}
+  +items: String {readOnly}
+  +dineIn: boolean {readOnly}
+  +totalSen: long {readOnly}
+  +freeToast: boolean {readOnly}
+  +quoteRef: String {readOnly}
+  +status: String {readOnly}
+  +orderTime: String {readOnly}
+  +{static} STATUS_RECEIVED: String
+  +«create» OrderRecord(orderId: String, chatSessionId: String, tableNumber: String, items: String, dineIn: boolean, totalSen: long, freeToast: boolean, quoteRef: String, status: String, orderTime: String)
+}
+
 class Quote <<record>> {
   +subtotalSen: long {readOnly}
   +freeToastApplied: boolean {readOnly}
@@ -89,16 +117,6 @@ class Line <<record>> {
   +«create» Line(code: String, name: String, quantity: int, unitSen: long, lineSen: long)
 }
 
-class PlacedOrder <<record>> {
-  +orderId: String {readOnly}
-  +customerName: String {readOnly}
-  +items: String {readOnly}
-  +dineIn: boolean {readOnly}
-  +totalSen: long {readOnly}
-  +placedAt: String {readOnly}
-  +«create» PlacedOrder(orderId: String, customerName: String, items: String, dineIn: boolean, totalSen: long, placedAt: String)
-}
-
 class MyKopitiamService {
   -menuByCode: Map<String, MenuItem> {readOnly}
   -rules: MyKopitiamRules {readOnly}
@@ -109,16 +127,19 @@ class MyKopitiamService {
   +search(keyword: String): List<MenuItem>
   +{static} parseItems(items: String): List<OrderLine>
   +quote(requested: List<OrderLine>, dineIn: boolean): Quote
+  +calculateSubtotalOnly(requested: List<OrderLine>): long
+  +describePromotionStatus(subtotal: long): String
+  +checkPromotionReminder(subtotal: long): String
+  +qualifiesForTreat(subtotal: long): boolean
   -validateAndMergeLines(requested: List<OrderLine>): Map<String, Integer>
   -checkRushHourCap(qty: Map<String, Integer>, minute: int, weekday: boolean): void
   -buildLines(qty: Map<String, Integer>): List<Line>
   -calculateSubtotal(lines: List<Line>): long
-  -countDrinkUnits(lines: List<Line>): int
   -applyAfternoonTreat(lines: List<Line>, minute: int, subtotal: long): boolean
+  -countDrinkUnits(lines: List<Line>): int
   -calculateServiceCharge(subtotal: long, dineIn: boolean): long
   -calculateContainerFee(drinkUnits: int, dineIn: boolean): long
 }
-
 
 class RuleViolationException {
   -ruleId: String {readOnly}
@@ -148,25 +169,29 @@ class OrderFormatException extends RuleViolationException {
 
 class MyKopitiamTools {
   -service: MyKopitiamService {readOnly}
-  -orders: JsonStore<PlacedOrder> {readOnly}
+  -orders: JsonStore<OrderRecord> {readOnly}
+  -quotes: JsonStore<StoredQuote> {readOnly}
   -clock: Clock {readOnly}
-  +«create» MyKopitiamTools(service: MyKopitiamService, orders: JsonStore<PlacedOrder>, clock: Clock)
+  +«create» MyKopitiamTools(service: MyKopitiamService, orders: JsonStore<OrderRecord>, quotes: JsonStore<StoredQuote>, clock: Clock)
   +searchMenu(keyword: String): String
   +getAllergens(itemCode: String): String
-  +quoteOrder(items: String, dineIn: boolean): String
-  +placeOrder(items: String, dineIn: boolean, customerName: String): String
+  +quoteOrder(chatSessionId: String, items: String, dineIn: boolean): String
+  +placeOrder(chatSessionId: String, tableNumber: String): String
   +explainPromotion(items: String): String
   +checkOrderStatus(orderId: String): String
-}
-
-interface OrderExtractor {
-  +extract(text: String, menu: String): OrderRequest
+  -findLatestQuoteForSession(chatSessionId: String): StoredQuote
+  -findOrder(orderId: String): OrderRecord
+  -minutesSince(isoTimestamp: String): long
 }
 
 interface OutputGuardrail {
    +validate(responseFromLLM: AiMessage): OutputGuardrailResult
- }
+}
 
+interface InputGuardrail {
+  +validate(request: InputGuardrailRequest): InputGuardrailResult
+  +validate(userMessage: UserMessage): InputGuardrailResult
+}
 
 class MyOutputGuardrail implements OutputGuardrail {
   - trace : TraceLogger {readOnly}
@@ -174,9 +199,20 @@ class MyOutputGuardrail implements OutputGuardrail {
   + validate(responseFromLLM : AiMessage) : OutputGuardrailResult
 }
 
-interface InputGuardrail {
-  +validate(request: InputGuardrailRequest): InputGuardrailResult
-  +validate(userMessage: UserMessage): InputGuardrailResult
+class AllergenHonestyGuardrail implements OutputGuardrail {
+  -{static} UNSAFE_CLAIM: Pattern
+  - trace : TraceLogger {readOnly}
+  +<<create>> AllergenHonestyGuardrail(trace : TraceLogger)
+  + validate(responseFromLLM : AiMessage) : OutputGuardrailResult
+}
+
+class OrderConfirmationGuardrail implements OutputGuardrail {
+  -{static} ORDER_ID_PATTERN: Pattern
+  - trace : TraceLogger {readOnly}
+  - orders : JsonStore<OrderRecord> {readOnly}
+  +<<create>> OrderConfirmationGuardrail(trace : TraceLogger, orders: JsonStore<OrderRecord>)
+  + validate(responseFromLLM : AiMessage) : OutputGuardrailResult
+  - orderExists(orderId: String): boolean
 }
 
 class ScopeInputGuardrail implements InputGuardrail {
@@ -199,20 +235,24 @@ class "JsonStore<T>" as JsonStore <<leaf>> {
   +saveAll(items: List<T>): void
   +append(item: T): void
 }
+
 ' Relationships
 MyScenarioModule ..|> ScenarioModule
 
 MyScenarioModule --> "1" MyKopitiamService : - service
 MyScenarioModule --> "1" MyKopitiamTools : - tools
-MyScenarioModule --> "1" OrderExtractor : - extractor
+MyScenarioModule --> "1" MyKopitiamRules : - rules
+MyScenarioModule --> "1" JsonStore : - orders
 MyScenarioModule ..> MyOutputGuardrail : <<creates>>
+MyScenarioModule ..> AllergenHonestyGuardrail : <<creates>>
+MyScenarioModule ..> OrderConfirmationGuardrail : <<creates>>
 MyScenarioModule ..> ScopeInputGuardrail : <<creates>>
-MyScenarioModule ..> MyKopitiamRules : <<creates>>
-MyScenarioModule ..> JsonStore : <<uses>>
 
 MyKopitiamTools --> "1" MyKopitiamService : - service
 MyKopitiamTools --> "1" JsonStore : - orders
-MyKopitiamTools +-- PlacedOrder
+MyKopitiamTools --> "1" JsonStore : - quotes
+MyKopitiamTools ..> StoredQuote : <<creates>>
+MyKopitiamTools ..> OrderRecord : <<creates>>
 
 MyKopitiamService --> "0..*" MenuItem : - menuByCode
 MyKopitiamService --> "1" MyKopitiamRules : - rules
@@ -230,13 +270,14 @@ MyKopitiamExceptions +-- ItemUnavailableException
 MyKopitiamExceptions +-- InvalidQuantityException
 MyKopitiamExceptions +-- OrderFormatException
 
-OrderExtractor ..> OrderRequest : <<creates>>
 OrderRequest *-- "1..*" OrderLine : contains
 Quote *-- "1..*" Line : contains
 
-MyOutputGuardrail ..> MenuItem : <<uses>>
+OrderConfirmationGuardrail --> "1" JsonStore : - orders
+OrderConfirmationGuardrail ..> OrderRecord : <<uses>>
 
 JsonStore ..> MenuItem : <<deserializes>>
-JsonStore ..> PlacedOrder : <<serializes>>
+JsonStore ..> OrderRecord : <<serializes>>
+JsonStore ..> StoredQuote : <<serializes>>
 
 @enduml
