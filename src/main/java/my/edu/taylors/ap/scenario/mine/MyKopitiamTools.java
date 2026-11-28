@@ -85,7 +85,9 @@ public class MyKopitiamTools {
             + "and rounding to the nearest 5 sen. Always call this before placeOrder so the "
             + "customer can confirm the price first.")
     public String quoteOrder(@ToolMemoryId String chatSessionId,
-                             @P("the items the customer wants, written as CODExQUANTITY pairs separated by commas, e.g. D01x2,F03x1") String items,
+                             @P("the items the customer wants, written as CODExQUANTITY pairs separated by commas, e.g. D01x2,F03x1"
+                                     + "add a colon and a note after an item for a preparation request on that item only, "
+                                     + "e.g. D01x1:less sugar,F06x1:no egg no sambal,F03x2") String items,
                              @P("true if the customer is eating in the shop, false if this is a takeaway order") boolean dineIn)
             throws RuleViolationException, DataAccessException {
         Quote q = service.quote(MyKopitiamService.parseItems(items), dineIn);
@@ -107,7 +109,7 @@ public class MyKopitiamTools {
 
     }
 
-    //TODO VY SAN placeOrder
+
     @Tool("Create and place a new order after the customer agrees to the quoted price from quoteOrder. "
             + "This tool generates and returns the new order ID (e.g., KO-0001). "
             + "For dine-in, pass the customer's table number. For takeaway, pass \"TAKEAWAY\".")
