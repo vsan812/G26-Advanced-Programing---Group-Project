@@ -1,0 +1,77 @@
+package my.edu.taylors.ap.scenario.mine;
+
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.guardrail.OutputGuardrail;
+import dev.langchain4j.guardrail.OutputGuardrailResult;
+import my.edu.taylors.ap.data.DataAccessException;
+import my.edu.taylors.ap.data.JsonStore;
+import my.edu.taylors.ap.trace.TraceLogger;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class OrderConfirmationGuardrail implements OutputGuardrail {
+
+    private static final Pattern ORDER_ID_PATTERN = Pattern.compile("KO-\\d{4}");
+
+    private final TraceLogger trace;
+    private final JsonStore<OrderRecord> orders;
+
+    public OrderConfirmationGuardrail(TraceLogger trace, JsonStore<OrderRecord> orders) {
+        this.trace = trace;
+        this.orders = orders;
+    }
+
+    @Override
+    public OutputGuardrailResult validate(AiMessage responseFromLLM) {
+        String text = responseFromLLM.text() == null ? "" : responseFromLLM.text();
+
+        Matcher matcher = ORDER_ID_PATTERN.matcher(text);
+        if (matcher.find()) {
+            String mentionedOrderId = matcher.group();
+            boolean exists = orderExists(mentionedOrderId);
+            if (!exists) {
+                trace.log("guardrail.output", Map.of("rule", "A5-fabricated-order-id",
+                        "result", "reprompt", "mentioned", mentionedOrderId));
+                return reprompt("order ID does not exist in our records",
+                        "You mentioned order " + mentionedOrderId + ", but no such order exists. "
+                                + "Only state an order ID if placeOrder genuinely returned it moments ago.");
+            }
+        } else {
+            String lower = text.toLowerCase(Locale.ROOT);
+            boolean falseConfirmation = lower.contains("order is confirmed")
+                    || lower.contains("order has been placed")
+                    || lower.contains("order is placed")
+                    || (lower.contains("takeaway") && lower.contains("confirmed"))
+                    || lower.contains("let me know your order id")
+                    || lower.contains("provide your order id");
+            if (falseConfirmation) {
+                trace.log("guardrail.output", Map.of("rule", "A5-missing-order-id",
+                        "result", "reprompt"));
+                return reprompt("claimed order confirmed without calling placeOrder",
+                        "No order has been placed yet and no order ID exists yet. "
+                                + "Never ask the customer for an order ID. "
+                                + "If the customer already confirmed a takeaway quote, call placeOrder(\"TAKEAWAY\") right now to generate the KO-NNNN order ID. "
+                                + "Otherwise, ask the customer to confirm the quoted price first.");
+            }
+        }
+
+        trace.log("guardrail.output", Map.of("result", "pass", "chars", text.length()));
+        return success();
+    }
+
+    private boolean orderExists(String orderId) {
+        try {
+            for (OrderRecord o : orders.findAll()) {
+                if (o.orderId().equalsIgnoreCase(orderId)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (DataAccessException e) {
+            return true;
+        }
+    }
+}

@@ -53,7 +53,7 @@ public class MyKopitiamService {
 
     List<MenuItem> results = new ArrayList<>();
     for (MenuItem item : menuByCode.values()) {
-        boolean matches = searchTerm.isEmpty()
+        boolean matches = searchTerm.isEmpty() //if its empty("") it will loop every menu item
                 || item.name().toLowerCase(Locale.ROOT).contains(searchTerm)
                 || item.code().equalsIgnoreCase(searchTerm)
                 || item.category().equalsIgnoreCase(searchTerm);
@@ -245,5 +245,13 @@ public class MyKopitiamService {
         }
         return "You're only " + Money.rm(remaining) + " away from a free Kaya Toast! "
                 + "Add a bit more to your order before 18:00 to qualify.";
+    }
+
+    /** K1 - whether a subtotal currently qualifies for the afternoon treat (time window + threshold). */
+    public boolean qualifiesForTreat(long subtotal) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        int minute = now.getHour() * 60 + now.getMinute();
+        boolean withinWindow = minute >= MyKopitiamRules.TREAT_START_MINUTE && minute < MyKopitiamRules.TREAT_END_MINUTE;
+        return withinWindow && subtotal >= rules.freeToastThresholdSen();
     }
 }
