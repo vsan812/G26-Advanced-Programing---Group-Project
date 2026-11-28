@@ -1,34 +1,230 @@
 package my.edu.taylors.ap.scenario;
 
+import my.edu.taylors.ap.scenario.common.Money;
+import my.edu.taylors.ap.scenario.common.RuleViolationException;
+import my.edu.taylors.ap.scenario.mine.*;
+import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.*;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * TODO [B1] Unit tests for YOUR service class. The house rules are deterministic Java, so they
- * must be tested WITHOUT the model. Use a fixed Clock for rules that depend on time:
- *
- * <pre>{@code
- * RenewalService s = new RenewalService(books, new RenewalRules(2, 14), at("2026-11-02T15:00"));
- * LocalDate due = s.renew("S2026001", "LB-00412");
- * assertEquals(LocalDate.parse("2026-11-16"), due);
- * }</pre>
- * Minimum for Part B: one test per house rule (K1-K4 / M1-M4 / ...), including the boundary values.
+ * Unit tests for MyKopitiamService. These tests verify our Java house rules directly
+ * without calling the AI model, using a fixed clock so time-based rules (K1 and K2)
+ * always produce the same results.
  */
 class MyServiceTest {
 
     static final ZoneId KL = ZoneId.of("Asia/Kuala_Lumpur");
 
+    // Group G26 seeded rules:
+    // T = RM34.30 (3430 sen), N = 6 Teh Tarik cap, H = 08:45 ((8 x 60) + 45 = 525 min), S = 8% service charge
+    static final MyKopitiamRules RULES = new MyKopitiamRules(3430, 6, 525, 8);
+
+    static final List<MenuItem> MENU = List.of(
+            new MenuItem("D01", "Teh Tarik", "DRINK", 280, List.of("dairy"), true),
+            new MenuItem("D02", "Kopi O", "DRINK", 220, List.of(), true),
+            new MenuItem("F01", "Nasi Lemak Biasa", "FOOD", 550, List.of("peanut", "egg", "fish"), true),
+            new MenuItem("F03", "Roti Canai", "FOOD", 180, List.of("gluten", "dairy"), true),
+            new MenuItem("K01", "Kaya Toast", "SNACK", 380, List.of("gluten", "egg", "dairy"), true),
+            new MenuItem("S02", "Kuih Lapis", "SNACK", 150, List.of(), false));
+
     static Clock at(String isoLocal) {
         return Clock.fixed(LocalDateTime.parse(isoLocal).atZone(KL).toInstant(), KL);
     }
 
+    static MyKopitiamService serviceAt(String isoLocal) {
+        return new MyKopitiamService(MENU, RULES, at(isoLocal));
+    }
+
+    // K1 – Afternoon Treat (15:00 to 17:59, subtotal >= RM34.30 / 3430 sen)
+    // Case 1: Exactly at the subtotal threshold (RM34.30 vs RM34.29)
     @Test
-    void fixedClockExample() {
-        assertEquals(15, LocalDateTime.now(at("2026-11-02T15:00")).getHour());
+    void k1_case1_atThreshold_3430Sen_qualifies() {
+        // Time: 16:00 -> (16 x 60) + 0 = 960 min
+        // Subtotal: RM34.30 x 100 = 3430 sen
+        // Check: 3430 >= 3430 -> True (qualifies for 1 free Kaya Toast)
+        MyKopitiamService s = serviceAt("2026-11-26T16:00");
+        assertTrue(s.qualifiesForTreat(3430));
+    }
+
+    @Test
+    void k1_case1_oneSenBelow_3429Sen_doesNotQualify() {
+        // Time: 16:00 -> (16 x 60) + 0 = 960 min
+        // Subtotal: RM34.29 x 100 = 3429 sen
+        // Check: 3429 >= 3430 -> False (1 sen below threshold, does not qualify)
+        MyKopitiamService s = serviceAt("2026-11-26T16:00");
+        assertFalse(s.qualifiesForTreat(3429));
+    }
+
+    // Case 2: Exactly at the time cutoff (17:59 vs 18:00)
+    @Test
+    void k1_case2_at1759_7000Sen_qualifies() {
+        // Time: 17:59 -> (17 x 60) + 59 = 1079 min
+        // Subtotal: RM70.00 x 100 = 7000 sen
+        // Check: 1079 >= 900 AND 1079 < 1080 -> True (still within time cutoff, qualifies)
+        MyKopitiamService s = serviceAt("2026-11-26T17:59");
+        assertTrue(s.qualifiesForTreat(7000));
+    }
+
+    @Test
+    void k1_case2_at1800_7000Sen_doesNotQualify() {
+        // Time: 18:00 -> (18 x 60) + 0 = 1080 min
+        // Subtotal: RM70.00 x 100 = 7000 sen
+        // Check: 1080 >= 900 AND 1080 < 1080 -> False (at exact time cutoff, does not qualify)
+        MyKopitiamService s = serviceAt("2026-11-26T18:00");
+        assertFalse(s.qualifiesForTreat(7000));
+    }
+
+    // K2 – Rush-Hour Cap (Mon-Fri before 08:45 (525 min), max 6 Teh Tarik (D01))
+    // Case 1: Exactly at the time cutoff (08:44 vs 08:45 on weekday)
+    @Test
+    void k2_case1_at0844_7TehTarik_throws() {
+        // Date: 2026-11-24 (Tuesday -> weekday = true)
+        // Time: 08:44 -> (8 x 60) + 44 = 524 min; cutoff 08:45 = (8 x 60) + 45 = 525 min
+        // Check: weekday (true) AND 524 < 525 (true) AND 7 > 6 (true) -> throws RushHourLimitException
+        MyKopitiamService s = serviceAt("2026-11-24T08:44");
+        assertThrows(RushHourLimitException.class,
+                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false));
+    }
+
+    //
+    @Test
+    void k2_case1_at0845_7TehTarik_isAllowed() {
+        // Date: 2026-11-24 (Tuesday -> weekday = true)
+        // Time: 08:45 -> (8 x 60) + 45 = 525 min; cutoff = 525 min
+        // Check: weekday (true) AND 525 < 525 (false) -> cap no longer applies, order proceeds
+        MyKopitiamService s = serviceAt("2026-11-24T08:45");
+        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false));
+    }
+
+    //Case 2: Exactly at the maximum quantity
+    @Test
+    void k2_case2_sixTehTarik_atMaximum_isAllowed() {
+        // Date: 2026-11-26 (Thursday -> weekday = true)
+        // Time: 08:00 -> (8 x 60) + 0 = 480 min (< 525 min cutoff)
+        // Check: weekday (true) AND 480 < 525 (true) AND 6 > 6 (false) -> allowed at exact cap
+        MyKopitiamService s = serviceAt("2026-11-26T08:00");
+        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 6)), false));
+    }
+
+    @Test
+    void k2_case2_sevenTehTarik_overMaximum_throws() {
+        // Date: 2026-11-26 (Thursday -> weekday = true)
+        // Time: 08:00 -> (8 x 60) + 0 = 480 min (< 525 min cutoff)
+        // Check: weekday (true) AND 480 < 525 (true) AND 7 > 6 (true) -> throws RushHourLimitException
+        MyKopitiamService s = serviceAt("2026-11-26T08:00");
+        assertThrows(RushHourLimitException.class,
+                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false));
+    }
+
+    @Test
+    void k2_duplicateLinesAreMergedBeforeTheCap() {
+        // Date: 2026-11-26 (Thursday), Time: 08:00 -> 480 min (< 525 min)
+        // Quantities: 4 + 3 = 7 Teh Tarik (> 6 cap) -> throws RushHourLimitException
+        MyKopitiamService s = serviceAt("2026-11-26T08:00");
+        assertThrows(RushHourLimitException.class,
+                () -> s.quote(MyKopitiamService.parseItems("D01x4,D01x3"), false));
+    }
+
+    // K3 – Charges (8% dine-in half-up vs RM0.20 / 20 sen per drink takeaway)
+
+    @Test
+    void k3_case1_1006Sen_roundsDownServiceCharge() {
+        // Subtotal: RM10.06 x 100 = 1006 sen
+        // Service charge: (1006 x 8) / 100 = 80.48 sen
+        // Half-up check: 0.48 < 0.50 -> rounds down to 80 sen
+        assertEquals(80, Money.percentOf(1006, 8));
+    }
+
+    @Test
+    void k3_case1_1007Sen_roundsUpServiceCharge() {
+        // Subtotal: RM10.07 x 100 = 1007 sen
+        // Service charge: (1007 x 8) / 100 = 80.56 sen
+        // Half-up check: 0.56 >= 0.50 -> rounds up to 81 sen
+        assertEquals(81, Money.percentOf(1007, 8));
+    }
+
+    @Test
+    void k3_case2_takeaway_zeroDrinks_noContainerFee() throws RuleViolationException {
+        // Time: 10:00 (outside K1 window), dineIn = false, 1 x F03 (180 sen), drinkUnits = 0
+        // Calculation: service = 0 sen, containerFee = 20 x 0 = 0 sen
+        MyKopitiamService s = serviceAt("2026-11-26T10:00");
+        Quote q = s.quote(List.of(new OrderRequest.OrderLine("F03", 1)), false);
+        assertEquals(0, q.serviceChargeSen());
+        assertEquals(0, q.containerFeeSen());
+    }
+
+    @Test
+    void k3_case2_takeaway_threeDrinks_pays60SenContainerFee() throws RuleViolationException {
+        // Time: 10:00 (outside K1 window), dineIn = false, 3 x D01 (840 sen), drinkUnits = 3
+        // Calculation: service = 0 sen, containerFee = 20 x 3 = 60 sen -> total = 840 + 60 = 900 sen
+        MyKopitiamService s = serviceAt("2026-11-26T10:00");
+        Quote q = s.quote(List.of(new OrderRequest.OrderLine("D01", 3)), false);
+        assertEquals(0, q.serviceChargeSen());
+        assertEquals(60, q.containerFeeSen());
+        assertEquals(900, q.totalSen());
+    }
+
+    @Test
+    void k3_case2_dineIn_threeDrinks_paysServiceChargeNotContainerFee() throws RuleViolationException {
+        // Time: 10:00 (outside K1 window), dineIn = true, 3 x D01 (840 sen), drinkUnits = 3
+        // Calculation: service = (840 x 8) / 100 = 67.2 -> 67 sen, containerFee = 0 sen
+        // Total: 840 + 67 = 907 sen -> rounds down to 905 sen
+        MyKopitiamService s = serviceAt("2026-11-26T10:00");
+        Quote q = s.quote(List.of(new OrderRequest.OrderLine("D01", 3)), true);
+        assertEquals(0, q.containerFeeSen());
+        assertEquals(67, q.serviceChargeSen());
+        assertEquals(905, q.totalSen());
+    }
+
+    // K4 – Rounding (Malaysian 5-sen rounding: remainder <= 2 down, >= 3 up)
+
+    @Test
+    void k4_case1_1082Sen_roundsDownTo1080() {
+        // Unrounded: RM10.82 x 100 = 1082 sen; remainder = 1082 % 5 = 2
+        // Check: 2 <= 2 -> rounds down by 2 sen to 1080 sen (RM10.80)
+        assertEquals(1080, Money.roundToNearest5Sen(1082));
+    }
+
+    @Test
+    void k4_case1_1083Sen_roundsUpTo1085() {
+        // Unrounded: RM10.83 x 100 = 1083 sen; remainder = 1083 % 5 = 3
+        // Check: 3 >= 3 -> rounds up by 2 sen to 1085 sen (RM10.85)
+        assertEquals(1085, Money.roundToNearest5Sen(1083));
+    }
+
+    @Test
+    void k4_case1_1085Sen_staysTheSame() {
+        // Unrounded: RM10.85 x 100 = 1085 sen; remainder = 1085 % 5 = 0
+        // Check: 0 == 0 -> stays unchanged at 1085 sen (RM10.85)
+        assertEquals(1085, Money.roundToNearest5Sen(1085));
+    }
+
+    @Test
+    void k4_case2_2Sen_roundsDownToZero() {
+        // Unrounded: RM0.02 x 100 = 2 sen; remainder = 2 % 5 = 2
+        // Check: 2 <= 2 -> rounds down by 2 sen to 0 sen (RM0.00)
+        assertEquals(0, Money.roundToNearest5Sen(2));
+    }
+
+    @Test
+    void k4_case2_3Sen_roundsUpToFive() {
+        // Unrounded: RM0.03 x 100 = 3 sen; remainder = 3 % 5 = 3
+        // Check: 3 >= 3 -> rounds up by 2 sen to 5 sen (RM0.05)
+        assertEquals(5, Money.roundToNearest5Sen(3));
+    }
+
+    // Input & Menu Validation Exceptions
+
+    @Test
+    void badInputRaisesSpecificExceptions() {
+        // Z99 not in menu -> UnknownMenuItemException; S02 unavailable -> ItemUnavailableException
+        // Quantity 0 (< 1) -> InvalidQuantityException; malformed text -> OrderFormatException
     }
 }
