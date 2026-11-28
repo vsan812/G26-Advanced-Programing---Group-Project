@@ -8,6 +8,7 @@ import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.ItemUnavailableExcep
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.OrderFormatException;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.RushHourLimitException;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.UnknownMenuItemException;
+import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions.OrderCancellationException;
 
 import java.time.Clock;
 import java.time.DayOfWeek;
@@ -15,6 +16,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.time.Duration;
+import java.time.Instant;
 
 public class MyKopitiamService {
     private final Map<String, MenuItem> menuByCode;
@@ -27,6 +30,7 @@ public class MyKopitiamService {
         this.rules = rules;
         this.clock = clock;
     }
+    public static final long CANCEL_WINDOW_MINUTES = 5;
 
     public List<MenuItem> menu() {
         return List.copyOf(menuByCode.values());
@@ -270,5 +274,29 @@ public class MyKopitiamService {
         int minute = now.getHour() * 60 + now.getMinute();
         boolean withinWindow = minute >= MyKopitiamRules.TREAT_START_MINUTE && minute < MyKopitiamRules.TREAT_END_MINUTE;
         return withinWindow && subtotal >= rules.freeToastThresholdSen();
+    }
+
+    /** Validates and cancels an order if it is still RECEIVED and within CANCEL_WINDOW_MINUTES. */
+    public OrderRecord cancelOrder(OrderRecord existing) throws RuleViolationException {
+        if (existing == null) {
+            throw new OrderCancellationException("Order ID not found.");
+        }
+        if (OrderRecord.STATUS_CANCELLED.equalsIgnoreCase(existing.status())) {
+            throw new OrderCancellationException("Order " + existing.orderId() + " is already cancelled.");
+        }
+        if (!OrderRecord.STATUS_RECEIVED.equalsIgnoreCase(existing.status())) {
+            throw new OrderCancellationException(
+                    "Order " + existing.orderId() + " cannot be cancelled because its status is " + existing.status() + ".");
+        }
+
+        Instant placedAt = Instant.parse(existing.orderTime());
+        long minutesPassed = Duration.between(placedAt, Instant.now(clock)).toMinutes();
+        if (minutesPassed > CANCEL_WINDOW_MINUTES) {
+            throw new OrderCancellationException(
+                    "Order " + existing.orderId() + " was placed " + minutesPassed
+                            + " minutes ago. Cancellations are only allowed within " + CANCEL_WINDOW_MINUTES + " minutes.");
+        }
+
+        return existing.withStatus(OrderRecord.STATUS_CANCELLED);
     }
 }

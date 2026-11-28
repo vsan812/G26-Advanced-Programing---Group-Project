@@ -5,7 +5,8 @@ import my.edu.taylors.ap.scenario.common.RuleViolationException;
 /** Custom checked exceptions for the kopitiam scenario (one class per failure the user can fix). */
 public final class MyKopitiamExceptions {
 
-    private MyKopitiamExceptions() { }
+    private MyKopitiamExceptions() {
+    }
 
     public static class UnknownMenuItemException extends RuleViolationException {
         public UnknownMenuItemException(String code) {
@@ -35,6 +36,12 @@ public final class MyKopitiamExceptions {
     public static class OrderFormatException extends RuleViolationException {
         public OrderFormatException(String fragment) {
             super("FORMAT", "Cannot read '" + fragment + "'. Use CODExQTY separated by commas, e.g. D01x2,F03x1.");
+        }
+    }
+
+    public static class OrderCancellationException extends RuleViolationException {
+        public OrderCancellationException(String reason) {
+            super("CANCEL", reason);
         }
     }
 }

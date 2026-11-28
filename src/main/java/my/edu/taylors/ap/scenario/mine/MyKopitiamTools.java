@@ -114,7 +114,7 @@ public class MyKopitiamTools {
             + "This tool generates and returns the new order ID (e.g., KO-0001). "
             + "For dine-in, pass the customer's table number. For takeaway, pass \"TAKEAWAY\".")
     public String placeOrder(@ToolMemoryId String chatSessionId,
-                             @P("table number (e.g. \"12\") for dine-in, or \"TAKEAWAY\" for takeaway") String tableNumber)
+                             @P("table number (1 to 12, e.g. \"8\") for dine-in, or \"TAKEAWAY\" for takeaway") String tableNumber)
             throws RuleViolationException, DataAccessException {
         if (tableNumber == null || tableNumber.isBlank()) {
             throw new RuleViolationException("TABLE",
@@ -133,6 +133,23 @@ public class MyKopitiamTools {
                     "Table choice does not match the dine-in/takeaway option in your quote.");
         }
 
+        String normalizedTable = "TAKEAWAY";
+        if (!customerSaysTakeaway) {
+            try {
+                int tableNo = Integer.parseInt(tableNumber.trim());
+                if (tableNo < 1 || tableNo > OrderRecord.MAX_TABLES) {
+                    throw new RuleViolationException("TABLE",
+                            "Invalid table number '" + tableNumber + "'. Our kopitiam only has tables 1 to "
+                                    + OrderRecord.MAX_TABLES + ".");
+                }
+                normalizedTable = String.valueOf(tableNo);
+            } catch (NumberFormatException e) {
+                throw new RuleViolationException("TABLE",
+                        "Invalid table number '" + tableNumber + "'. Please provide a table number from 1 to "
+                                + OrderRecord.MAX_TABLES + ".");
+            }
+        }
+
         long subtotalForTreatCheck = service.calculateSubtotalOnly(MyKopitiamService.parseItems(stored.items()));
         boolean freeToast = service.qualifiesForTreat(subtotalForTreatCheck);
 
@@ -145,9 +162,10 @@ public class MyKopitiamTools {
         int nextOrderNumber = existingOrders.size() + 1;
         String orderId = String.format("KO-%04d", nextOrderNumber);
 
-        OrderRecord record = new OrderRecord(orderId, chatSessionId, tableNumber, stored.items(), stored.dineIn(),
+        OrderRecord record = new OrderRecord(orderId, chatSessionId, normalizedTable, stored.items(), stored.dineIn(),
                 stored.totalSen(), freeToast, stored.quoteRef(), OrderRecord.STATUS_RECEIVED,
                 Instant.now(clock).toString());
+
         orders.append(record);
 
         return "Order " + orderId + " placed. Total " + Money.rm(stored.totalSen())
@@ -208,4 +226,42 @@ public class MyKopitiamTools {
         Instant now = Instant.now(clock);
         return Duration.between(then, now).toMinutes();
     }
+
+    @Tool("Cancel a previously placed order by its order ID (e.g. KO-0001). "
+            + "Only orders belonging to the current customer session and placed within 5 minutes can be cancelled.")
+    public String cancelOrder(@ToolMemoryId String chatSessionId,
+                              @P("the order ID to cancel, e.g. KO-0001") String orderId)
+            throws RuleViolationException, DataAccessException {
+        if (orderId == null || orderId.isBlank()) {
+            throw new MyKopitiamExceptions.OrderCancellationException("Please provide your order ID (e.g. KO-0001).");
+        }
+
+        String targetId = orderId.trim();
+        List<OrderRecord> allOrders = orders.findAll();
+
+        int targetIndex = -1;
+        for (int i = 0; i < allOrders.size(); i++) {
+            if (allOrders.get(i).orderId().equalsIgnoreCase(targetId)) {
+                targetIndex = i;
+                break;
+            }
+        }
+
+        if (targetIndex == -1) {
+            throw new MyKopitiamExceptions.OrderCancellationException("No order found with ID " + targetId + ".");
+        }
+
+        OrderRecord existing = allOrders.get(targetIndex);
+        if (!existing.chatSessionId().equalsIgnoreCase(chatSessionId)) {
+            throw new MyKopitiamExceptions.OrderCancellationException(
+                    "Order " + existing.orderId() + " does not belong to this session.");
+        }
+
+        OrderRecord cancelled = service.cancelOrder(existing);
+        allOrders.set(targetIndex, cancelled);
+        orders.saveAll(allOrders);
+
+        return "Order " + cancelled.orderId() + " has been cancelled.";
+    }
+
 }
