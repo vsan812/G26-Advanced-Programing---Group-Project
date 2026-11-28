@@ -32,17 +32,50 @@ public class MyKopitiamTools {
         this.quotes = quotes;
         this.clock = clock;
     }
+
     //TODO Yi EN SearchMenu
+    @Tool("Search the kopitiam menu by keyword, exact item code, or category (DRINK, FOOD, or SNACK). "
+            + "Use an empty keyword to list the entire menu. Returns each match's code, name, price, "
+            + "and whether it is sold out.")
     public String searchMenu(@P("a keyword to search for, an exact item code like D01, a category (DRINK, FOOD, SNACK), or an empty string to list everything") String keyword) {
         List<MenuItem> hits = service.search(keyword);
-        return null;
+        if (hits.isEmpty()) {
+            return "No menu items match '" + keyword + "'.";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < hits.size(); i++) {
+            MenuItem m = hits.get(i);
+            if (i > 0) {
+                sb.append("\n");
+            }
+            sb.append(m.code()).append(" ");
+            sb.append(m.name()).append(" ");
+            sb.append(Money.rm(m.priceSen()));
+            if (!m.available()) {
+                sb.append(" [SOLD OUT]");
+            }
+        }
+        return sb.toString();
     }
 
+
     //TODO YI EN getAllergens
+    @Tool("Look up the allergens recorded for one specific menu item by its exact code. "
+            + "Always call this tool before answering any question about allergies, ingredients, "
+            + "or whether a dish is safe to eat. Never answer allergy questions from memory.")
     public String getAllergens(@P("the exact menu item code, e.g. F01 for Nasi Lemak Biasa") String itemCode)
             throws RuleViolationException {
         MenuItem item = service.find(itemCode);
-        return null;
+
+        String list;
+        if (item.allergens().isEmpty()) {
+            list = "none recorded in our data";
+        } else {
+            list = String.join(", ", item.allergens());
+        }
+
+        return item.name() + ": allergens " + list + ". Data may be incomplete - customers must confirm with staff.";
     }
 
     //TODO VY SAN quoteOrder
