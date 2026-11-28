@@ -79,20 +79,87 @@ public class MyKopitiamTools {
     }
 
     //TODO VY SAN quoteOrder
+    @Tool("Calculate the total price for a set of menu items WITHOUT placing the order. "
+            + "Applies all house rules automatically: the afternoon free-toast promotion, the "
+            + "weekday rush-hour drink limit, dine-in service charge or takeaway container fee, "
+            + "and rounding to the nearest 5 sen. Always call this before placeOrder so the "
+            + "customer can confirm the price first.")
     public String quoteOrder(@ToolMemoryId String chatSessionId,
                              @P("the items the customer wants, written as CODExQUANTITY pairs separated by commas, e.g. D01x2,F03x1") String items,
                              @P("true if the customer is eating in the shop, false if this is a takeaway order") boolean dineIn)
             throws RuleViolationException, DataAccessException {
         Quote q = service.quote(MyKopitiamService.parseItems(items), dineIn);
-        return null;
+
+        List<StoredQuote> existing = quotes.findAll();
+        int nextNumber = existing.size() + 1;
+        String quoteRef = String.format("QT-%04d", nextNumber);
+
+        StoredQuote newQuote = new StoredQuote(quoteRef, chatSessionId, items, dineIn, q.totalSen(), Instant.now(clock).toString());
+        quotes.append(newQuote);
+
+        if (dineIn) {
+            return q.describe()
+                    + "\n[Quote only - not ordered yet. Tell the customer the total price and ask for their table number to place the order.]";
+        } else {
+            return q.describe()
+                    + "\n[Quote only - not ordered yet. Tell the customer the total price and ask if they want to confirm. Once they say yes, call placeOrder with \"TAKEAWAY\".]";
+        }
 
     }
 
     //TODO VY SAN placeOrder
+    @Tool("Create and place a new order after the customer agrees to the quoted price from quoteOrder. "
+            + "This tool generates and returns the new order ID (e.g., KO-0001). "
+            + "For dine-in, pass the customer's table number. For takeaway, pass \"TAKEAWAY\".")
     public String placeOrder(@ToolMemoryId String chatSessionId,
                              @P("table number (e.g. \"12\") for dine-in, or \"TAKEAWAY\" for takeaway") String tableNumber)
             throws RuleViolationException, DataAccessException {
-       return null;
+        if (tableNumber == null || tableNumber.isBlank()) {
+            throw new RuleViolationException("TABLE",
+                    "Please tell me your table number, or say TAKEAWAY if this is a takeaway order.");
+        }
+
+        StoredQuote stored = findLatestQuoteForSession(chatSessionId);
+        if (stored == null) {
+            throw new RuleViolationException("QUOTE",
+                    "No recent quote found for this conversation. Please ask for a quote first.");
+        }
+
+        boolean customerSaysTakeaway = tableNumber.equalsIgnoreCase("TAKEAWAY");
+        if (stored.dineIn() == customerSaysTakeaway) {
+            throw new RuleViolationException("TABLE",
+                    "Table choice does not match the dine-in/takeaway option in your quote.");
+        }
+
+        long subtotalForTreatCheck = service.calculateSubtotalOnly(MyKopitiamService.parseItems(stored.items()));
+        boolean freeToast = service.qualifiesForTreat(subtotalForTreatCheck);
+
+        String reminder = service.checkPromotionReminder(subtotalForTreatCheck);
+        if (reminder != null) {
+            return reminder + " Let me know if you'd like to add more, or say \"place it anyway\" to continue as is.";
+        }
+
+        List<OrderRecord> existingOrders = orders.findAll();
+        int nextOrderNumber = existingOrders.size() + 1;
+        String orderId = String.format("KO-%04d", nextOrderNumber);
+
+        OrderRecord record = new OrderRecord(orderId, chatSessionId, tableNumber, stored.items(), stored.dineIn(),
+                stored.totalSen(), freeToast, stored.quoteRef(), OrderRecord.STATUS_RECEIVED,
+                Instant.now(clock).toString());
+        orders.append(record);
+
+        return "Order " + orderId + " placed. Total " + Money.rm(stored.totalSen())
+                + ". Please keep this order ID (" + orderId + ") to check your order status later.";
+    }
+
+    private StoredQuote findLatestQuoteForSession(String chatSessionId) throws DataAccessException {
+        StoredQuote latest = null;
+        for (StoredQuote q : quotes.findAll()) {
+            if (q.chatSessionId().equalsIgnoreCase(chatSessionId)) {
+                latest = q;
+            }
+        }
+        return latest;
     }
 
     @Tool("Explain the current afternoon-treat promotion and whether the customer's order qualifies. "
