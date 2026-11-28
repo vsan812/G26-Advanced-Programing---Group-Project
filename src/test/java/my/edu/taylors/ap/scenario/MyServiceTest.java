@@ -89,18 +89,18 @@ class MyServiceTest {
         // Time: 08:44 -> (8 x 60) + 44 = 524 min; cutoff 08:45 = (8 x 60) + 45 = 525 min
         // Check: weekday (true) AND 524 < 525 (true) AND 7 > 6 (true) -> throws RushHourLimitException
         MyKopitiamService s = serviceAt("2026-11-24T08:44");
-        assertThrows(RushHourLimitException.class,
-                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false));
+        assertThrows(RushHourLimitException.class, //parameter 1: Expected error
+                () -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false)); //parameter 2: Code to run
     }
 
-    //
+
     @Test
     void k2_case1_at0845_7TehTarik_isAllowed() {
         // Date: 2026-11-24 (Tuesday -> weekday = true)
         // Time: 08:45 -> (8 x 60) + 45 = 525 min; cutoff = 525 min
         // Check: weekday (true) AND 525 < 525 (false) -> cap no longer applies, order proceeds
         MyKopitiamService s = serviceAt("2026-11-24T08:45");
-        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false));
+        assertDoesNotThrow(() -> s.quote(List.of(new OrderRequest.OrderLine("D01", 7)), false)); // only 1 parameter as there is no error
     }
 
     //Case 2: Exactly at the maximum quantity
@@ -133,7 +133,7 @@ class MyServiceTest {
     }
 
     // K3 – Charges (8% dine-in half-up vs RM0.20 / 20 sen per drink takeaway)
-
+    // Case 1: Half-up rounding threshold on dine-in (RM10.06 vs RM10.07)
     @Test
     void k3_case1_1006Sen_roundsDownServiceCharge() {
         // Subtotal: RM10.06 x 100 = 1006 sen
@@ -150,6 +150,7 @@ class MyServiceTest {
         assertEquals(81, Money.percentOf(1007, 8));
     }
 
+    // Case 2: Dine in vs Takeaway with drink count (0 drinks vs 3 drinks)
     @Test
     void k3_case2_takeaway_zeroDrinks_noContainerFee() throws RuleViolationException {
         // Time: 10:00 (outside K1 window), dineIn = false, 1 x F03 (180 sen), drinkUnits = 0
@@ -184,7 +185,7 @@ class MyServiceTest {
     }
 
     // K4 – Rounding (Malaysian 5-sen rounding: remainder <= 2 down, >= 3 up)
-
+    // Case 1: 5 sen rounding threshold  (RM10.82 vs RM10.83 vs RM10.85)
     @Test
     void k4_case1_1082Sen_roundsDownTo1080() {
         // Unrounded: RM10.82 x 100 = 1082 sen; remainder = 1082 % 5 = 2
@@ -206,6 +207,7 @@ class MyServiceTest {
         assertEquals(1085, Money.roundToNearest5Sen(1085));
     }
 
+    // Case 2: Very small total near zero (RM0.02 vs RM0.03)
     @Test
     void k4_case2_2Sen_roundsDownToZero() {
         // Unrounded: RM0.02 x 100 = 2 sen; remainder = 2 % 5 = 2
@@ -224,7 +226,19 @@ class MyServiceTest {
 
     @Test
     void badInputRaisesSpecificExceptions() {
-        // Z99 not in menu -> UnknownMenuItemException; S02 unavailable -> ItemUnavailableException
-        // Quantity 0 (< 1) -> InvalidQuantityException; malformed text -> OrderFormatException
+        MyKopitiamService s = serviceAt("2026-11-26T12:00");
+
+        // 1. Unknown item code ("Z99") -> throws UnknownMenuItemException
+        assertThrows(UnknownMenuItemException.class, () -> s.quote(MyKopitiamService.parseItems("Z99x1"), true));
+
+        // 2. Sold-out item ("S02", Kuih Lapis has available = false) -> throws ItemUnavailableException
+        assertThrows(ItemUnavailableException.class, () -> s.quote(MyKopitiamService.parseItems("S02x1"), true));
+
+        // 3. Invalid quantity (0 is outside the allowed 1..20 range) -> throws InvalidQuantityException
+        assertThrows(InvalidQuantityException.class, () -> s.quote(MyKopitiamService.parseItems("D02x0"), true));
+
+        // 4. Malformed order text ("two teh tarik" is not CODExQTY format) -> throws OrderFormatException
+        assertThrows(OrderFormatException.class, () -> MyKopitiamService.parseItems("two teh tarik"));
     }
+
 }
