@@ -127,7 +127,7 @@ public class MyKopitiamTools {
                     "No recent quote found for this conversation. Please ask for a quote first.");
         }
 
-        boolean customerSaysTakeaway = tableNumber.equalsIgnoreCase("TAKEAWAY");
+        boolean customerSaysTakeaway = tableNumber.trim().equalsIgnoreCase("TAKEAWAY");
         if (stored.dineIn() == customerSaysTakeaway) {
             throw new RuleViolationException("TABLE",
                     "Table choice does not match the dine-in/takeaway option in your quote.");
@@ -194,7 +194,7 @@ public class MyKopitiamTools {
         return service.describePromotionStatus(subtotal);
     }
 
-    @Tool("Check the status of a previously placed order by its order ID.")
+    @Tool("Check the status and ordered items of a previously placed order by its order ID.")
     public String checkOrderStatus(@P("order ID, e.g. KO-0001") String orderId) throws DataAccessException {
         OrderRecord found = findOrder(orderId);
         if (found == null) {
@@ -205,8 +205,14 @@ public class MyKopitiamTools {
 
         StringBuilder sb = new StringBuilder();
         sb.append("Order ").append(found.orderId()).append(": status is ").append(found.status()).append(".\n");
+        sb.append("Table/Type: ").append(found.tableNumber()).append("\n");
+        sb.append("Items: ").append(found.items());
+        if (found.freeToast()) {
+            sb.append(" + 1x Kaya Toast (K01, FREE)");
+        }
+        sb.append("\nTotal: ").append(Money.rm(found.totalSen())).append("\n");
         sb.append("Placed ").append(minutesAgo).append(" minute(s) ago.\n");
-        if (minutesAgo > 15) {
+        if (minutesAgo > 15 && !OrderRecord.STATUS_CANCELLED.equalsIgnoreCase(found.status())) {
             sb.append("This is taking longer than usual - please check with our counter staff.");
         }
         return sb.toString();

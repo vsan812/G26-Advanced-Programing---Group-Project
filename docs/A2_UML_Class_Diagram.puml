@@ -68,7 +68,8 @@ class OrderRequest <<record>> {
 class OrderLine <<record>> {
   +itemCode: String {readOnly}
   +quantity: int {readOnly}
-  +«create» OrderLine(itemCode: String, quantity: int)
+  +note: String {readOnly}
+  +«create» OrderLine(itemCode: String, quantity: int, note: String)
 }
 
 class StoredQuote <<record>> {
@@ -93,7 +94,10 @@ class OrderRecord <<record>> {
   +status: String {readOnly}
   +orderTime: String {readOnly}
   +{static} STATUS_RECEIVED: String
+  +{static} STATUS_CANCELLED: String
+  +{static} MAX_TABLES: int
   +«create» OrderRecord(orderId: String, chatSessionId: String, tableNumber: String, items: String, dineIn: boolean, totalSen: long, freeToast: boolean, quoteRef: String, status: String, orderTime: String)
+  +withStatus(newStatus: String): OrderRecord
 }
 
 class Quote <<record>> {
@@ -121,6 +125,7 @@ class MyKopitiamService {
   -menuByCode: Map<String, MenuItem> {readOnly}
   -rules: MyKopitiamRules {readOnly}
   -clock: Clock {readOnly}
+  +{static} CANCEL_WINDOW_MINUTES: long
   +«create» MyKopitiamService(menu: List<MenuItem>, rules: MyKopitiamRules, clock: Clock)
   +menu(): List<MenuItem>
   +find(code: String): MenuItem
@@ -131,9 +136,10 @@ class MyKopitiamService {
   +describePromotionStatus(subtotal: long): String
   +checkPromotionReminder(subtotal: long): String
   +qualifiesForTreat(subtotal: long): boolean
+  +cancelOrder(existing: OrderRecord): OrderRecord
   -validateAndMergeLines(requested: List<OrderLine>): Map<String, Integer>
   -checkRushHourCap(qty: Map<String, Integer>, minute: int, weekday: boolean): void
-  -buildLines(qty: Map<String, Integer>): List<Line>
+  -buildLinesWithNotes(requested: List<OrderLine>): List<Line>
   -calculateSubtotal(lines: List<Line>): long
   -applyAfternoonTreat(lines: List<Line>, minute: int, subtotal: long): boolean
   -countDrinkUnits(lines: List<Line>): int
@@ -166,6 +172,9 @@ class InvalidQuantityException extends RuleViolationException {
 class OrderFormatException extends RuleViolationException {
   +<<create>> OrderFormatException(fragment: String)
 }
+class OrderCancellationException extends RuleViolationException {
+  +<<create>> OrderCancellationException(reason: String)
+}
 
 class MyKopitiamTools {
   -service: MyKopitiamService {readOnly}
@@ -179,6 +188,7 @@ class MyKopitiamTools {
   +placeOrder(chatSessionId: String, tableNumber: String): String
   +explainPromotion(items: String): String
   +checkOrderStatus(orderId: String): String
+  +cancelOrder(chatSessionId: String, orderId: String): String
   -findLatestQuoteForSession(chatSessionId: String): StoredQuote
   -findOrder(orderId: String): OrderRecord
   -minutesSince(isoTimestamp: String): long
@@ -253,22 +263,26 @@ MyKopitiamTools --> "1" JsonStore : - orders
 MyKopitiamTools --> "1" JsonStore : - quotes
 MyKopitiamTools ..> StoredQuote : <<creates>>
 MyKopitiamTools ..> OrderRecord : <<creates>>
+MyKopitiamTools ..> OrderCancellationException : <<throws>>
 
 MyKopitiamService --> "0..*" MenuItem : - menuByCode
 MyKopitiamService --> "1" MyKopitiamRules : - rules
 MyKopitiamService ..> Quote : <<creates>>
 MyKopitiamService ..> OrderLine : <<uses>>
+MyKopitiamService ..> OrderRecord : <<uses>>
 MyKopitiamService ..> RushHourLimitException : <<throws>>
 MyKopitiamService ..> UnknownMenuItemException : <<throws>>
 MyKopitiamService ..> ItemUnavailableException : <<throws>>
 MyKopitiamService ..> InvalidQuantityException : <<throws>>
 MyKopitiamService ..> OrderFormatException : <<throws>>
+MyKopitiamService ..> OrderCancellationException : <<throws>>
 
 MyKopitiamExceptions +-- RushHourLimitException
 MyKopitiamExceptions +-- UnknownMenuItemException
 MyKopitiamExceptions +-- ItemUnavailableException
 MyKopitiamExceptions +-- InvalidQuantityException
 MyKopitiamExceptions +-- OrderFormatException
+MyKopitiamExceptions +-- OrderCancellationException
 
 OrderRequest *-- "1..*" OrderLine : contains
 Quote *-- "1..*" Line : contains
