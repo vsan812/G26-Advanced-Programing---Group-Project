@@ -10,5 +10,4 @@ completion). Undeclared use is academic misconduct; declared use is assessed in 
 | 26/11/2026 | Lee Zhen Liang | Claude | Understanding of KopitiamService class | To understand codes we havent learn before | None |
 | 26/11/2026 | Chua Yi En | CLaude | A4 guidance | Explanations of the A4 requirements and review my A4 draft | None |
 | 27/11/2026 | Chua Yi En | CLaude | Check if my searchMenu and getAllergens tool code is correct | Ensure the tools can be work successfully | MyKopitiamTools.java |
-| 27/11/2026 | Chua Yi En |CLaude ||| None | 
-| 28/11/2026 | Chua Yi En |CLaude ||| None | 
+| 28/11/2026 | Chua Yi En |CLaude | Explain Actual Trace Lines and how to compare them with my diagram | Learned how to read the trace lines and compare them step by step with my diagram | None | 
