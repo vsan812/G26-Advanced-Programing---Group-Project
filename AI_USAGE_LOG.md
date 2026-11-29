@@ -5,5 +5,10 @@ completion). Undeclared use is academic misconduct; declared use is assessed in 
 
 | Date | Member | Tool | What I asked (short) | What I used from the answer | Files affected |
 |------|--------|------|----------------------|------------------------------|----------------|
-|25/11/2026| Vy San | Claude | A6 guidance + example code | Adapted example for OrderRecord | scenario/mine/OrderRecord.java |
-|26/11/2026|Lee Zhen Liang|Claude|Understanding of KopitiamService class|To understand codes we havent learn before|None|gi
+| 23/11/2026 | Chua Yi En | CLaude | Explain the hand-drawn sequence diagram and the trace file | the diagram symbols and the trace event types | None |
+| 25/11/2026 | Vy San | Claude | A6 guidance + example code | Adapted example for OrderRecord | scenario/mine/OrderRecord.java |
+| 26/11/2026 | Lee Zhen Liang | Claude | Understanding of KopitiamService class | To understand codes we havent learn before | None |
+| 26/11/2026 | Chua Yi En | CLaude | A4 guidance | Explanations of the A4 requirements and review my A4 draft | None |
+| 27/11/2026 | Chua Yi En | CLaude | Check if my searchMenu and getAllergens tool code is correct | Ensure the tools can be work successfully | MyKopitiamTools.java |
+| 27/11/2026 | Chua Yi En |CLaude ||| None | 
+| 28/11/2026 | Chua Yi En |CLaude ||| None | 
