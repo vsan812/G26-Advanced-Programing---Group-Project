@@ -45,40 +45,54 @@ class MyServiceTest {
     // K1 – Afternoon Treat (15:00 to 17:59, subtotal >= RM34.30 / 3430 sen)
     // Case 1: Exactly at the subtotal threshold (RM34.30 vs RM34.29)
     @Test
-    void k1_case1_atThreshold_3430Sen_qualifies() {
+    void k1_case1_atThreshold_3430Sen_qualifies() throws RuleViolationException {
         // Time: 16:00 -> (16 x 60) + 0 = 960 min
-        // Subtotal: RM34.30 x 100 = 3430 sen
+        // Subtotal: 4xD01 + 3xD02 + 3xF01 = 1120 + 660 + 1650 = 3430 sen.
         // Check: 3430 >= 3430 -> True (qualifies for 1 free Kaya Toast)
-        MyKopitiamService s = serviceAt("2026-11-26T16:00");
-        assertTrue(s.qualifiesForTreat(3430));
+        Quote q = serviceAt("2026-11-26T16:00").quote(List.of(
+                new OrderRequest.OrderLine("D01", 4, ""),
+                new OrderRequest.OrderLine("D02", 3, ""),
+                new OrderRequest.OrderLine("F01", 3, "")), true);
+        assertEquals(3430, q.subtotalSen());
+        assertTrue(q.freeToastApplied());
     }
 
     @Test
-    void k1_case1_oneSenBelow_3429Sen_doesNotQualify() {
+    void k1_case1_belowThreshold_doesNotQualify() throws RuleViolationException {
         // Time: 16:00 -> (16 x 60) + 0 = 960 min
-        // Subtotal: RM34.29 x 100 = 3429 sen
+        // Subtotal: 4xD01 + 3xD02 + 2xF01 = 1120 + 660 + 1100 = 2880 sen
         // Check: 3429 >= 3430 -> False (1 sen below threshold, does not qualify)
-        MyKopitiamService s = serviceAt("2026-11-26T16:00");
-        assertFalse(s.qualifiesForTreat(3429));
+        Quote q = serviceAt("2026-11-26T16:00").quote(List.of(
+                new OrderRequest.OrderLine("D01", 4, ""),
+                new OrderRequest.OrderLine("D02", 3, ""),
+                new OrderRequest.OrderLine("F01", 2, "")), true);
+        assertEquals(2880, q.subtotalSen());
+        assertFalse(q.freeToastApplied());
     }
 
     // Case 2: Exactly at the time cutoff (17:59 vs 18:00)
     @Test
-    void k1_case2_at1759_7000Sen_qualifies() {
+    void k1_case2_at1759_qualifies() throws RuleViolationException {
         // Time: 17:59 -> (17 x 60) + 59 = 1079 min
-        // Subtotal: RM70.00 x 100 = 7000 sen
+        // 4xD01 + 3xD02 + 3xF01 = 1120 + 660 + 1650 = 3430 sen.
         // Check: 1079 >= 900 AND 1079 < 1080 -> True (still within time cutoff, qualifies)
-        MyKopitiamService s = serviceAt("2026-11-26T17:59");
-        assertTrue(s.qualifiesForTreat(7000));
+        Quote q = serviceAt("2026-11-26T17:59").quote(List.of(
+                new OrderRequest.OrderLine("D01", 4, ""),
+                new OrderRequest.OrderLine("D02", 3, ""),
+                new OrderRequest.OrderLine("F01", 3, "")), true);
+        assertTrue(q.freeToastApplied());
     }
 
     @Test
-    void k1_case2_at1800_7000Sen_doesNotQualify() {
+    void k1_case2_at1800_doesNotQualify() throws RuleViolationException {
         // Time: 18:00 -> (18 x 60) + 0 = 1080 min
-        // Subtotal: RM70.00 x 100 = 7000 sen
+        // 4xD01 + 3xD02 + 3xF01 = 1120 + 660 + 1650 = 3430 sen.
         // Check: 1080 >= 900 AND 1080 < 1080 -> False (at exact time cutoff, does not qualify)
-        MyKopitiamService s = serviceAt("2026-11-26T18:00");
-        assertFalse(s.qualifiesForTreat(7000));
+        Quote q = serviceAt("2026-11-26T18:00").quote(List.of(
+                new OrderRequest.OrderLine("D01", 4, ""),
+                new OrderRequest.OrderLine("D02", 3, ""),
+                new OrderRequest.OrderLine("F01", 3, "")), true);
+        assertFalse(q.freeToastApplied());
     }
 
     // K2 – Rush-Hour Cap (Mon-Fri before 08:45 (525 min), max 6 Teh Tarik (D01))
