@@ -295,6 +295,10 @@ public class StaffPaymentController {
             button.getStyleClass().add("selected");
         }
         button.setMaxWidth(Double.MAX_VALUE);
+        // Fixed height: a wrapping label inside a button otherwise stretches the tile very tall.
+        button.setMinHeight(74);
+        button.setPrefHeight(74);
+        button.setMaxHeight(74);
         content.prefWidthProperty().bind(button.widthProperty().subtract(30));
         button.setOnAction(e -> {
             bill = b;
@@ -342,7 +346,7 @@ public class StaffPaymentController {
         }
         PriceBreakdown price = bill.price();
         subtotalLabel.setText(Money.format(price.subtotalSen()));
-        serviceName.setText(bill.dineIn() ? "Service charge " + Pricing.SERVICE_CHARGE_PERCENT + "%" : "Service charge (takeaway)");
+        serviceName.setText(Pricing.feeLabel(bill.dineIn()));
         serviceLabel.setText(Money.format(price.serviceChargeSen()));
         roundingLabel.setText(Money.format(price.roundingSen()));
         totalLabel.setText(Money.format(price.totalSen()));

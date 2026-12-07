@@ -37,13 +37,17 @@ final class ChatCards {
 
     static Node render(ChatEntry entry, ChatPanelController chat) {
         if (entry instanceof ChatEntry.User user) {
-            return userRow(user.text());
+            return withTime(userRow(user.text()), entry, true);
         }
         if (entry instanceof ChatEntry.Bot bot) {
-            return botRow(bot.markup());
+            return withTime(botRow(bot.markup()), entry, false);
         }
         if (entry instanceof ChatEntry.Tools tools) {
-            return indented(toolChip(tools));
+            // Customers don't see which tools the AI used; staff can read them in runtime/traces.
+            javafx.scene.layout.Region hidden = new javafx.scene.layout.Region();
+            hidden.setManaged(false);
+            hidden.setVisible(false);
+            return hidden;
         }
         if (entry instanceof ChatEntry.Suggestions suggestions) {
             return indented(suggestions(suggestions, chat));
@@ -64,6 +68,30 @@ final class ChatCards {
     }
 
     // ---- bubbles --------------------------------------------------------------------
+
+    private static final java.time.format.DateTimeFormatter TIME =
+            java.time.format.DateTimeFormatter.ofPattern("h:mm a");
+
+    /** Small grey line under a bubble: "Sent 8:01 PM" / "Received 8:01 PM · answered in 12s". */
+    private static Node withTime(HBox row, ChatEntry entry, boolean sent) {
+        my.edu.taylors.ap.ui.screens.state.AppState state = my.edu.taylors.ap.ui.screens.state.AppState.get();
+        java.util.Optional<java.time.Instant> at = state.chatTime(entry);
+        if (at.isEmpty()) {
+            return row;
+        }
+        String clock = TIME.format(at.get().atZone(java.time.ZoneId.systemDefault()));
+        StringBuilder text = new StringBuilder(sent ? "Sent " : "Received ").append(clock);
+        if (!sent) {
+            state.replyDelay(entry).filter(d -> d.getSeconds() >= 1)
+                    .ifPresent(d -> text.append(" · answered in ").append(d.getSeconds()).append("s"));
+        }
+        Label stamp = new Label(text.toString());
+        stamp.setStyle("-fx-font-size: 10.5px; -fx-text-fill: #9a8b7c;");
+        stamp.setPadding(new javafx.geometry.Insets(0, sent ? 4 : 0, 0, sent ? 0 : 40));
+        VBox box = new VBox(2, row, stamp);
+        box.setAlignment(sent ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        return box;
+    }
 
     static HBox userRow(String text) {
         Label bubble = new Label(text);
@@ -91,7 +119,14 @@ final class ChatCards {
 
     /** "…" bubble shown while LYS Kopi AI is thinking (not stored in the log). */
     static HBox typingRow() {
-        return botRow("…");
+        VBox bubble = new VBox(my.edu.taylors.ap.ui.screens.util.WaitingAnimation.create());
+        bubble.getStyleClass().add("msg-bot");
+        bubble.setMinHeight(Region.USE_PREF_SIZE);
+        bubble.setMaxWidth(Region.USE_PREF_SIZE);
+        HBox row = new HBox(avatar(30), bubble);
+        row.getStyleClass().add("msg-row");
+        row.setAlignment(Pos.BOTTOM_LEFT);
+        return row;
     }
 
     /** {@code **bold**} → bold Text nodes inside a TextFlow. */

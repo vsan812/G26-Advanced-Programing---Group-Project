@@ -61,7 +61,8 @@ public class CheckOrderCardController {
             linesBox.getChildren().add(lineRow(line));
         }
         subtotalLabel.setText("Subtotal " + Money.format(order.price().subtotalSen()));
-        serviceLabel.setText("Service charge " + Money.format(order.price().serviceChargeSen()));
+        serviceLabel.setText(my.edu.taylors.ap.ui.screens.util.Pricing.feeLabel(order.dineIn()) + " "
+                + Money.format(order.price().serviceChargeSen()));
         roundingLabel.setText("Rounding " + Money.format(order.price().roundingSen()));
         totalLabel.setText(Money.format(order.price().totalSen()));
         sendTotalLabel.setText(Money.format(order.price().totalSen()));

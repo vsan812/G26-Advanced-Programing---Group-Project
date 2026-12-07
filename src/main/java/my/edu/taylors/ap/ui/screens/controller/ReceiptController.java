@@ -142,6 +142,7 @@ public class ReceiptController {
 
         receiptScroll.widthProperty().addListener((obs, o, n) -> relayout());
         receiptRoot.heightProperty().addListener((obs, o, n) -> showArt());
+        receiptScroll.widthProperty().addListener((obs, o, n) -> showArt());
         state.addOrderListener(() -> {
             if (sent != null && !cancelled && sent.status() == SentOrder.Status.CANCELLED) {
                 cancelled = true;
@@ -250,10 +251,10 @@ public class ReceiptController {
         ticketId.setText(sent.id());
         if (order.dineIn()) {
             ticketCaption.setText("Your order ID");
-            ticketMeta.setText("Table " + order.tableNo() + " · " + order.pax() + " pax · 🍽️ Dine in · " + time);
+            ticketMeta.setText("Table " + order.tableNo() + " · " + order.pax() + " pax · Dine in · " + time);
             ticketHint.setText("Show this ID at the counter");
         } else {
-            ticketCaption.setText("🥡 Takeaway · your number");
+            ticketCaption.setText("📦 Takeaway · your number");
             ticketMeta.setText("Placed " + time + " · we'll call this number");
             ticketHint.setText("Show number " + sent.id() + " at the counter");
         }
@@ -346,7 +347,8 @@ public class ReceiptController {
 
     /** Decorations only for a successful order and when there is enough height (as in Figma). */
     private void showArt() {
-        boolean show = sent != null && !cancelled && receiptRoot.getHeight() >= Responsive.COMPACT_HEIGHT;
+        boolean show = sent != null && !cancelled && receiptRoot.getHeight() >= Responsive.COMPACT_HEIGHT
+                && receiptScroll.getWidth() >= 820;
         heroArt.setVisible(show);
         heroArt.setManaged(show);
     }

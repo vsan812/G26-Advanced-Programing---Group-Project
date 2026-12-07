@@ -36,14 +36,14 @@ public class LandingController {
         brandPanelController.bindWidthTo(landingRoot);
         brandPanelController.useLandingArt();
 
-        Node logo = Images.viewOrText("welcome-logo.png", 770, 448,
+        Node logo = Images.viewOrText("welcome-logo.png", 602, 354,
                 "Welcome to\nLee Yi San KOPITIAM\nYours everyday tastes of happiness", "welcome-logo-fallback");
         if (logo instanceof ImageView view) {
-            // Scales with the free space: up to the exported 770 x 448, never pushing the cards off.
+            // Scales with the free space: up to the exported 602 x 354, never pushing the cards off.
             view.fitWidthProperty().bind(Responsive.fractionClamped(
-                    welcomeArea.widthProperty(), 0.84, 320, 770));
+                    welcomeArea.widthProperty(), 0.84, 320, 602));
             view.fitHeightProperty().bind(Responsive.fractionClamped(
-                    welcomeArea.heightProperty(), 0.46, 170, 448));
+                    welcomeArea.heightProperty(), 0.46, 170, 354));
         }
         welcomeLogoHolder.getChildren().add(logo);
     }

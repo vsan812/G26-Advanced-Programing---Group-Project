@@ -30,12 +30,12 @@
 
             <!-- Hero: decorations (free placement, so a Pane) behind the centred text (StackPane layers them). -->
             <StackPane fx:id="heroStack" styleClass="receipt-hero">
-                <Pane fx:id="heroArt" styleClass="hero-art" prefWidth="577" prefHeight="260"
-                      maxWidth="577" maxHeight="260">
-                    <HBox fx:id="pitcherHolder" layoutX="12" layoutY="0"/>
-                    <HBox fx:id="pourLeftHolder" layoutX="79" layoutY="67"/>
-                    <HBox fx:id="pourRightHolder" layoutX="403" layoutY="102"/>
-                    <HBox fx:id="cupHolder" layoutX="463" layoutY="172"/>
+                <Pane fx:id="heroArt" styleClass="hero-art" prefWidth="660" prefHeight="260"
+                      maxWidth="660" maxHeight="260">
+                    <HBox fx:id="pitcherHolder" layoutX="61" layoutY="0"/>
+                    <HBox fx:id="pourLeftHolder" layoutX="128" layoutY="67"/>
+                    <HBox fx:id="pourRightHolder" layoutX="492" layoutY="102"/>
+                    <HBox fx:id="cupHolder" layoutX="552" layoutY="172"/>
                 </Pane>
                 <VBox fx:id="heroText" styleClass="hero-text" alignment="CENTER">
                     <HBox fx:id="doneIconHolder" styleClass="done-icon" alignment="CENTER"/>
@@ -59,7 +59,7 @@
                             <Label fx:id="ticketCaption" styleClass="ticket-caption" text="Your order ID"/>
                             <Label fx:id="ticketId" styleClass="ticket-id" text="T6-0001-001"/>
                             <Label fx:id="ticketMeta" styleClass="ticket-caption"
-                                   text="Table 6 · 3 pax · 🍽️ Dine in · 7:30pm" wrapText="true" minHeight="-Infinity"/>
+                                   text="Table 6 · 3 pax · Dine in · 7:30pm" wrapText="true" minHeight="-Infinity"/>
                         </VBox>
                         <Region styleClass="ticket-cut"/>
                         <HBox styleClass="ticket-body" alignment="CENTER_LEFT">
@@ -94,7 +94,7 @@
 
                     <VBox fx:id="allergyNote" styleClass="allergy-note">
                         <TextFlow fx:id="allergyNoteText">
-                            <Text styleClass="allergy-note-bold" text="🛡️ Kitchen was told about: "/>
+                            <Text styleClass="allergy-note-bold" text="Kitchen was told about: "/>
                             <Text fx:id="allergyListText" styleClass="allergy-note-list" text="peanut"/>
                         </TextFlow>
                         <Label styleClass="allergy-note-sub"
@@ -103,9 +103,9 @@
                     </VBox>
 
                     <HBox styleClass="op-actions">
-                        <Button fx:id="orderMoreButton" styleClass="btn-order-more" text="🍽️ Order more"
+                        <Button fx:id="orderMoreButton" styleClass="btn-order-more" text="🍴 Order more"
                                 maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onOrderMore"/>
-                        <Button fx:id="printButton" styleClass="btn-print" text="🖨️ Print receipt"
+                        <Button fx:id="printButton" styleClass="btn-print" text="📄 Print receipt"
                                 minWidth="-Infinity" onAction="#onPrint"/>
                     </HBox>
                 </VBox>
@@ -113,7 +113,7 @@
                 <VBox fx:id="rightColumn" styleClass="op-col">
                     <VBox fx:id="orderedPanel" styleClass="ordered-panel">
                         <HBox styleClass="op-head-row" alignment="CENTER_LEFT">
-                            <Label styleClass="op-head" text="🧾 What you ordered"/>
+                            <Label styleClass="op-head" text="📋 What you ordered"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Label fx:id="itemsPill" styleClass="count-pill" text="3 items" minWidth="-Infinity"/>
                         </HBox>

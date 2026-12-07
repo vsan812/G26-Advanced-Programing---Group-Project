@@ -70,7 +70,7 @@ public final class Receipts {
 
     /** "Service charge (8%)" or "Service charge (takeaway)". */
     public static String serviceLabel(OrderDraft order) {
-        return order.dineIn() ? "Service charge (" + Pricing.SERVICE_CHARGE_PERCENT + "%)" : "Service charge (takeaway)";
+        return Pricing.feeLabel(order.dineIn());
     }
 
     /** "+RM0.01" / "-RM0.02" as on the Figma receipt. */

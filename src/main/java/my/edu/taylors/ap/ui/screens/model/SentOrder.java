@@ -24,6 +24,8 @@ public final class SentOrder {
     private final Instant cancelDeadline;
     private Status status = Status.SENT_TO_KITCHEN;
     private String paymentReceiptNo;
+    /** Chat session of the customer who sent it (so a customer only sees their own orders). */
+    private String owner = "";
 
     public SentOrder(OrderDraft order, Instant sentAt, Duration cancelWindow) {
         if (order.orderId().isEmpty()) {
@@ -32,6 +34,14 @@ public final class SentOrder {
         this.order = order;
         this.sentAt = sentAt;
         this.cancelDeadline = sentAt.plus(cancelWindow);
+    }
+
+    public String owner() {
+        return owner;
+    }
+
+    public void setOwner(String owner) {
+        this.owner = owner == null ? "" : owner;
     }
 
     public OrderDraft order() {
@@ -107,6 +117,11 @@ public final class SentOrder {
         if (!canCancel(now)) {
             throw new IllegalStateException("Order " + id() + " can no longer be cancelled");
         }
+        status = Status.CANCELLED;
+    }
+
+    /** Cancelled elsewhere (for example by the AI in chat): just show it as cancelled. */
+    public void markCancelled() {
         status = Status.CANCELLED;
     }
 

@@ -34,6 +34,8 @@ public class StaffTablesController {
 
     private static final List<String> LEGEND = List.of("Free", "Seated", "In kitchen", "Unpaid", "Paid");
     private static final double TILE_MIN = 128;
+    /** Every table tile has the same height, so a tile with more text can't stretch its row. */
+    private static final double TILE_HEIGHT = 128;
     private static final double SIDE_BY_SIDE_MIN = 900;
 
     @FXML private VBox staffTablesRoot;
@@ -94,6 +96,7 @@ public class StaffTablesController {
     }
 
     private void refresh() {
+        state.refreshTables();
         Instant now = Instant.now();
         tablesGrid.getChildren().clear();
         for (DiningTable table : state.getTables()) {
@@ -133,8 +136,8 @@ public class StaffTablesController {
         if (session == null) {
             content.getChildren().add(info("👥 " + table.getSeats() + " seats"));
         } else {
-            content.getChildren().add(info("👥 " + session.pax() + "/" + table.getSeats() + " pax · ⏱ "
-                    + TimeAgo.since(session.seatedAt(), now)));
+            content.getChildren().add(info("👥 " + session.pax() + "/" + table.getSeats() + " pax"));
+            content.getChildren().add(info("⏱ " + TimeAgo.since(session.seatedAt(), now)));
             int orders = 0;
             for (SentOrder o : state.ordersForTable(no)) {
                 if (!o.isCancelled()) {
@@ -160,8 +163,7 @@ public class StaffTablesController {
     private static Label info(String text) {
         Label label = new Label(text);
         label.getStyleClass().add("tile-info");
-        label.setWrapText(true);
-        label.setMinHeight(Region.USE_PREF_SIZE);
+        label.setWrapText(false);
         return label;
     }
 
@@ -193,6 +195,9 @@ public class StaffTablesController {
             if (node instanceof Region tile) {
                 tile.setPrefWidth(tileWidth);
                 tile.setMaxWidth(tileWidth);
+                tile.setMinHeight(TILE_HEIGHT);
+                tile.setPrefHeight(TILE_HEIGHT);
+                tile.setMaxHeight(TILE_HEIGHT);
             }
         }
         tablesGrid.setPrefWrapLength(inner);

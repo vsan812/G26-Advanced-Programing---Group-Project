@@ -44,9 +44,13 @@ public final class RealMenu {
         String category = row.category() == null ? "" : row.category().toUpperCase(Locale.ROOT);
         List<String> allergens = row.allergens() == null ? List.of() : row.allergens();
         int stock = row.available() ? -1 : 0;     // not available -> sold out
-        return new MenuItem(slug, row.code(), row.name(), row.priceSen(), allergens,
+        // "Half-boiled Eggs (2)": show a clean name and keep the count as a small note instead.
+        java.util.regex.Matcher count = java.util.regex.Pattern.compile("\\s*\\((\\d+)\\)\\s*$").matcher(row.name());
+        String shownName = count.find() ? row.name().substring(0, count.start()) : row.name();
+        String note = count.reset().find() ? "Comes with " + count.group(1) + " pieces" : "Fresh from our kitchen";
+        return new MenuItem(slug, row.code(), shownName, row.priceSen(), allergens,
                 imageFor(slug), iconFor(category), POPULAR.contains(row.code()), stock,
-                "Fresh from our kitchen", tagsFor(category, row.name()));
+                note, tagsFor(category, row.name()));
     }
 
     /** "Teh Tarik" -> "teh-tarik"; "Half-boiled Eggs (2)" -> "half-boiled-eggs-2". */

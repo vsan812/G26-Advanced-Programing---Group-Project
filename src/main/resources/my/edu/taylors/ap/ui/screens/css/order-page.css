@@ -324,3 +324,17 @@
     -fx-padding: 14 16 14 16;
     -fx-spacing: 8;
 }
+
+/* house-rule message under the order summary (free toast / rule violation) */
+.rule-note {
+    -fx-background-color: #eaf5e6;
+    -fx-background-radius: 10;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #2f5d2a;
+}
+
+.rule-note.rule-error {
+    -fx-background-color: #fdecea;
+    -fx-text-fill: #8a1c12;
+}

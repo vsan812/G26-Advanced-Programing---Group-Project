@@ -140,7 +140,7 @@ public class MainPageController {
     private void onNewPicks(ActionEvent event) {
         List<MenuItem> fresh = assistant.picksForTimeOfDay(LocalTime.now(), PICK_COUNT, true);
         if (fresh.isEmpty()) {
-            Dialogs.info("No picks", "Nothing on the menu is safe for your allergy settings.");
+            Dialogs.info("No picks", "No dish without the allergens you set was found. Please confirm with our staff.");
             return;
         }
         currentPicks = fresh;

@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -51,10 +52,8 @@
     </ScrollPane>
 
     <VBox styleClass="cp-dock">
-        <ScrollPane fx:id="quickScroll" styleClass="quick-scroll" fitToHeight="true"
-                    vbarPolicy="NEVER" hbarPolicy="AS_NEEDED">
-            <HBox fx:id="quickReplies" styleClass="quick-row" alignment="CENTER_LEFT"/>
-        </ScrollPane>
+        <!-- Quick replies wrap onto a second line instead of scrolling sideways (nothing is cut off). -->
+        <FlowPane fx:id="quickReplies" styleClass="quick-row" hgap="8" vgap="6" prefWrapLength="380"/>
         <HBox styleClass="composer" alignment="CENTER">
             <Button fx:id="micButton" styleClass="mic-btn" text="🎤" minWidth="-Infinity" onAction="#onMic"/>
             <TextField fx:id="messageInput" styleClass="composer-input" promptText="Message LYS Kopi AI…"

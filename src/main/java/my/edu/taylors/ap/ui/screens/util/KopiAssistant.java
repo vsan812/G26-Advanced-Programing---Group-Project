@@ -67,13 +67,16 @@ public final class KopiAssistant {
     public static final List<String> QUICK_AFTER_RECOMMEND =
             List.of("Something cold", "Something filling", "Not too sweet");
     public static final List<String> QUICK_AFTER_ORDER =
-            List.of("✅ Confirm order", "🥤 Add a drink", "🎁 Promo", "📋 See menu");
+            List.of("✅ Confirm order", "🥤 Add a drink", "🎁 Promo");
     public static final List<String> QUICK_AFTER_SEND =
             List.of("🥤 Add a drink", "🍰 Dessert", "👍 That's all");
 
     /** Quick reply that the UI handles itself (navigates to the menu). */
     public static final String SEE_MENU = "See menu";
     public static final String NO_ALLERGIES = "No allergies 👍";
+
+    /** House rule K5: we never say a dish is safe; our data can be incomplete, staff must confirm. */
+    private static final String STAFF_NOTE = "Our allergen data may be incomplete, so please confirm with our staff.";
 
     /** Tool names shown in the "used 3 tools" chip – the group's agent tools. */
     private static final List<String> TOOLS_RECOMMEND = List.of("searchMenu", "getAllergens", "getPopularItems");
@@ -157,7 +160,7 @@ public final class KopiAssistant {
         }
 
         if (text.startsWith("no allerg")) {
-            return bot("Great – no allergies noted for your table.", null);
+            return bot("Noted – no allergies for your table. If that changes, please tell our staff.", null);
         }
         if (text.contains("allerg") && learned.isEmpty()) {
             return new Reply(List.of(
@@ -196,15 +199,15 @@ public final class KopiAssistant {
     private Reply recommendFavourites(String prefix) {
         List<String> ids = new ArrayList<>();
         List<String> names = new ArrayList<>();
-        for (String id : SampleMenu.recommendedIds()) {
-            state.findById(id).filter(state::isSafe).ifPresent(item -> {
+        for (MenuItem pick : state.todaysFavourites(3)) {
+            java.util.Optional.of(pick).filter(state::isSafe).ifPresent(item -> {
                 ids.add(item.id());
                 // Figma: "Our favourites: Teh Tarik, crispy Roti Canai and Pisang Goreng."
                 names.add((item.id().equals("roti-canai") ? "crispy " : "") + "**" + item.name() + "**");
             });
         }
         if (ids.isEmpty()) {
-            return suggest(prefix + "Our usual favourites don't suit your allergies, but these do:", null);
+            return suggest(prefix + "Our usual favourites list an allergen you're avoiding. These don't list it in our data (" + STAFF_NOTE + "):", null);
         }
         String list = names.size() == 1 ? names.get(0)
                 : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
@@ -225,8 +228,8 @@ public final class KopiAssistant {
             }
         }
         if (ids.isEmpty()) {
-            return bot("Nothing on the menu fits that with your allergy settings. "
-                    + "Try another mood or change your allergies.", null);
+            return bot("I can't find a dish for that without the allergens you're avoiding. "
+                    + "Try another mood or change your allergies. " + STAFF_NOTE, null);
         }
         return new Reply(List.of(
                 new ChatEntry.Tools(TOOLS_RECOMMEND),
@@ -299,6 +302,10 @@ public final class KopiAssistant {
             return null;
         }
         state.setAwaitingAllergyCheck(false);
+        if (state.previewOrder().price().violatesRule()) {
+            return bot("I can't send this order yet. " + state.previewOrder().price().violation()
+                    + " Please change your order.", QUICK_DEFAULT);
+        }
         List<ChatEntry> entries = new ArrayList<>();
         if (allergen != null) {
             state.addAllergy(allergen);
@@ -309,9 +316,9 @@ public final class KopiAssistant {
                 }
             }
             entries.add(new ChatEntry.Bot(hit.isEmpty()
-                    ? "Noted – nothing in your order has **" + allergen + "**."
+                    ? "Noted – our data doesn't list **" + allergen + "** in your order. " + STAFF_NOTE
                     : "⚠ " + joinAnd(hit) + " " + (hit.size() == 1 ? "contains" : "contain") + " **" + allergen
-                    + "**. Tap Edit to change it, or send it if that's fine."));
+                    + "**. Tap Edit to change it, or send it if that's fine. " + STAFF_NOTE));
         }
         entries.add(checkCard());
         return new Reply(entries, QUICK_AFTER_ORDER);
@@ -325,7 +332,15 @@ public final class KopiAssistant {
         if (state.isDineIn() && state.getSelectedTable().isEmpty()) {
             return bot("Please choose your table first (🪑 Change table on the Order page).", null);
         }
-        SentOrder sent = state.placeOrder(now);
+        if (state.previewOrder().price().violatesRule()) {
+            return bot(state.previewOrder().price().violation() + " Please change your order.", null);
+        }
+        SentOrder sent;
+        try {
+            sent = state.placeOrder(now);
+        } catch (IllegalStateException e) {
+            return bot("I couldn't send the order. " + e.getMessage(), null);
+        }
         return new Reply(List.of(
                 new ChatEntry.Tools(TOOLS_SEND),
                 new ChatEntry.OrderSent(sent.id()),
@@ -339,7 +354,11 @@ public final class KopiAssistant {
         if (order == null || !order.canCancel(now)) {
             return bot("Sorry, order **" + orderId + "** can't be cancelled any more – please ask our staff.", null);
         }
-        state.cancelOrder(orderId, now);
+        try {
+            state.cancelOrder(orderId, now);
+        } catch (IllegalStateException e) {
+            return bot("Sorry, I couldn't cancel **" + orderId + "**: " + e.getMessage() + " Please ask our staff.", null);
+        }
         return bot("Order **" + orderId + "** is cancelled. Nothing will be charged for it.", QUICK_DEFAULT);
     }
 
@@ -392,13 +411,13 @@ public final class KopiAssistant {
             return bot("I couldn't find \"" + what + "\" on the menu.", null);
         }
         String allergens = item.allergens().isEmpty()
-                ? "no allergens recorded" : "contains " + String.join(", ", item.allergens());
+                ? "has no allergens recorded in our data" : "contains " + String.join(", ", item.allergens());
         String warning = state.isSafe(item) ? ""
                 : " ⚠ It has " + String.join(", ", state.conflicts(item)) + ", which you're avoiding.";
         return new Reply(List.of(
                 new ChatEntry.Tools(List.of("searchMenu", "getAllergens")),
                 new ChatEntry.Bot("**" + item.name() + "** is " + Money.format(item.priceSen()) + " and "
-                        + allergens + "." + warning),
+                        + allergens + "." + warning + " " + STAFF_NOTE),
                 new ChatEntry.Suggestions(List.of(item.id()))), null);
     }
 

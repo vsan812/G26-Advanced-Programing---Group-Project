@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Optional;
 
 import javafx.animation.PauseTransition;
+import javafx.concurrent.Task;
+import my.edu.taylors.ap.ui.screens.util.AiErrors;
+import java.util.Locale;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -52,8 +55,7 @@ public class ChatPanelController {
     @FXML private Label heroGreeting;
     @FXML private VBox promptGrid;
     @FXML private VBox messageList;
-    @FXML private ScrollPane quickScroll;
-    @FXML private HBox quickReplies;
+    @FXML private javafx.scene.layout.FlowPane quickReplies;
     @FXML private Button micButton;
     @FXML private TextField messageInput;
     @FXML private Button sendButton;
@@ -135,6 +137,11 @@ public class ChatPanelController {
         scrollToBottom();
         setBusy(true);
 
+        if (useRealAi(text)) {
+            askRealAi(text.trim(), typing);
+            return;
+        }
+
         PauseTransition think = new PauseTransition(Duration.millis(400));
         think.setOnFinished(e -> {
             messageList.getChildren().remove(typing);
@@ -152,6 +159,44 @@ public class ChatPanelController {
         think.play();
     }
 
+    /** Free chat goes to the real agent; the UI's own buttons (confirm, tell me about) keep their cards. */
+    private boolean useRealAi(String text) {
+        if (!state.hasAi() || state.isAwaitingAllergyCheck()) {
+            return false;
+        }
+        String t = text.trim().toLowerCase(Locale.ROOT);
+        return !(t.equals("confirm order") || t.equals("confirm") || t.startsWith("confirm my order")
+                || t.startsWith("tell me about "));
+    }
+
+    private void askRealAi(String text, HBox typing) {
+        String customer = state.sessionId();
+        Task<String> task = new Task<>() {
+            @Override
+            protected String call() throws Exception {
+                return state.ai().chat(customer, text);
+            }
+        };
+        task.setOnSucceeded(e -> {
+            messageList.getChildren().remove(typing);
+            String answer = task.getValue();
+            state.appendChat(new ChatEntry.Bot(answer == null || answer.isBlank()
+                    ? "Sorry, I have no answer for that. Please try again." : answer.trim()));
+            state.syncPlacedOrders();          // an order the AI placed now shows in the UI
+            state.setQuickReplies(KopiAssistant.QUICK_DEFAULT);
+            setBusy(false);
+        });
+        task.setOnFailed(e -> {
+            messageList.getChildren().remove(typing);
+            System.err.println("LYS Kopi AI error: " + task.getException());
+            state.appendChat(new ChatEntry.Bot(AiErrors.forCustomer(task.getException())));
+            setBusy(false);
+        });
+        Thread worker = new Thread(task, "lys-kopi-ai");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
     /** Adds a dish from any card (menu, picks, suggestions) with stock and allergy checks. */
     public void addItem(MenuItem item) {
         List<String> conflicts = state.conflicts(item);
@@ -160,7 +205,7 @@ public class ChatPanelController {
             ButtonType cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
             Optional<ButtonType> answer = Dialogs.ask("Allergy warning",
                     item.name() + " contains " + String.join(", ", conflicts)
-                            + ", which your table is avoiding. Add it anyway?", addAnyway, cancel);
+                            + ", which your table is avoiding. Add it anyway? (Please also tell our staff.)", addAnyway, cancel);
             if (answer.isEmpty() || answer.get() != addAnyway) {
                 return;
             }
@@ -184,6 +229,7 @@ public class ChatPanelController {
     public void sendToKitchen() {
         try {
             apply(assistant.sendToKitchen(Instant.now()));
+            my.edu.taylors.ap.ui.screens.util.Fireworks.play(chatPanel);
         } catch (IllegalStateException e) {
             Dialogs.warn("Can't send yet", e.getMessage());
         }
@@ -241,7 +287,6 @@ public class ChatPanelController {
             chip.setOnAction(e -> onQuickReply(quick));
             quickReplies.getChildren().add(chip);
         }
-        quickScroll.setHvalue(0);
     }
 
     private void onQuickReply(String quick) {
