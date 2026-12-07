@@ -80,7 +80,7 @@ public class MyScenarioModule implements ScenarioModule {
                                 deleted.add(p.getFileName().toString());
                             }
                         } catch (IOException ignored) {
-                            // a single bad file shouldn't stop the sweep or crash startup
+                            // a single bad file shouldn't stop the cleaning or crash startup
                         }
                     });
         } catch (IOException ignored) {
