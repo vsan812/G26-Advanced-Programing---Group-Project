@@ -18,6 +18,13 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Map;
+import java.util.stream.Stream;
 
 public class MyScenarioModule implements ScenarioModule {
 
@@ -51,6 +58,40 @@ public class MyScenarioModule implements ScenarioModule {
         this.orders = JsonStore.of(runtimeDir.resolve("orders.json"), OrderRecord.class);
         JsonStore<StoredQuote> quotes = JsonStore.of(runtimeDir.resolve("quotes.json"), StoredQuote.class);
         this.tools = new MyKopitiamTools(service, orders, quotes, clock);
+    }
+
+    private void cleanupOldMemoryFiles(Path memoryDir) {
+        if (!Files.exists(memoryDir)) {
+            return;
+        }
+
+        LocalDate today = LocalDate.now();
+        List<String> deleted = new ArrayList<>();
+
+        try (Stream<Path> files = Files.list(memoryDir)) {
+            files.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".json"))
+                    .forEach(p -> {
+                        try {
+                            Instant lastModified = Files.getLastModifiedTime(p).toInstant();
+                            LocalDate fileDate = lastModified.atZone(ZoneId.systemDefault()).toLocalDate();
+                            if (fileDate.isBefore(today)) {
+                                Files.deleteIfExists(p);
+                                deleted.add(p.getFileName().toString());
+                            }
+                        } catch (IOException ignored) {
+                            // a single bad file shouldn't stop the sweep or crash startup
+                        }
+                    });
+        } catch (IOException ignored) {
+            // never let it block the app from starting
+        }
+
+        if (!deleted.isEmpty()) {
+            trace.log("memory.cleanup", Map.of(
+                    "deletedCount", deleted.size(),
+                    "deletedFiles", deleted));
+        }
     }
 
     @Override
