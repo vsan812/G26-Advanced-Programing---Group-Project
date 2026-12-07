@@ -67,7 +67,7 @@ public final class KopiAssistant {
     public static final List<String> QUICK_AFTER_RECOMMEND =
             List.of("Something cold", "Something filling", "Not too sweet");
     public static final List<String> QUICK_AFTER_ORDER =
-            List.of("✅ Confirm order", "🥤 Add a drink", "🎁 Promo", "📋 See menu");
+            List.of("✅ Confirm order", "🥤 Add a drink", "🎁 Promo");
     public static final List<String> QUICK_AFTER_SEND =
             List.of("🥤 Add a drink", "🍰 Dessert", "👍 That's all");
 

@@ -85,6 +85,20 @@ public class SeatingController {
             }
         });
 
+        // Someone logged out by accident? One tap puts them back at their table with chat and orders.
+        for (int tableNo : state.parkedTableNumbers()) {
+            Button back = new Button("↩ Return to my table " + tableNo);
+            back.getStyleClass().add("return-table-button");
+            back.setStyle("-fx-background-color: #3b2a1f; -fx-text-fill: white; -fx-font-weight: bold;"
+                    + " -fx-background-radius: 12; -fx-padding: 12 18 12 18; -fx-cursor: hand;");
+            back.setMaxWidth(Double.MAX_VALUE);
+            back.setOnAction(e -> {
+                if (state.resumeParkedTable(tableNo)) {
+                    SceneNavigator.get().goTo(Route.MAIN_PAGE);
+                }
+            });
+            seatCard.getChildren().add(Math.min(1, seatCard.getChildren().size()), back);
+        }
         showOrderType(state.isDineIn());
         showPax(state.getPax());
         if (state.isTableLocked()) {

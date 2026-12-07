@@ -295,6 +295,10 @@ public class StaffPaymentController {
             button.getStyleClass().add("selected");
         }
         button.setMaxWidth(Double.MAX_VALUE);
+        // Fixed height: a wrapping label inside a button otherwise stretches the tile very tall.
+        button.setMinHeight(74);
+        button.setPrefHeight(74);
+        button.setMaxHeight(74);
         content.prefWidthProperty().bind(button.widthProperty().subtract(30));
         button.setOnAction(e -> {
             bill = b;

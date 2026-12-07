@@ -184,8 +184,11 @@ public final class AppState {
      * starts with a fresh chat and has to choose a table.
      */
     public void customerLogout() {
-        if (dineIn && selectedTable != null && sessions.containsKey(selectedTable.getNumber())
-                && !workspaceEmpty()) {
+        // Park whenever this table still has a live party (chat, cart or an active order), so the
+        // customer who logged out by accident can come back with "Return to my table".
+        if (selectedTable != null && sessions.containsKey(selectedTable.getNumber())
+                && (!workspaceEmpty() || ordersForTable(selectedTable.getNumber()).stream()
+                        .anyMatch(o -> !o.isCancelled()))) {
             parked.put(selectedTable.getNumber(), snapshot());
         }
         resetCustomer();
@@ -193,6 +196,32 @@ public final class AppState {
         dineIn = true;
         fire(cartListeners);
         fire(orderListeners);
+    }
+
+    /** Tables whose party logged out and is waiting to come back (staff have not cleared them). */
+    public List<Integer> parkedTableNumbers() {
+        return new ArrayList<>(parked.keySet());
+    }
+
+    /** "Return to my table": sits the customer back down with their chat, cart and orders. */
+    public boolean resumeParkedTable(int tableNo) {
+        Workspace saved = parked.get(tableNo);
+        Optional<DiningTable> table = findTable(tableNo);
+        if (saved == null || table.isEmpty()) {
+            return false;
+        }
+        resetCustomer();
+        parked.remove(tableNo);
+        restore(saved);
+        selectedTable = table.get();
+        dineIn = true;
+        TableSession session = sessions.get(tableNo);
+        if (session != null) {
+            pax = session.pax();
+        }
+        fire(cartListeners);
+        fire(orderListeners);
+        return true;
     }
 
     /** True when a party that logged out still has its chat waiting at this table. */

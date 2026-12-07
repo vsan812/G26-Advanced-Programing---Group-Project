@@ -229,6 +229,7 @@ public class ChatPanelController {
     public void sendToKitchen() {
         try {
             apply(assistant.sendToKitchen(Instant.now()));
+            my.edu.taylors.ap.ui.screens.util.Fireworks.play(chatPanel);
         } catch (IllegalStateException e) {
             Dialogs.warn("Can't send yet", e.getMessage());
         }

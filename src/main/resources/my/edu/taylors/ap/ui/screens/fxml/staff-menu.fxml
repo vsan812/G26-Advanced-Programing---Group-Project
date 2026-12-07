@@ -16,7 +16,7 @@
     <Button fx:id="navTables" styleClass="staff-nav" maxWidth="Infinity" onAction="#onTables">
         <graphic>
             <HBox fx:id="navTablesContent" styleClass="staff-nav-content" alignment="CENTER_LEFT">
-                <Label styleClass="staff-nav-text" text="🍽️ Tables &amp; takeaway" wrapText="false"/>
+                <Label styleClass="staff-nav-text" text="🍴 Tables &amp; takeaway" wrapText="false"/>
             </HBox>
         </graphic>
     </Button>
@@ -24,7 +24,7 @@
     <Button fx:id="navOrders" styleClass="staff-nav" maxWidth="Infinity" onAction="#onOrders">
         <graphic>
             <HBox fx:id="navOrdersContent" styleClass="staff-nav-content" alignment="CENTER_LEFT">
-                <Label styleClass="staff-nav-text" text="🧾 All orders" wrapText="false"/>
+                <Label styleClass="staff-nav-text" text="📋 All orders" wrapText="false"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="ordersBadge" styleClass="staff-badge,badge-orange" text="0" minWidth="-Infinity"/>
             </HBox>
