@@ -1,0 +1,334 @@
+/* seating.css – Figma frames 2 "Customer Dine in" and 3 "Customer Take away" */
+
+.scroll-pane.seat-scroll,
+.seat-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.seat-content {
+    -fx-padding: 0 48 24 48;
+}
+
+.seat-top-gap {
+    -fx-min-height: 20;
+    -fx-pref-height: 110;
+    -fx-max-height: 110;
+}
+
+.seat-bottom-gap {
+    -fx-min-height: 16;
+}
+
+.seat-wrap {
+    -fx-spacing: 12;
+    -fx-max-width: 722;
+    -fx-pref-width: 722;
+}
+
+.seat-card {
+    -fx-background-color: kp-card;
+    -fx-background-radius: 20;
+    -fx-padding: 26 26 26 26;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.08), 18, 0, 0, 4);
+}
+
+.seat-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+/* ---------- dine in ---------- */
+
+.dine-in-section {
+    -fx-spacing: 10;
+}
+
+.step-row {
+    -fx-spacing: 12;
+}
+
+.step-caption {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5d4d41;
+}
+
+.step-hint {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-muted;
+}
+
+.table-row {
+    -fx-spacing: 12;
+}
+
+.table-tile {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #efe3d4;
+    -fx-border-width: 2;
+    -fx-border-radius: 14;
+    -fx-min-width: 64;
+    -fx-pref-width: 101;
+    -fx-min-height: 76;
+    -fx-pref-height: 88;
+    -fx-padding: 4;
+    -fx-cursor: hand;
+}
+
+.table-tile:hover {
+    -fx-border-color: #e3c9a6;
+}
+
+.table-tile:selected {
+    -fx-background-color: kp-dark;
+    -fx-border-color: kp-dark;
+}
+
+.table-tile:disabled {
+    -fx-opacity: 0.55;
+}
+
+.table-tile-content {
+    -fx-spacing: 0;
+}
+
+.table-number {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.table-seats {
+    -fx-font-size: 11px;
+    -fx-text-fill: kp-muted;
+}
+
+.table-status {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #568568;
+}
+
+.table-status.taken {
+    -fx-text-fill: kp-warn;
+}
+
+.table-tile:selected .table-number,
+.table-tile:selected .table-seats,
+.table-tile:selected .table-status {
+    -fx-text-fill: white;
+}
+
+.pax-section {
+    -fx-spacing: 8;
+    -fx-padding: 6 0 0 0;
+}
+
+.stepper {
+    -fx-background-color: kp-chip;
+    -fx-background-radius: 22;
+    -fx-padding: 3;
+    -fx-spacing: 4;
+}
+
+.stepper-btn {
+    -fx-background-color: white;
+    -fx-background-radius: 19;
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-max-width: 38;
+    -fx-max-height: 38;
+    -fx-font-size: 16px;
+    -fx-text-fill: kp-ink;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.12), 4, 0, 0, 1);
+}
+
+.stepper-btn:disabled {
+    -fx-opacity: 0.45;
+}
+
+.pax-field {
+    -fx-background-color: transparent;
+    -fx-alignment: center;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+    -fx-pref-width: 38;
+    -fx-max-width: 42;
+    -fx-padding: 0;
+}
+
+/* ---------- takeaway ---------- */
+
+.queue-card {
+    -fx-background-color: #fff6ec;
+    -fx-background-radius: 14;
+    -fx-padding: 22 26 22 26;
+    -fx-spacing: 30;
+    -fx-min-height: 112;
+}
+
+.queue-icon {
+    -fx-font-size: 56px;
+    -fx-text-fill: #6d93b5;
+}
+
+.queue-text {
+    -fx-spacing: 2;
+}
+
+.queue-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.queue-sub {
+    -fx-font-size: 16px;
+    -fx-text-fill: kp-muted;
+}
+
+/* ---------- shared ---------- */
+
+.error-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: kp-warn;
+    -fx-font-weight: bold;
+}
+
+.primary-cta {
+    -fx-background-color: linear-gradient(to right, #5a3d2b 0%, kp-dark 100%);
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-min-height: 50;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+
+.primary-cta:hover {
+    -fx-background-color: linear-gradient(to right, #6a4935 0%, #3d281c 100%);
+}
+
+/* ---------- responsive ---------- */
+
+.compact .seat-top-gap {
+    -fx-min-height: 8;
+    -fx-pref-height: 16;
+    -fx-max-height: 24;
+}
+
+.compact .seat-wrap {
+    -fx-spacing: 6;
+}
+
+.compact .seat-card {
+    -fx-padding: 14 18 14 18;
+    -fx-spacing: 8;
+}
+
+.compact .seat-title {
+    -fx-font-size: 18px;
+}
+
+.compact .seg-btn {
+    -fx-padding: 7 12 7 12;
+}
+
+.compact .dine-in-section {
+    -fx-spacing: 6;
+}
+
+.compact .table-tile {
+    -fx-min-height: 50;
+    -fx-pref-height: 54;
+}
+
+.compact .stepper-btn {
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-max-width: 32;
+    -fx-max-height: 32;
+}
+
+.compact .table-number {
+    -fx-font-size: 17px;
+}
+
+.compact .table-seats,
+.compact .table-status {
+    -fx-font-size: 10px;
+}
+
+.compact .queue-card {
+    -fx-padding: 14 18 14 18;
+    -fx-min-height: 84;
+    -fx-spacing: 18;
+}
+
+.compact .queue-icon {
+    -fx-font-size: 40px;
+}
+
+.compact .queue-title {
+    -fx-font-size: 20px;
+}
+
+.compact .primary-cta {
+    -fx-font-size: 17px;
+    -fx-min-height: 42;
+}
+
+.compact .back-link {
+    -fx-font-size: 17px;
+}
+
+.narrow .seat-content {
+    -fx-padding: 0 24 20 24;
+}
+
+.narrow .table-row {
+    -fx-spacing: 8;
+}
+
+.narrow .seat-title {
+    -fx-font-size: 19px;
+}
+
+.narrow .queue-title {
+    -fx-font-size: 20px;
+}
+
+.narrow .queue-sub {
+    -fx-font-size: 14px;
+}
+
+.narrow .primary-cta {
+    -fx-font-size: 17px;
+}
+
+.compact .seat-bottom-gap {
+    -fx-min-height: 4;
+}
+
+/* shown when the table is locked after an order was sent */
+.table-lock-note {
+    -fx-background-color: #fff3e4;
+    -fx-background-radius: 12;
+    -fx-border-color: #f0c99a;
+    -fx-border-radius: 12;
+    -fx-padding: 10 14 10 14;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #6b4a2f;
+}

@@ -1,0 +1,171 @@
+/* landing.css – Figma frame 1 "Laptop - Main page" */
+
+.scroll-pane.welcome-scroll,
+.welcome-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.welcome-area {
+    -fx-padding: 40 56 40 50;
+    -fx-spacing: 32;
+}
+
+.welcome-logo-fallback {
+    -fx-font-family: "Great Vibes";
+    -fx-font-size: 48px;
+    -fx-text-fill: kp-caramel;
+    -fx-text-alignment: center;
+}
+
+.role-cards {
+    -fx-spacing: 30;
+    -fx-max-width: 830;
+}
+
+.role-card {
+    -fx-background-radius: 20;
+    -fx-padding: 22 22 22 22;
+    -fx-spacing: 8;
+    -fx-min-height: 230;
+    -fx-pref-width: 400;
+    -fx-max-width: 400;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.16), 16, 0, 0, 4);
+}
+
+.customer-card {
+    -fx-background-color: linear-gradient(to bottom right, #fef1df 0%, #fff0d2 55%, #ffecb6 100%);
+}
+
+.staff-card {
+    -fx-background-color: linear-gradient(to bottom right, #4d3324 0%, #7c543b 55%, #d28f66 100%);
+}
+
+.role-card:hover {
+    -fx-translate-y: -2;
+}
+
+.role-icon-box {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-min-width: 68;
+    -fx-min-height: 68;
+    -fx-max-width: 68;
+    -fx-max-height: 68;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.08), 6, 0, 0, 1);
+}
+
+.staff-card .role-icon-box {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-effect: dropshadow(gaussian, transparent, 0, 0, 0, 0);
+}
+
+.role-icon {
+    -fx-font-size: 22px;
+}
+
+.role-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+    -fx-padding: 8 0 0 0;
+}
+
+.staff-card .role-title {
+    -fx-text-fill: white;
+}
+
+.role-desc {
+    -fx-font-size: 15px;
+    -fx-text-fill: #3d2a1e;
+}
+
+.staff-card .role-desc {
+    -fx-text-fill: rgba(255, 255, 255, 0.88);
+}
+
+.role-link {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #c47a45;
+    -fx-cursor: hand;
+}
+
+.staff-card .role-link {
+    -fx-text-fill: #f2c14e;
+}
+
+.role-link:hover {
+    -fx-underline: true;
+}
+
+/* left panel in landing mode */
+.landing-art-holder {
+    -fx-alignment: center;
+    -fx-padding: 0;
+}
+
+.landing-art {
+    -fx-alignment: top-center;
+    -fx-spacing: 40;
+    -fx-padding: 0 0 6 0;
+}
+
+.mascot-fallback {
+    -fx-font-size: 80px;
+}
+
+.script-title-fallback {
+    -fx-font-family: "Great Vibes";
+    -fx-font-size: 54px;
+    -fx-text-fill: #b5764a;
+    -fx-text-alignment: center;
+}
+
+/* ---------- responsive ---------- */
+
+.compact .welcome-area {
+    -fx-padding: 18 32 18 32;
+    -fx-spacing: 16;
+}
+
+.compact .role-card {
+    -fx-min-height: 180;
+    -fx-padding: 16 18 16 18;
+}
+
+.compact .role-title {
+    -fx-font-size: 24px;
+}
+
+.compact .role-desc {
+    -fx-font-size: 13px;
+}
+
+.compact .role-link {
+    -fx-font-size: 17px;
+}
+
+.compact .landing-art {
+    -fx-spacing: 16;
+}
+
+.narrow .welcome-area {
+    -fx-padding: 24 28 24 28;
+}
+
+.narrow .role-cards {
+    -fx-spacing: 18;
+}
+
+.narrow .role-title {
+    -fx-font-size: 24px;
+}
+
+.narrow .role-desc {
+    -fx-font-size: 13.5px;
+}

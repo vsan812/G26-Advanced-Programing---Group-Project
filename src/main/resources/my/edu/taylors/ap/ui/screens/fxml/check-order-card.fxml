@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frame 9: "Check your order ✨" card in the chat (node 124:5616, 394 wide).
+     Loaded by ChatCards for every ChatEntry.CheckOrder; styles in chat-panel.css. -->
+<VBox fx:id="checkCard" styleClass="check-card"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.CheckOrderCardController">
+
+    <HBox styleClass="check-head" alignment="CENTER_LEFT">
+        <Label styleClass="check-title" text="Check your order ✨" wrapText="true" minHeight="-Infinity"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="whereChip" styleClass="where-chip" text="Table 6 · Dine in" minWidth="-Infinity"/>
+    </HBox>
+
+    <!-- one row per order line, built in the controller -->
+    <VBox fx:id="linesBox" styleClass="check-lines"/>
+
+    <Region styleClass="check-divider"/>
+    <FlowPane fx:id="breakdownRow" styleClass="check-breakdown">
+        <Label fx:id="subtotalLabel" styleClass="check-small" text="Subtotal RM7.40"/>
+        <Label fx:id="serviceLabel" styleClass="check-small" text="Service charge RM0.59"/>
+        <Label fx:id="roundingLabel" styleClass="check-small" text="Rounding RM0.01"/>
+    </FlowPane>
+    <Region styleClass="check-divider"/>
+
+    <HBox styleClass="check-total-row" alignment="BASELINE_LEFT">
+        <Label styleClass="check-total-label" text="Total"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="totalLabel" styleClass="check-total" text="RM8.00"/>
+    </HBox>
+
+    <Label fx:id="staleLabel" styleClass="check-stale" wrapText="true" minHeight="-Infinity"
+           visible="false" managed="false"/>
+
+    <HBox styleClass="check-buttons">
+        <Button fx:id="editButton" styleClass="btn-sec" text="Edit" maxWidth="Infinity" onAction="#onEdit"/>
+        <Button fx:id="sendButton" styleClass="btn-main" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                onAction="#onSend">
+            <graphic>
+                <HBox styleClass="btn-main-content" alignment="CENTER_LEFT">
+                    <Label styleClass="btn-main-text" text="Send to kitchen"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="sendTotalLabel" styleClass="btn-main-text" text="RM8.00"/>
+                </HBox>
+            </graphic>
+        </Button>
+    </HBox>
+</VBox>

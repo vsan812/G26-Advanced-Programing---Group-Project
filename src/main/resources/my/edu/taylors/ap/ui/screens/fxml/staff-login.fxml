@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frame 14: "Laptop - Admin log in" (node 124:1000). -->
+<VBox fx:id="staffLoginRoot" styleClass="screen-root,staff-login-screen"
+      minWidth="880" minHeight="540"
+      stylesheets="@../css/staff-login.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.StaffLoginController">
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox styleClass="staff-login-body" VBox.vgrow="ALWAYS">
+
+        <fx:include fx:id="brandPanel" source="brand-panel.fxml"/>
+
+        <ScrollPane fx:id="loginScroll" styleClass="login-scroll" fitToWidth="true" fitToHeight="true"
+                    hbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+            <VBox styleClass="login-content" alignment="TOP_CENTER">
+                <Region styleClass="login-top-gap" VBox.vgrow="SOMETIMES"/>
+
+                <VBox styleClass="login-wrap">
+                    <Button fx:id="backButton" styleClass="back-link" text="← Back" onAction="#onBack"/>
+
+                    <HBox alignment="CENTER">
+                        <VBox fx:id="loginCard" styleClass="login-card" alignment="TOP_CENTER">
+                            <HBox styleClass="login-icon" alignment="CENTER">
+                                <Label styleClass="login-icon-text" text="🧑‍🍳"/>
+                            </HBox>
+                            <Label styleClass="login-title" text="Staff login"/>
+                            <Label styleClass="login-sub" text="Enter the staff PIN"/>
+                            <PasswordField fx:id="pinField" styleClass="pin-field" promptText="••••••••"
+                                           maxWidth="Infinity" onAction="#onLogin"/>
+                            <Label fx:id="errorLabel" styleClass="login-error" wrapText="true" minHeight="-Infinity"
+                                   visible="false" managed="false"/>
+                            <Button fx:id="loginButton" styleClass="btn-login" text="Log in"
+                                    maxWidth="Infinity" onAction="#onLogin"/>
+                            <Label styleClass="login-hint" text="Preview PIN: 12345678"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <Region styleClass="login-bottom-gap" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </ScrollPane>
+    </HBox>
+</VBox>

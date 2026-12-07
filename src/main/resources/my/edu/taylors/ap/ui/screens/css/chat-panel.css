@@ -1,0 +1,682 @@
+/* chat-panel.css – LYS Kopi AI panel (Figma "cp-chat"), used by main-page.fxml */
+
+.cp-chat {
+    -fx-background-color: #fffaf4;
+    -fx-background-radius: 18;
+    -fx-border-color: #f0e4d6;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.10), 20, 0, 0, 4);
+}
+
+.cp-chat-head {
+    -fx-background-color: linear-gradient(to right, #fcf3e6 0%, #f9ead6 100%);
+    -fx-background-radius: 17 17 0 0;
+    -fx-border-color: transparent transparent #f0e4d6 transparent;
+    -fx-padding: 15 18 15 18;
+    -fx-spacing: 12;
+    -fx-min-height: 71;
+}
+
+.cch-text {
+    -fx-spacing: 1;
+}
+
+.cch-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.cch-sub {
+    -fx-font-size: 12px;
+    -fx-text-fill: kp-muted;
+}
+
+.cch-live {
+    -fx-background-color: #e4f2e7;
+    -fx-background-radius: 12;
+    -fx-padding: 4 10 4 10;
+    -fx-spacing: 6;
+}
+
+.live-dot {
+    -fx-min-width: 7;
+    -fx-min-height: 7;
+    -fx-max-width: 7;
+    -fx-max-height: 7;
+    -fx-background-color: #3fb96b;
+    -fx-background-radius: 4;
+}
+
+.live-text {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f6a45;
+}
+
+/* ---------- thread ---------- */
+
+.thread {
+    -fx-padding: 24 22 16 22;
+    -fx-spacing: 14;
+}
+
+.cp-hero {
+    -fx-spacing: 10;
+}
+
+.cp-hero-title {
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+    -fx-text-alignment: center;
+}
+
+.cp-hero-text {
+    -fx-font-size: 13.5px;
+    -fx-fill: #6b5a4d;
+}
+
+.cp-hero-bold {
+    -fx-font-weight: bold;
+}
+
+.prompt-grid {
+    -fx-spacing: 10;
+    -fx-padding: 6 0 0 0;
+}
+
+.pcard {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #efe3d6;
+    -fx-border-radius: 12;
+    -fx-alignment: center-left;
+    -fx-padding: 11 15 11 15;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #3d2a1e;
+    -fx-cursor: hand;
+}
+
+.pcard:hover,
+.qr:hover {
+    -fx-background-color: #fff3e4;
+}
+
+.message-list {
+    -fx-spacing: 10;
+}
+
+.msg-row {
+    -fx-spacing: 8;
+}
+
+/* Customer bubble (dark, right) */
+.msg-user {
+    -fx-background-color: kp-brown;
+    -fx-background-radius: 20;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 9 14 9 14;
+    -fx-max-width: 330;
+}
+
+/* LYS Kopi AI bubble (beige, left, with avatar) */
+.msg-bot {
+    -fx-background-color: #f1e7da;
+    -fx-background-radius: 18 18 18 6;
+    -fx-padding: 10 14 10 14;
+    -fx-max-width: 354;
+}
+
+.msg-bot-text {
+    -fx-font-size: 14px;
+    -fx-fill: kp-ink;
+}
+
+.msg-bot-bold {
+    -fx-font-weight: bold;
+}
+
+.avatar {
+    -fx-alignment: center;
+}
+
+/* Cards and chips that sit under a bot message line up with the bubble (avatar 30 + gap 8). */
+.msg-indented {
+    -fx-padding: 0 0 0 38;
+}
+
+/* "⚙️ LYS Kopi AI used 3 tools" */
+.tool-chip {
+    -fx-background-color: white;
+    -fx-background-radius: 13;
+    -fx-border-color: #e0d2c2;
+    -fx-border-style: segments(3, 3);
+    -fx-border-radius: 13;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: kp-muted;
+    -fx-cursor: hand;
+}
+
+/* ---------- KOPI AI SUGGESTS (frame 5) ---------- */
+
+.sg-list {
+    -fx-spacing: 10;
+}
+
+.sg-head {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-muted;
+}
+
+.sg-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #efe3d6;
+    -fx-border-radius: 12;
+    -fx-padding: 8 10 8 8;
+    -fx-spacing: 12;
+}
+
+.sg-pic {
+    -fx-background-color: #f6ede2;
+    -fx-background-radius: 10;
+    -fx-min-width: 64;
+    -fx-min-height: 58;
+    -fx-pref-width: 64;
+    -fx-pref-height: 58;
+}
+
+.sg-info {
+    -fx-spacing: 1;
+}
+
+.sg-name-text {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-fill: kp-ink;
+}
+
+.sg-allergens {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: kp-muted;
+}
+
+.sg-card .price-currency {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: kp-muted;
+}
+
+.sg-card .price-amount {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.sg-ask {
+    -fx-background-color: #f1e7da;
+    -fx-background-radius: 10;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-padding: 0;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.sg-add {
+    -fx-background-color: kp-ink;
+    -fx-background-radius: 10;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-padding: 0;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-cursor: hand;
+}
+
+.sg-add:hover {
+    -fx-background-color: kp-brown-2;
+}
+
+/* ---------- order pill (frame 6) ---------- */
+
+.order-pill {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 18;
+    -fx-padding: 5 5 5 14;
+    -fx-spacing: 8;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.06), 6, 0, 0, 1);
+}
+
+.order-pill.faded {
+    -fx-opacity: 0.45;
+    -fx-padding: 6 14 6 14;
+}
+
+.pill-icon {
+    -fx-font-size: 12px;
+}
+
+.pill-name {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-fill: kp-ink;
+}
+
+.pill-note {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-fill: #b5652f;
+}
+
+.pill-total {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+.pill-view {
+    -fx-background-color: kp-brown;
+    -fx-background-radius: 14;
+    -fx-text-fill: white;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 14 4 14;
+    -fx-cursor: hand;
+}
+
+/* ---------- allergy chips (frame 8) ---------- */
+
+.allergy-chips {
+    -fx-hgap: 6;
+    -fx-vgap: 8;
+}
+
+.allergy-chip {
+    -fx-background-color: white;
+    -fx-background-radius: 17;
+    -fx-border-color: #e0d2c2;
+    -fx-border-radius: 17;
+    -fx-padding: 6 13 6 13;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #3d2a1e;
+    -fx-cursor: hand;
+}
+
+.allergy-chip:hover {
+    -fx-background-color: #fff3e4;
+}
+
+.allergy-chip:disabled {
+    -fx-opacity: 0.5;
+}
+
+.allergy-chip.chosen:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: kp-chip;
+}
+
+/* ---------- Check your order (frame 9) ---------- */
+
+.check-card {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 16;
+    -fx-border-color: #efcda4;
+    -fx-border-width: 2;
+    -fx-border-radius: 16;
+    -fx-padding: 14 16 14 16;
+    -fx-spacing: 6;
+    -fx-effect: dropshadow(gaussian, rgba(185, 130, 80, 0.18), 12, 0, 0, 3);
+}
+
+.check-card.stale {
+    -fx-opacity: 0.55;
+}
+
+.check-head {
+    -fx-spacing: 8;
+    -fx-padding: 0 0 2 0;
+}
+
+.check-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+.where-chip {
+    -fx-background-color: #f2eadf;
+    -fx-background-radius: 10;
+    -fx-padding: 1 9 1 9;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-muted;
+}
+
+.check-lines {
+    -fx-spacing: 4;
+}
+
+.check-line {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.check-line-text {
+    -fx-font-size: 13px;
+    -fx-fill: kp-ink;
+}
+
+.check-line-note {
+    -fx-font-size: 11.5px;
+    -fx-fill: kp-accent;
+}
+
+.check-line-amount {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+.check-divider {
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: #ece0d3;
+}
+
+.check-breakdown {
+    -fx-hgap: 12;
+    -fx-vgap: 2;
+}
+
+.check-small {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: kp-muted;
+}
+
+.check-total-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: kp-ink;
+}
+
+.check-total {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+.check-stale {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: kp-warn;
+}
+
+.check-buttons {
+    -fx-spacing: 8;
+    -fx-padding: 6 0 0 0;
+}
+
+.btn-sec {
+    -fx-background-color: kp-chip;
+    -fx-background-radius: 12;
+    -fx-min-height: 42;
+    -fx-pref-width: 112;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-brown;
+    -fx-cursor: hand;
+}
+
+.btn-main {
+    -fx-background-color: #3d281c;
+    -fx-background-radius: 12;
+    -fx-min-height: 42;
+    -fx-padding: 0 14 0 14;
+    -fx-cursor: hand;
+}
+
+.btn-main:hover {
+    -fx-background-color: kp-brown-2;
+}
+
+.btn-sec:disabled,
+.btn-main:disabled {
+    -fx-opacity: 0.6;
+}
+
+.btn-main-text {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* ---------- Order sent (frame 10) ---------- */
+
+.sent-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #efe3d6;
+    -fx-border-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.12), 12, 0, 0, 3);
+}
+
+.sent-top {
+    -fx-background-color: linear-gradient(to bottom, #38251a 0%, #2e1d14 100%);
+    -fx-background-radius: 13 13 0 0;
+    -fx-padding: 14 12 12 12;
+    -fx-spacing: 2;
+}
+
+.sent-headline {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-star;
+}
+
+.sent-caption {
+    -fx-font-size: 12px;
+    -fx-text-fill: rgba(255, 255, 255, 0.8);
+}
+
+.sent-id {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.sent-card.cancelled .sent-top {
+    -fx-background-color: #8d7c6e;
+}
+
+.sent-card.cancelled .sent-headline {
+    -fx-text-fill: white;
+}
+
+.sent-body {
+    -fx-padding: 10 14 10 14;
+    -fx-spacing: 10;
+}
+
+.sent-status {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+.sent-cancel {
+    -fx-background-color: #fbe9e5;
+    -fx-background-radius: 15;
+    -fx-border-color: #ebbfb7;
+    -fx-border-radius: 15;
+    -fx-padding: 4 12 4 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #b8432f;
+    -fx-cursor: hand;
+}
+
+.sent-link-row {
+    -fx-border-color: #efe3d6 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 4 0 4 0;
+}
+
+.sent-link {
+    -fx-background-color: transparent;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #c47a45;
+    -fx-cursor: hand;
+}
+
+.sent-link:hover {
+    -fx-underline: true;
+}
+
+/* ---------- dock ---------- */
+
+.cp-dock {
+    -fx-background-color: #fffaf4;
+    -fx-background-radius: 0 0 17 17;
+    -fx-border-color: #f0e4d6 transparent transparent transparent;
+    -fx-padding: 11 24 16 24;
+    -fx-spacing: 10;
+}
+
+.quick-row {
+    -fx-spacing: 8;
+    -fx-padding: 0 0 4 0;
+}
+
+
+
+.qr {
+    -fx-background-color: white;
+    -fx-background-radius: 17;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 17;
+    -fx-padding: 6 14 6 14;
+    -fx-font-size: 13px;
+    -fx-text-fill: #3d2a1e;
+    -fx-cursor: hand;
+}
+
+.qr-primary {
+    -fx-background-color: kp-brown;
+    -fx-border-color: kp-brown;
+    -fx-text-fill: white;
+}
+
+.qr-primary:hover {
+    -fx-background-color: kp-brown-2;
+}
+
+.composer {
+    -fx-spacing: 8;
+}
+
+.mic-btn {
+    -fx-background-color: white;
+    -fx-background-radius: 24;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 24;
+    -fx-min-width: 48;
+    -fx-min-height: 48;
+    -fx-pref-width: 48;
+    -fx-pref-height: 48;
+    -fx-font-size: 17px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.composer-input {
+    -fx-background-color: white;
+    -fx-background-radius: 24;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 24;
+    -fx-padding: 0 18 0 18;
+    -fx-pref-height: 49;
+    -fx-font-size: 16px;
+    -fx-text-fill: kp-ink;
+    -fx-prompt-text-fill: #757575;
+}
+
+.composer-input:focused {
+    -fx-border-color: kp-orange-1;
+}
+
+.send-btn {
+    -fx-background-color: linear-gradient(to bottom right, kp-orange-1 0%, kp-orange-2 100%);
+    -fx-background-radius: 24;
+    -fx-min-width: 48;
+    -fx-min-height: 48;
+    -fx-pref-width: 48;
+    -fx-pref-height: 48;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(168, 97, 47, 0.35), 10, 0, 0, 3);
+}
+
+.send-btn:disabled {
+    -fx-opacity: 0.6;
+}
+
+/* ---------- responsive ---------- */
+
+.compact .cp-chat-head {
+    -fx-padding: 10 14 10 14;
+    -fx-min-height: 56;
+}
+
+.compact .thread {
+    -fx-padding: 14 16 10 16;
+}
+
+.compact .cp-hero-title {
+    -fx-font-size: 22px;
+}
+
+.compact .pcard {
+    -fx-padding: 8 12 8 12;
+}
+
+.compact .cp-dock {
+    -fx-padding: 8 14 10 14;
+    -fx-spacing: 6;
+}
+
+.compact .mic-btn,
+.compact .send-btn {
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-width: 40;
+    -fx-pref-height: 40;
+}
+
+.compact .composer-input {
+    -fx-pref-height: 40;
+    -fx-font-size: 14px;
+}
+
+.narrow .thread {
+    -fx-padding: 16 14 10 14;
+}
+
+.narrow .cp-dock {
+    -fx-padding: 10 14 12 14;
+}
+
+.narrow .cp-hero-title {
+    -fx-font-size: 22px;
+}
+
+.narrow .composer-input {
+    -fx-font-size: 14px;
+}

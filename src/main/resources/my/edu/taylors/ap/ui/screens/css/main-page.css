@@ -1,0 +1,409 @@
+/* main-page.css – Figma frame 4 "Laptop - Customer Main page" */
+
+/* ---------- scrolling content ---------- */
+
+.menu-content {
+    -fx-spacing: 14;
+    -fx-padding: 0 2 0 0;
+}
+
+.hero-row {
+    -fx-hgap: 18;
+    -fx-vgap: 18;
+}
+
+/* Hero card ("What would you like today?") */
+.mh-hero {
+    -fx-background-color: linear-gradient(to bottom right, #fbf1e2 0%, #f8e7cf 60%, #f6dcb9 100%);
+    -fx-background-radius: 22;
+    -fx-border-color: #f0dcc0;
+    -fx-border-radius: 22;
+    -fx-padding: 24 26 24 26;
+    -fx-spacing: 12;
+    -fx-effect: dropshadow(gaussian, rgba(154, 90, 44, 0.10), 14, 0, 0, 3);
+}
+
+.mh-greet {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 14;
+    -fx-padding: 3 12 3 12;
+    -fx-font-size: 12px;
+    -fx-text-fill: #5d4d41;
+}
+
+.mh-heading {
+    -fx-spacing: -14;
+}
+
+.mh-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.mh-script {
+    -fx-font-family: "Great Vibes";
+    -fx-font-size: 48px;
+    -fx-text-fill: kp-caramel;
+}
+
+.mh-desc-text {
+    -fx-font-size: 13px;
+    -fx-fill: kp-muted-2;
+}
+
+.mh-desc-bold {
+    -fx-font-weight: bold;
+}
+
+.home-ask {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #f1c99c;
+    -fx-border-width: 2;
+    -fx-border-radius: 14;
+    -fx-padding: 6 8 6 8;
+    -fx-spacing: 10;
+    -fx-effect: dropshadow(gaussian, rgba(185, 130, 80, 0.25), 12, 0, 0, 3);
+}
+
+.home-input {
+    -fx-background-color: transparent;
+    -fx-font-size: 16px;
+    -fx-text-fill: kp-ink;
+    -fx-prompt-text-fill: #757575;
+    -fx-padding: 6 2 6 2;
+}
+
+.ask-btn {
+    -fx-background-color: linear-gradient(to bottom right, kp-orange-1 0%, kp-orange-2 100%);
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 14 9 14;
+    -fx-cursor: hand;
+}
+
+.ask-btn:hover {
+    -fx-background-color: linear-gradient(to bottom right, #d69862 0%, #b56d3a 100%);
+}
+
+.mh-moods {
+    -fx-hgap: 10;
+    -fx-vgap: 10;
+}
+
+.mood,
+.mh-allergy {
+    -fx-background-color: white;
+    -fx-background-radius: 17;
+    -fx-border-color: #ecdcc8;
+    -fx-border-radius: 17;
+    -fx-padding: 7 13 7 13;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #4a3a2e;
+    -fx-cursor: hand;
+}
+
+.mh-allergy {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.mood:hover,
+.mh-allergy:hover {
+    -fx-background-color: #fff6ec;
+}
+
+.allergy-row {
+    -fx-spacing: 12;
+}
+
+.allergy-summary {
+    -fx-font-size: 12px;
+    -fx-text-fill: kp-warn;
+}
+
+/* Picks box ("LYS Kopi AI picks for you") */
+.picks-box {
+    -fx-background-color: linear-gradient(to bottom, #fbf4ea 0%, #f8eadb 100%);
+    -fx-background-radius: 22;
+    -fx-border-color: #f0e2cf;
+    -fx-border-radius: 22;
+    -fx-padding: 14 0 14 15;
+    -fx-spacing: 12;
+}
+
+.pk-head {
+    -fx-spacing: 10;
+    -fx-padding: 0 15 0 0;
+}
+
+.pk-title {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.pk-sub {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: kp-muted;
+}
+
+.pk-new {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5d4d41;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.pk-row {
+    -fx-spacing: 10;
+    -fx-padding: 0 15 6 0;
+}
+
+.pick {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #f1e6d8;
+    -fx-border-radius: 14;
+    -fx-min-width: 193;
+    -fx-pref-width: 193;
+    -fx-max-width: 193;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.06), 6, 0, 0, 1);
+}
+
+.pk-pic {
+    -fx-background-color: linear-gradient(to bottom, #f7efe6 0%, #f3e7da 100%);
+    -fx-background-radius: 13 13 0 0;
+    -fx-min-height: 83;
+    -fx-pref-height: 83;
+    -fx-padding: 6 0 4 0;
+}
+
+.pk-body {
+    -fx-padding: 10 12 12 12;
+    -fx-spacing: 6;
+}
+
+.pk-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+.pk-why {
+    -fx-font-size: 12px;
+    -fx-text-fill: kp-accent;
+}
+
+.pk-foot {
+    -fx-padding: 4 0 0 0;
+}
+
+.pk-add {
+    -fx-background-color: kp-brown;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+/* Shared split price "RM 2.80" */
+.price {
+    -fx-spacing: 1;
+}
+
+.price-currency {
+    -fx-font-size: 11px;
+    -fx-text-fill: kp-muted;
+}
+
+.price-amount {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+/* ---------- Full menu ---------- */
+
+.mh-menu-head {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+    -fx-padding: 12 0 0 2;
+}
+
+.msearch {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #eadccb;
+    -fx-border-radius: 12;
+    -fx-padding: 4 12 4 12;
+    -fx-spacing: 10;
+    -fx-min-height: 43;
+}
+
+.msearch-icon {
+    -fx-font-size: 14px;
+}
+
+.menu-search {
+    -fx-background-color: transparent;
+    -fx-font-size: 16px;
+    -fx-text-fill: kp-ink;
+    -fx-prompt-text-fill: #757575;
+}
+
+.msearch-clear {
+    -fx-background-color: kp-chip;
+    -fx-background-radius: 12;
+    -fx-text-fill: kp-muted-2;
+    -fx-font-size: 11px;
+    -fx-padding: 3 8 3 8;
+    -fx-cursor: hand;
+}
+
+.empty-menu {
+    -fx-font-size: 14px;
+    -fx-text-fill: kp-muted;
+    -fx-padding: 12 4 12 4;
+}
+
+.menu-list {
+    -fx-hgap: 14;
+    -fx-vgap: 14;
+    -fx-padding: 22 0 0 0;
+}
+
+.menu-bottom-gap {
+    -fx-min-height: 12;
+}
+
+/* Dish card */
+.dish {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #efe3d4;
+    -fx-border-radius: 16;
+    -fx-padding: 11;
+    -fx-spacing: 8;
+    -fx-min-height: 268;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.05), 6, 0, 0, 1);
+}
+
+.dish-conflict {
+    -fx-border-color: #f0b9a8;
+}
+
+.dish-pic {
+    -fx-background-color: linear-gradient(to bottom right, #f6ede7 0%, #efe2d5 100%);
+    -fx-background-radius: 12;
+    -fx-min-height: 108;
+    -fx-pref-height: 108;
+    -fx-max-height: 108;
+}
+
+.dish-info {
+    -fx-spacing: 4;
+    -fx-padding: 0 4 0 4;
+}
+
+.dish-name-text {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-fill: kp-ink;
+}
+
+.dish-star {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-fill: kp-star;
+}
+
+.dish-allergens {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: kp-muted;
+    -fx-padding: 6 0 0 0;
+}
+
+.dish-warn {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-warn;
+}
+
+.dish-act {
+    -fx-spacing: 6;
+}
+
+.dish-ask {
+    -fx-background-color: kp-chip;
+    -fx-background-radius: 10;
+    -fx-min-width: 44;
+    -fx-min-height: 40;
+    -fx-font-size: 15px;
+    -fx-cursor: hand;
+}
+
+.dish-add {
+    -fx-background-color: kp-brown;
+    -fx-background-radius: 10;
+    -fx-min-height: 40;
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.dish-add:hover,
+.pk-add:hover {
+    -fx-background-color: kp-brown-2;
+}
+
+.dish-add:pressed,
+.pk-add:pressed {
+    -fx-background-color: kp-dark;
+}
+
+/* ---------- responsive ---------- */
+
+.narrow .mh-title {
+    -fx-font-size: 26px;
+}
+
+.narrow .mh-script {
+    -fx-font-size: 40px;
+}
+
+.narrow .home-input,
+.narrow .menu-search {
+    -fx-font-size: 14px;
+}
+
+.compact .mh-hero {
+    -fx-padding: 16 18 16 18;
+    -fx-spacing: 8;
+}
+
+.compact .mh-title {
+    -fx-font-size: 24px;
+}
+
+.compact .mh-script {
+    -fx-font-size: 36px;
+}

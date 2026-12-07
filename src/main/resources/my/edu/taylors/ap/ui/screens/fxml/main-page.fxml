@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+
+<!-- Figma frame 4: "Laptop - Customer Main page" (node 124:1817).
+     The chat states of frames 5, 6, 8 and 9 happen in the included chat panel. -->
+<VBox fx:id="mainRoot" styleClass="screen-root,main-screen"
+      minWidth="880" minHeight="540"
+      stylesheets="@../css/main-page.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.MainPageController">
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox fx:id="mainBody" styleClass="main-body" VBox.vgrow="ALWAYS">
+
+        <!-- Left: tabs + scrolling menu -->
+        <VBox fx:id="menuColumn" styleClass="menu-column" HBox.hgrow="ALWAYS">
+            <HBox styleClass="tabs-row" alignment="CENTER_LEFT">
+                <fx:include fx:id="orderTabs" source="order-tabs.fxml"/>
+            </HBox>
+
+            <!-- ScrollPane needed: the full menu is taller than the window (as in Figma). -->
+            <ScrollPane fx:id="menuScroll" styleClass="menu-scroll" fitToWidth="true"
+                        hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="menuContent" styleClass="menu-content">
+
+                    <!-- Hero + picks: side by side when wide, stacked when narrow (sizes set in controller). -->
+                    <FlowPane fx:id="heroRow" styleClass="hero-row">
+                        <VBox fx:id="heroCard" styleClass="mh-hero">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label fx:id="greetChip" styleClass="mh-greet"
+                                       text="Good afternoon 👋 · Table 6 · 3 pax" wrapText="true" minHeight="-Infinity"/>
+                            </HBox>
+                            <VBox styleClass="mh-heading">
+                                <Label styleClass="mh-title" text="What would you like"
+                                       wrapText="true" minHeight="-Infinity"/>
+                                <Label styleClass="mh-script" text="today?" minHeight="-Infinity"/>
+                            </VBox>
+                            <TextFlow styleClass="mh-desc">
+                                <Text styleClass="mh-desc-text" text="Just tell "/>
+                                <Text styleClass="mh-desc-text,mh-desc-bold" text="LYS Kopi AI"/>
+                                <Text styleClass="mh-desc-text"
+                                      text=" what you feel like. It picks dishes, checks your allergies and orders for you."/>
+                            </TextFlow>
+                            <HBox fx:id="homeAsk" styleClass="home-ask" alignment="CENTER_LEFT">
+                                <HBox fx:id="askAvatarHolder" styleClass="avatar-holder" alignment="CENTER" minWidth="-Infinity"/>
+                                <TextField fx:id="homeInput" styleClass="home-input"
+                                           promptText="e.g. something cold, no peanuts"
+                                           HBox.hgrow="ALWAYS" onAction="#onAsk"/>
+                                <Button fx:id="askButton" styleClass="ask-btn" text="Ask ✨"
+                                        minWidth="-Infinity" onAction="#onAsk"/>
+                            </HBox>
+                            <!-- Mood chips are built in the controller. -->
+                            <FlowPane fx:id="moodChips" styleClass="mh-moods"/>
+                            <HBox styleClass="allergy-row" alignment="CENTER_LEFT">
+                                <Button fx:id="setAllergiesButton" styleClass="mh-allergy" text="🛡️ Set allergies"
+                                        minWidth="-Infinity" onAction="#onSetAllergies"/>
+                                <Label fx:id="allergySummary" styleClass="allergy-summary"
+                                       wrapText="true" minHeight="-Infinity" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+                        </VBox>
+
+                        <VBox fx:id="picksBox" styleClass="picks-box">
+                            <HBox styleClass="pk-head" alignment="CENTER_LEFT">
+                                <HBox fx:id="picksAvatarHolder" styleClass="avatar-holder" alignment="CENTER" minWidth="-Infinity"/>
+                                <VBox styleClass="pk-head-text" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="pk-title" text="LYS Kopi AI picks for you"
+                                           wrapText="true" minHeight="-Infinity"/>
+                                    <Label styleClass="pk-sub" text="Chosen by qwen2.5:3b for the time of day"
+                                           wrapText="true" minHeight="-Infinity"/>
+                                </VBox>
+                                <Button fx:id="newPicksButton" styleClass="pk-new" text="↻ New picks"
+                                        minWidth="-Infinity" onAction="#onNewPicks"/>
+                            </HBox>
+                            <!-- Horizontal ScrollPane: pick cards overflow sideways as in Figma. -->
+                            <ScrollPane fx:id="picksScroll" styleClass="picks-scroll" fitToHeight="true"
+                                        vbarPolicy="NEVER" hbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                                <HBox fx:id="picksRow" styleClass="pk-row"/>
+                            </ScrollPane>
+                        </VBox>
+                    </FlowPane>
+
+                    <Label styleClass="mh-menu-head" text="📋 Full menu"/>
+
+                    <HBox styleClass="msearch" alignment="CENTER_LEFT">
+                        <Label styleClass="msearch-icon" text="🔍" minWidth="-Infinity"/>
+                        <TextField fx:id="menuSearch" styleClass="menu-search"
+                                   promptText="Search the menu…" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="clearSearchButton" styleClass="msearch-clear" text="✕"
+                                minWidth="-Infinity" visible="false" managed="false" onAction="#onClearSearch"/>
+                    </HBox>
+
+                    <Label fx:id="emptyMenuLabel" styleClass="empty-menu"
+                           text="No dishes match your search." visible="false" managed="false"/>
+
+                    <!-- Dish cards are built from AppState in the controller. FlowPane wraps them into columns. -->
+                    <FlowPane fx:id="menuList" styleClass="menu-list"/>
+
+                    <Region styleClass="menu-bottom-gap"/>
+                </VBox>
+            </ScrollPane>
+        </VBox>
+
+        <!-- Right: LYS Kopi AI chat panel -->
+        <fx:include fx:id="chatPanel" source="chat-panel.fxml"/>
+    </HBox>
+</VBox>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+
+<!-- Menu / Order tabs (Figma "cp-tabs"), shared by main-page.fxml and order-page.fxml.
+     The Order tab shows the running total and an item badge, e.g. "RM8.00 ③". -->
+<HBox fx:id="tabsBar" styleClass="cp-tabs" alignment="CENTER_LEFT"
+      stylesheets="@../css/order-tabs.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.OrderTabsController">
+
+    <ToggleButton fx:id="menuTab" styleClass="cp-tab" text="📋  Menu" onAction="#onMenuTab"/>
+    <ToggleButton fx:id="orderTab" styleClass="cp-tab" text="🛒  Order" onAction="#onOrderTab">
+        <graphic>
+            <Label fx:id="orderBadge" styleClass="tab-badge" text="0" visible="false" managed="false"/>
+        </graphic>
+    </ToggleButton>
+</HBox>

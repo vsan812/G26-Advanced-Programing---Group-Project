@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frames 2 + 3: "Customer Dine in" (124:306) and "Customer Take away" (124:716).
+     One screen: the Dine in / Takeaway switch shows the table grid + people counter, or the queue card. -->
+<VBox fx:id="seatingRoot" styleClass="screen-root,seating-screen"
+      minWidth="880" minHeight="540"
+      stylesheets="@../css/seating.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.SeatingController">
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox styleClass="seating-body" VBox.vgrow="ALWAYS">
+
+        <fx:include fx:id="brandPanel" source="brand-panel.fxml"/>
+
+        <ScrollPane fx:id="seatScroll" styleClass="seat-scroll" fitToWidth="true" fitToHeight="true"
+                    hbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+            <VBox fx:id="seatContent" styleClass="seat-content" alignment="TOP_CENTER">
+                <Region styleClass="seat-top-gap" VBox.vgrow="SOMETIMES"/>
+
+                <VBox fx:id="seatWrap" styleClass="seat-wrap">
+                    <Button fx:id="backButton" styleClass="back-link" text="← Back" onAction="#onBack"/>
+
+                    <VBox fx:id="seatCard" styleClass="seat-card">
+                        <Label styleClass="seat-title" text="Let's get you seated ☕"
+                               wrapText="true" minHeight="-Infinity"/>
+
+                        <HBox fx:id="orderTypeSeg" styleClass="seg">
+                            <ToggleButton fx:id="dineInToggle" styleClass="seg-btn" text="🍽️ Dine in"
+                                          maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onDineInSelected"/>
+                            <ToggleButton fx:id="takeawayToggle" styleClass="seg-btn" text="🥡 Takeaway"
+                                          maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onTakeawaySelected"/>
+                        </HBox>
+
+                        <!-- Dine in: 1 · table grid (built from AppState), 2 · people counter -->
+                        <VBox fx:id="dineInSection" styleClass="dine-in-section">
+                            <HBox styleClass="step-row" alignment="CENTER_LEFT">
+                                <Label styleClass="step-caption" text="1 · CHOOSE YOUR TABLE" minWidth="-Infinity"/>
+                                <Label styleClass="step-hint" text="(number on the table stand)"
+                                       wrapText="true" minHeight="-Infinity"/>
+                            </HBox>
+                            <HBox fx:id="tableRowTop" styleClass="table-row"/>
+                            <HBox fx:id="tableRowBottom" styleClass="table-row"/>
+
+                            <VBox fx:id="paxSection" styleClass="pax-section">
+                                <Label styleClass="step-caption" text="2 · HOW MANY PEOPLE?"/>
+                                <HBox alignment="CENTER_LEFT">
+                                    <HBox styleClass="stepper" alignment="CENTER">
+                                        <Button fx:id="decreasePaxButton" styleClass="stepper-btn" text="−"
+                                                onAction="#onDecreasePax"/>
+                                        <TextField fx:id="paxField" styleClass="pax-field" text="3"
+                                                   onAction="#onPaxTyped"/>
+                                        <Button fx:id="increasePaxButton" styleClass="stepper-btn" text="+"
+                                                onAction="#onIncreasePax"/>
+                                    </HBox>
+                                </HBox>
+                            </VBox>
+                        </VBox>
+
+                        <!-- Takeaway: queue card -->
+                        <HBox fx:id="takeawaySection" styleClass="queue-card" alignment="CENTER_LEFT">
+                            <Label styleClass="queue-icon" text="👥" minWidth="-Infinity"/>
+                            <VBox styleClass="queue-text" HBox.hgrow="ALWAYS">
+                                <Label fx:id="queueTitle" styleClass="queue-title"
+                                       text="3 orders ahead of you right now" wrapText="true" minHeight="-Infinity"/>
+                                <Label styleClass="queue-sub"
+                                       text="When your order is ready we will call your order ID"
+                                       wrapText="true" minHeight="-Infinity"/>
+                            </VBox>
+                        </HBox>
+
+                        <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" minHeight="-Infinity"
+                               visible="false" managed="false"/>
+
+                        <Button fx:id="startButton" styleClass="primary-cta" text="Start ordering · Table 6 · 3 pax →"
+                                maxWidth="Infinity" wrapText="true" onAction="#onStart"/>
+                    </VBox>
+                </VBox>
+
+                <Region styleClass="seat-bottom-gap" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </ScrollPane>
+    </HBox>
+</VBox>

@@ -1,0 +1,403 @@
+/*
+ * staff-common.css – parts shared by the staff dashboard screens (frames 15–20):
+ * shell layout, sidebar, KPI row, cards, status chips, buttons, order cards.
+ * Attached in each staff screen's FXML next to that screen's own stylesheet.
+ */
+
+.staff-body {
+    -fx-padding: 14 30 16 24;
+    -fx-spacing: 26;
+}
+
+.staff-main {
+    -fx-spacing: 20;
+}
+
+.scroll-pane.staff-scroll,
+.staff-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* ---------- sidebar ---------- */
+
+.staff-menu {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 20;
+    -fx-padding: 22 12 12 12;
+    -fx-spacing: 6;
+    -fx-min-width: 190;
+    -fx-pref-width: 234;
+    -fx-max-width: 234;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.06), 14, 0, 0, 2);
+}
+
+.staff-menu-head {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7a5a44;
+    -fx-padding: 0 0 8 14;
+}
+
+.staff-nav {
+    -fx-background-color: transparent;
+    -fx-background-radius: 14;
+    -fx-padding: 0 14 0 14;
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+    -fx-max-height: 48;
+    -fx-cursor: hand;
+    -fx-alignment: center-left;
+}
+
+.staff-nav:hover {
+    -fx-background-color: #f6eee4;
+}
+
+.staff-nav.active {
+    -fx-background-color: linear-gradient(to right, #5a3d2b 0%, #2e1d14 100%);
+    -fx-effect: dropshadow(gaussian, rgba(46, 29, 20, 0.30), 10, 0, 0, 3);
+}
+
+.staff-nav-content {
+    -fx-spacing: 8;
+}
+
+.staff-nav-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: #3d2a1e;
+}
+
+.staff-nav.active .staff-nav-text {
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.staff-badge {
+    -fx-background-radius: 10;
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-alignment: center;
+    -fx-padding: 0 6 0 6;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.badge-orange {
+    -fx-background-color: #c78350;
+}
+
+.badge-red {
+    -fx-background-color: #b8432f;
+}
+
+.open-today {
+    -fx-background-color: linear-gradient(to bottom right, #fdf3e6 0%, #f6e3c9 100%);
+    -fx-background-radius: 16;
+    -fx-border-color: #efd9b8;
+    -fx-border-radius: 16;
+    -fx-padding: 14;
+    -fx-spacing: 2;
+}
+
+.open-today-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.open-today-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: kp-muted;
+}
+
+/* ---------- KPI row ---------- */
+
+.staff-stats {
+    -fx-spacing: 14;
+}
+
+.stat-card {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 16;
+    -fx-padding: 12 14 12 14;
+    -fx-spacing: 2;
+    -fx-min-width: 96;
+    -fx-pref-width: 176;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.05), 10, 0, 0, 2);
+}
+
+.stat-head {
+    -fx-spacing: 6;
+}
+
+.stat-caption {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: kp-muted;
+}
+
+.stat-icon {
+    -fx-font-size: 16px;
+}
+
+.stat-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+/* ---------- cards ---------- */
+
+.staff-card {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 22;
+    -fx-padding: 20 18 20 18;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.06), 14, 0, 0, 2);
+}
+
+.staff-card-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.count-badge {
+    -fx-background-color: #ece0d3;
+    -fx-background-radius: 12;
+    -fx-min-width: 24;
+    -fx-min-height: 24;
+    -fx-alignment: center;
+    -fx-padding: 0 8 0 8;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.muted-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: kp-muted;
+}
+
+/* ---------- status chips ---------- */
+
+.status-chip {
+    -fx-background-radius: 10;
+    -fx-padding: 2 9 2 9;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.st-sent-to-kitchen {
+    -fx-background-color: #fdf2d3;
+    -fx-text-fill: #8a6214;
+}
+
+.st-preparing {
+    -fx-background-color: #fde6cf;
+    -fx-text-fill: #a8561f;
+}
+
+.st-ready {
+    -fx-background-color: #ece0f7;
+    -fx-text-fill: #6b46a8;
+}
+
+.st-cancelled {
+    -fx-background-color: #f2ecea;
+    -fx-text-fill: #a39b95;
+}
+
+.st-paid {
+    -fx-background-color: #e4f2e7;
+    -fx-text-fill: #2f6a45;
+}
+
+.allergy-box {
+    -fx-background-color: #f7ded9;
+    -fx-background-radius: 8;
+    -fx-padding: 5 10 5 10;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #b8432f;
+}
+
+/* ---------- buttons ---------- */
+
+.btn-dark-sm {
+    -fx-background-color: #3d2a1e;
+    -fx-background-radius: 9;
+    -fx-padding: 6 12 6 12;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.btn-dark-sm:hover {
+    -fx-background-color: kp-brown-2;
+}
+
+.btn-soft-sm {
+    -fx-background-color: #f1e7da;
+    -fx-background-radius: 9;
+    -fx-padding: 6 12 6 12;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3d2a1e;
+    -fx-cursor: hand;
+}
+
+.btn-soft-sm:hover {
+    -fx-background-color: #e9dccb;
+}
+
+.btn-dark-lg {
+    -fx-background-color: linear-gradient(to right, #5a3d2b 0%, #2e1d14 100%);
+    -fx-background-radius: 12;
+    -fx-min-height: 46;
+    -fx-padding: 8 16 8 16;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.btn-soft-lg {
+    -fx-background-color: #f1e7da;
+    -fx-background-radius: 12;
+    -fx-min-height: 46;
+    -fx-padding: 8 16 8 16;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3d2a1e;
+    -fx-cursor: hand;
+}
+
+.btn-dark-lg:disabled,
+.btn-soft-lg:disabled,
+.btn-dark-sm:disabled,
+.btn-soft-sm:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* ---------- order card (takeaway queue + table drawer) ---------- */
+
+.order-card {
+    -fx-background-color: white;
+    -fx-background-radius: 0 16 16 0;
+    -fx-border-color: transparent transparent transparent #e8b84a;
+    -fx-border-width: 0 0 0 4;
+    -fx-padding: 12 14 12 14;
+    -fx-spacing: 6;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.07), 8, 0, 0, 1);
+}
+
+.order-card-takeaway {
+    -fx-border-color: transparent transparent transparent #8b62c2;
+}
+
+.order-card-cancelled {
+    -fx-border-color: transparent transparent transparent #cfc6bf;
+    -fx-opacity: 0.7;
+}
+
+.order-card-head {
+    -fx-spacing: 6;
+}
+
+.order-card-id {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.order-card-meta {
+    -fx-font-size: 12px;
+    -fx-fill: kp-muted;
+}
+
+.order-card-call {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-fill: #6b46a8;
+}
+
+.order-card-lines {
+    -fx-spacing: 3;
+}
+
+.order-card-line {
+    -fx-spacing: 8;
+}
+
+.line-name-text {
+    -fx-font-size: 13.5px;
+    -fx-fill: kp-ink;
+}
+
+.line-note-text {
+    -fx-font-size: 12px;
+    -fx-fill: kp-accent;
+}
+
+.line-amount {
+    -fx-font-size: 13px;
+    -fx-text-fill: kp-ink;
+}
+
+.order-card-total {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.order-card-actions {
+    -fx-spacing: 8;
+}
+
+.cancel-note {
+    -fx-font-size: 12px;
+    -fx-text-fill: #b8432f;
+}
+
+/* ---------- responsive ---------- */
+
+.narrow .staff-body {
+    -fx-padding: 10 16 12 14;
+    -fx-spacing: 14;
+}
+
+.narrow .staff-menu {
+    -fx-pref-width: 196;
+}
+
+.narrow .staff-nav-text {
+    -fx-font-size: 13px;
+}
+
+.narrow .stat-value {
+    -fx-font-size: 18px;
+}
+
+.narrow .staff-stats {
+    -fx-spacing: 8;
+}
+
+.compact .staff-main {
+    -fx-spacing: 12;
+}
+
+.compact .stat-card {
+    -fx-padding: 8 10 8 10;
+}
+
+.compact .stat-value {
+    -fx-font-size: 18px;
+}
+
+.compact .staff-nav {
+    -fx-padding: 9 12 9 12;
+}

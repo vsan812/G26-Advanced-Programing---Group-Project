@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frames 18 + 19 "Admin payment page 1/2" (124:7217, 124:7518):
+     left = bills to collect + collected today; right = the selected bill, or "Payment received". -->
+<VBox fx:id="staffPaymentRoot" styleClass="screen-root,staff-screen"
+      minWidth="880" minHeight="540"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.StaffPaymentController">
+    <stylesheets>
+        <URL value="@../css/staff-common.css"/>
+        <URL value="@../css/staff-payment.css"/>
+    </stylesheets>
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox styleClass="staff-body" VBox.vgrow="ALWAYS">
+        <fx:include fx:id="staffMenu" source="staff-menu.fxml"/>
+
+        <VBox styleClass="staff-main" HBox.hgrow="ALWAYS">
+            <fx:include fx:id="staffStats" source="staff-stats.fxml"/>
+
+            <ScrollPane fx:id="staffScroll" styleClass="staff-scroll" fitToWidth="true"
+                        hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <FlowPane fx:id="paymentContent" styleClass="payment-content">
+
+                    <!-- ===== Bills to collect + Collected today ===== -->
+                    <VBox fx:id="billsCard" styleClass="staff-card">
+                        <HBox styleClass="card-head" alignment="CENTER_LEFT">
+                            <Label styleClass="staff-card-title" text="💳 Bills to collect"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="billsCount" styleClass="count-badge" text="2" minWidth="-Infinity"/>
+                        </HBox>
+                        <VBox fx:id="billsList" styleClass="bills-list"/>
+                        <Label fx:id="noBillsLabel" styleClass="muted-text" text="All bills are collected 🎉"
+                               visible="false" managed="false"/>
+                        <Region styleClass="pay-divider"/>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label styleClass="collected-title" text="💰 Collected today"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="collectedTotal" styleClass="collected-total" text="RM0.00"/>
+                        </HBox>
+                        <Label fx:id="noPaymentsLabel" styleClass="muted-text" text="No payments yet today."/>
+                        <FlowPane fx:id="methodTotals" styleClass="method-totals"/>
+                        <VBox fx:id="receiptsList" styleClass="receipts-list"/>
+                    </VBox>
+
+                    <!-- ===== Right panel ===== -->
+                    <VBox fx:id="detailCard" styleClass="staff-card,detail-card">
+
+                        <!-- Frame 18: the bill -->
+                        <VBox fx:id="billPane" styleClass="bill-pane">
+                            <Label fx:id="billKind" styleClass="bill-kind" text="Dine-in bill"/>
+                            <HBox styleClass="bill-title-row" alignment="BASELINE_LEFT">
+                                <Label fx:id="billTitle" styleClass="bill-title" text="🪑 Table 6"/>
+                                <Label fx:id="billPax" styleClass="bill-pax" text=" · 3 pax"/>
+                            </HBox>
+                            <Label fx:id="billOrderIds" styleClass="bill-ids" text="T6-0001-001" wrapText="true"
+                                   minHeight="-Infinity"/>
+                            <Label fx:id="kitchenWarning" styleClass="kitchen-warning" wrapText="true" minHeight="-Infinity"
+                                   text="🧑‍🍳 Some food is still being prepared. You can still take payment first."/>
+
+                            <VBox styleClass="bill-lines-card">
+                                <VBox fx:id="billLines" styleClass="bill-lines"/>
+                                <Region styleClass="pay-divider"/>
+                                <VBox styleClass="bill-breakdown">
+                                    <HBox><Label styleClass="bd-label" text="Subtotal"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="subtotalLabel" styleClass="bd-value" text="RM7.40"/></HBox>
+                                    <HBox><Label fx:id="serviceName" styleClass="bd-label" text="Service charge 8%"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="serviceLabel" styleClass="bd-value" text="RM0.59"/></HBox>
+                                    <HBox><Label styleClass="bd-label" text="Rounding"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="roundingLabel" styleClass="bd-value" text="RM0.01"/></HBox>
+                                </VBox>
+                                <Region styleClass="pay-divider"/>
+                                <HBox alignment="BASELINE_LEFT">
+                                    <Label styleClass="bd-total-label" text="Total"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="totalLabel" styleClass="bd-total" text="RM8.00"/>
+                                </HBox>
+                            </VBox>
+
+                            <Label styleClass="method-head" text="Payment method"/>
+                            <HBox fx:id="methodRow" styleClass="method-row">
+                                <ToggleButton fx:id="cashMethod" styleClass="method-tile" text="💵&#10;Cash"
+                                              maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onMethod"/>
+                                <ToggleButton fx:id="cardMethod" styleClass="method-tile" text="💳&#10;Card"
+                                              maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onMethod"/>
+                                <ToggleButton fx:id="duitNowMethod" styleClass="method-tile" text="📱&#10;DuitNow QR"
+                                              maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onMethod"/>
+                                <ToggleButton fx:id="tngMethod" styleClass="method-tile" text="🔵&#10;Touch 'n Go"
+                                              maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onMethod"/>
+                            </HBox>
+
+                            <VBox fx:id="cashPanel" styleClass="cash-panel">
+                                <HBox alignment="CENTER_LEFT" styleClass="cash-row">
+                                    <Label styleClass="cash-head" text="Cash received"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <HBox styleClass="cash-input" alignment="CENTER_LEFT">
+                                        <Label styleClass="cash-rm" text="RM"/>
+                                        <TextField fx:id="cashField" styleClass="cash-field" text="10"
+                                                   onAction="#onCashTyped"/>
+                                    </HBox>
+                                </HBox>
+                                <FlowPane fx:id="quickCash" styleClass="quick-cash">
+                                    <Button fx:id="exactButton" styleClass="quick-btn" text="Exact" onAction="#onQuickCash"/>
+                                    <Button fx:id="cash10Button" styleClass="quick-btn" text="RM10.00" onAction="#onQuickCash"/>
+                                    <Button fx:id="cash50Button" styleClass="quick-btn" text="RM50.00" onAction="#onQuickCash"/>
+                                    <Button fx:id="cash100Button" styleClass="quick-btn" text="RM100.00" onAction="#onQuickCash"/>
+                                </FlowPane>
+                                <HBox fx:id="changeBox" styleClass="change-box" alignment="CENTER_LEFT">
+                                    <Label styleClass="change-label" text="Change to give"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="changeLabel" styleClass="change-amount" text="RM2.00"/>
+                                </HBox>
+                                <Label fx:id="cashError" styleClass="cash-error" wrapText="true" minHeight="-Infinity"
+                                       visible="false" managed="false"/>
+                            </VBox>
+
+                            <Label fx:id="otherMethodNote" styleClass="other-note" wrapText="true" minHeight="-Infinity"
+                                   visible="false" managed="false"/>
+
+                            <Button fx:id="confirmButton" styleClass="btn-confirm-pay" text="✅ Confirm payment · RM8.00"
+                                    maxWidth="Infinity" onAction="#onConfirm"/>
+                        </VBox>
+
+                        <!-- Frame 19: payment received -->
+                        <VBox fx:id="donePane" styleClass="done-pane" alignment="TOP_CENTER" visible="false" managed="false">
+                            <Label styleClass="done-check" text="✓"/>
+                            <Label styleClass="done-title" text="Payment received"/>
+                            <Label fx:id="doneSub" styleClass="done-sub" text="Table 6 · 7:30pm"/>
+                            <VBox fx:id="paidReceipt" styleClass="paid-receipt" alignment="TOP_CENTER">
+                                <HBox fx:id="receiptScriptHolder" alignment="CENTER"/>
+                                <Label fx:id="receiptNoLabel" styleClass="receipt-no" text="Receipt R-0001"/>
+                                <Region styleClass="pay-divider"/>
+                                <VBox fx:id="receiptRows" styleClass="receipt-rows"/>
+                                <Region styleClass="pay-divider"/>
+                                <HBox alignment="BASELINE_LEFT">
+                                    <Label styleClass="bd-total-label" text="Total paid"/>
+                                    <Region HBox.hgrow="ALWAYS"/>
+                                    <Label fx:id="paidTotalLabel" styleClass="bd-total" text="RM8.00"/>
+                                </HBox>
+                            </VBox>
+                            <HBox styleClass="done-buttons" alignment="CENTER">
+                                <Button fx:id="clearTableButton" styleClass="btn-soft-lg" text="🧹 Clear Table 6"
+                                        onAction="#onClearTable"/>
+                                <Button fx:id="nextBillButton" styleClass="btn-dark-lg" text="Next bill ›"
+                                        onAction="#onNextBill"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- No bills at all -->
+                        <VBox fx:id="emptyPane" styleClass="done-pane" alignment="TOP_CENTER" visible="false" managed="false">
+                            <Label styleClass="done-title" text="No bills to collect"/>
+                            <Label styleClass="done-sub" wrapText="true" minHeight="-Infinity"
+                                   text="New bills appear here as soon as customers send orders to the kitchen."/>
+                        </VBox>
+                    </VBox>
+                </FlowPane>
+            </ScrollPane>
+        </VBox>
+    </HBox>
+</VBox>

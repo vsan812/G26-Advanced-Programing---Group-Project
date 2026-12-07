@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frame 10: "Order sent! 🎉" card (node 124:5661, 394 wide) with the 30 s cancel window.
+     Loaded by ChatCards for every ChatEntry.OrderSent; styles in chat-panel.css. -->
+<VBox fx:id="sentCard" styleClass="sent-card"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.OrderSentCardController">
+
+    <VBox styleClass="sent-top" alignment="CENTER">
+        <Label fx:id="headlineLabel" styleClass="sent-headline" text="Order sent! 🎉"/>
+        <Label styleClass="sent-caption" text="Order ID"/>
+        <Label fx:id="orderIdLabel" styleClass="sent-id" text="T6-0001-001"/>
+    </VBox>
+
+    <HBox styleClass="sent-body" alignment="CENTER_LEFT">
+        <Label fx:id="statusLabel" styleClass="sent-status" text="🧾 Sent to kitchen"
+               wrapText="true" minHeight="-Infinity"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="cancelButton" styleClass="sent-cancel" text="Cancel (30s)"
+                minWidth="-Infinity" onAction="#onCancel"/>
+    </HBox>
+
+    <HBox styleClass="sent-link-row" alignment="CENTER">
+        <Button fx:id="receiptButton" styleClass="sent-link" text="View receipt ›" onAction="#onViewReceipt"/>
+    </HBox>
+</VBox>

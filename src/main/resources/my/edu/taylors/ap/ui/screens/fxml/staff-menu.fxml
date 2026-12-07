@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Staff sidebar (Figma "STAFF MENU", 234 x 914), shared by all staff screens (frames 15–20). -->
+<VBox fx:id="staffMenu" styleClass="staff-menu"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.StaffMenuController">
+
+    <Label styleClass="staff-menu-head" text="STAFF MENU"/>
+
+    <Button fx:id="navTables" styleClass="staff-nav" maxWidth="Infinity" onAction="#onTables">
+        <graphic>
+            <HBox fx:id="navTablesContent" styleClass="staff-nav-content" alignment="CENTER_LEFT">
+                <Label styleClass="staff-nav-text" text="🍽️ Tables &amp; takeaway" wrapText="false"/>
+            </HBox>
+        </graphic>
+    </Button>
+
+    <Button fx:id="navOrders" styleClass="staff-nav" maxWidth="Infinity" onAction="#onOrders">
+        <graphic>
+            <HBox fx:id="navOrdersContent" styleClass="staff-nav-content" alignment="CENTER_LEFT">
+                <Label styleClass="staff-nav-text" text="🧾 All orders" wrapText="false"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="ordersBadge" styleClass="staff-badge,badge-orange" text="0" minWidth="-Infinity"/>
+            </HBox>
+        </graphic>
+    </Button>
+
+    <Button fx:id="navPayment" styleClass="staff-nav" maxWidth="Infinity" onAction="#onPayment">
+        <graphic>
+            <HBox fx:id="navPaymentContent" styleClass="staff-nav-content" alignment="CENTER_LEFT">
+                <Label styleClass="staff-nav-text" text="💳 Payment" wrapText="false"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="paymentBadge" styleClass="staff-badge,badge-red" text="0" minWidth="-Infinity"/>
+            </HBox>
+        </graphic>
+    </Button>
+
+    <Button fx:id="navStock" styleClass="staff-nav" maxWidth="Infinity" onAction="#onStock">
+        <graphic>
+            <HBox fx:id="navStockContent" styleClass="staff-nav-content" alignment="CENTER_LEFT">
+                <Label styleClass="staff-nav-text" text="📦 Stock &amp; settings" wrapText="false"/>
+            </HBox>
+        </graphic>
+    </Button>
+
+    <Region VBox.vgrow="ALWAYS"/>
+
+    <VBox styleClass="open-today">
+        <Label styleClass="open-today-title" text="🕖 Open today"/>
+        <Label styleClass="open-today-text" text="7:00 am – 10:00 pm"/>
+        <Label styleClass="open-today-text" text="Kitchen closes 9:30 pm"/>
+    </VBox>
+</VBox>

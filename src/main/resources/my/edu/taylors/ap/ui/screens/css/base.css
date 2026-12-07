@@ -1,0 +1,516 @@
+/*
+ * base.css – shared colours, fonts, header bar, brand panel, dialogs.
+ * Attached to the Scene by SceneNavigator. Colour values come from the Figma frames.
+ */
+
+.root {
+    kp-dark: #2e1d14;          /* header start, headings */
+    kp-dark-2: #4a3122;        /* header end */
+    kp-ink: #2b2018;           /* body headings */
+    kp-brown: #3d2a1e;         /* dark buttons */
+    kp-brown-2: #5a3d2b;       /* back link, CTA end */
+    kp-muted: #8d7c6e;         /* secondary text */
+    kp-muted-2: #6d5a4b;       /* paragraph text */
+    kp-accent: #9a5a2c;        /* section heads, prices */
+    kp-caramel: #b98250;       /* script word */
+    kp-orange-1: #c98a52;      /* Ask / send gradient start */
+    kp-orange-2: #a8612f;      /* Ask / send gradient end */
+    kp-cream: #f7f1e9;         /* page background */
+    kp-card: #fffaf3;          /* card background */
+    kp-line: #ecdfcf;          /* hairlines and borders */
+    kp-chip: #f1e7da;          /* segmented / tab track */
+    kp-green: #2f7a4b;
+    kp-star: #e8b84a;
+    kp-warn: #b5462f;
+
+    -fx-font-family: "Poppins";
+    -fx-font-size: 13px;
+    -fx-background-color: kp-cream;
+    -fx-focus-color: kp-orange-1;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ---------- app shell ---------- */
+
+.app-scroll,
+.app-scroll > .viewport {
+    -fx-background-color: kp-cream;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.screen-root {
+    -fx-background-color: kp-cream;
+}
+
+/* Transparent scroll panes used inside screens */
+.scroll-pane.menu-scroll,
+.scroll-pane.thread-scroll,
+.scroll-pane.quick-scroll,
+.scroll-pane.picks-scroll,
+.menu-scroll > .viewport,
+.thread-scroll > .viewport,
+.quick-scroll > .viewport,
+.picks-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: rgba(61, 42, 30, 0.25);
+    -fx-background-radius: 6;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button,
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+}
+
+/* ---------- header bar (top-bar.fxml) ---------- */
+
+.top-bar {
+    -fx-background-color: linear-gradient(to right, kp-dark 0%, #3a281c 50%, kp-dark-2 100%);
+    -fx-min-height: 80;
+    -fx-pref-height: 80;
+    -fx-max-height: 80;
+    -fx-padding: 0 27 0 26;
+    -fx-spacing: 12;
+    -fx-effect: dropshadow(gaussian, rgba(46, 29, 20, 0.25), 10, 0, 0, 2);
+}
+
+.brand-mark-holder {
+    -fx-min-width: 46;
+}
+
+.brand-mark-fallback {
+    -fx-font-size: 28px;
+    -fx-text-fill: white;
+}
+
+.brand-title {
+    -fx-font-family: "Calistoga";
+    -fx-font-size: 24px;
+    -fx-text-fill: white;
+}
+
+.brand-tagline {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: rgba(255, 255, 255, 0.72);
+}
+
+.lang-mini {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-border-color: rgba(255, 255, 255, 0.35);
+    -fx-border-radius: 18;
+    -fx-background-radius: 18;
+    -fx-padding: 0 3 0 3;
+    -fx-spacing: 2;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-max-height: 36;
+}
+
+.lang-pill {
+    -fx-background-color: transparent;
+    -fx-background-radius: 14;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 0 12 0 12;
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-max-height: 28;
+    -fx-cursor: hand;
+}
+
+.lang-pill:selected {
+    -fx-background-color: white;
+    -fx-text-fill: #3d2a1e;
+}
+
+.lang-pill:focused {
+    -fx-background-insets: 0;
+}
+
+.back-to-menu {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 6 14 6 14;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-brown;
+    -fx-cursor: hand;
+}
+
+.back-to-menu:hover {
+    -fx-background-color: #fff3e4;
+}
+
+.clock-pill {
+    -fx-font-family: "Inria Serif";
+    -fx-font-size: 12px;
+    -fx-text-fill: white;
+    -fx-border-color: rgba(255, 255, 255, 0.55);
+    -fx-border-radius: 18;
+    -fx-padding: 0 18 0 18;
+    -fx-min-width: 100;
+    -fx-alignment: center;
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-max-height: 36;
+}
+
+/* ---------- left brand panel (brand-panel.fxml) ---------- */
+
+.brand-panel {
+    -fx-background-color: linear-gradient(to bottom, #fff5e9 0%, #f9e2c7 45%, #f1cea8 100%);
+}
+
+.scroll-pane.brand-scroll,
+.brand-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.brand-content {
+    -fx-padding: 40 34 22 44;
+    -fx-spacing: 0;
+}
+
+.pour-logo-holder {
+    -fx-padding: 0 0 0 -10;
+}
+
+.pour-logo-fallback {
+    -fx-font-family: "Great Vibes";
+    -fx-font-size: 54px;
+    -fx-text-fill: kp-caramel;
+}
+
+.ss-gap {
+    -fx-min-height: 18;
+    -fx-max-height: 90;
+}
+
+.ss-gap-large {
+    -fx-min-height: 14;
+}
+
+.ss-tagline {
+    -fx-font-size: 15.5px;
+    -fx-text-fill: #7a5a44;
+    -fx-padding: 0 0 16 0;
+}
+
+.ss-features {
+    -fx-spacing: 14;
+}
+
+.ss-feature {
+    -fx-spacing: 12;
+}
+
+.ss-feature-icon {
+    -fx-font-size: 18px;
+    -fx-text-fill: kp-dark;
+}
+
+.ss-feature-title {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.ss-feature-sub {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #8a6a52;
+}
+
+.ss-fav {
+    -fx-spacing: 10;
+}
+
+.ss-fav-head {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-accent;
+}
+
+.ss-fav-row {
+    -fx-spacing: 10;
+}
+
+.ss-food {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-padding: 8 6 10 6;
+    -fx-spacing: 4;
+    -fx-alignment: top-center;
+    -fx-min-width: 64;
+    -fx-effect: dropshadow(gaussian, rgba(154, 90, 44, 0.10), 8, 0, 0, 2);
+}
+
+.ssf-pic {
+    -fx-alignment: center;
+    -fx-min-height: 48;
+}
+
+.ssf-pic-fallback {
+    -fx-font-size: 30px;
+}
+
+.ssf-name {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+.ssf-price {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-accent;
+}
+
+.ss-foot {
+    -fx-spacing: 12;
+    -fx-padding: 16 0 0 0;
+}
+
+.ss-divider {
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: rgba(154, 90, 44, 0.18);
+}
+
+.ss-foot-row {
+    -fx-spacing: 10;
+}
+
+.ss-hours {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #7a5a44;
+}
+
+.ss-status {
+    -fx-spacing: 6;
+}
+
+.ss-open {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-green;
+}
+
+.ss-closed {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-warn;
+}
+
+.open-dot,
+.closed-dot {
+    -fx-min-width: 7;
+    -fx-min-height: 7;
+    -fx-pref-width: 7;
+    -fx-pref-height: 7;
+    -fx-max-width: 7;
+    -fx-max-height: 7;
+    -fx-background-radius: 4;
+}
+
+.open-dot {
+    -fx-background-color: #3fb96b;
+}
+
+.closed-dot {
+    -fx-background-color: kp-warn;
+}
+
+/* ---------- shared avatar ---------- */
+
+.avatar-fallback {
+    -fx-font-size: 20px;
+    -fx-background-color: #f6d9a8;
+    -fx-background-radius: 50;
+    -fx-padding: 4;
+}
+
+.food-fallback {
+    -fx-font-size: 44px;
+}
+
+/* ---------- layout shared by the menu and order pages ---------- */
+
+.main-body {
+    -fx-padding: 11 26 19 26;
+    -fx-spacing: 22;
+}
+
+.menu-column {
+    -fx-spacing: 22;
+    -fx-min-width: 420;
+}
+
+.narrow .main-body {
+    -fx-padding: 10 16 14 16;
+    -fx-spacing: 14;
+}
+
+.compact .main-body {
+    -fx-padding: 8 18 10 18;
+}
+
+.compact .menu-column {
+    -fx-spacing: 12;
+}
+
+/* ---------- shared controls ---------- */
+
+/* Dine in / Takeaway segmented control */
+.seg {
+    -fx-background-color: kp-chip;
+    -fx-background-radius: 12;
+    -fx-padding: 4;
+    -fx-spacing: 4;
+}
+
+.seg-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-font-size: 14px;
+    -fx-text-fill: kp-muted;
+    -fx-padding: 11 12 11 12;
+    -fx-cursor: hand;
+}
+
+.seg-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.45);
+}
+
+.seg-btn:selected {
+    -fx-background-color: white;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.12), 6, 0, 0, 1);
+}
+
+/* "← Back" */
+.back-link {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 0 2;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-brown-2;
+    -fx-cursor: hand;
+}
+
+.back-link:hover {
+    -fx-underline: true;
+}
+
+/* ---------- dialogs ---------- */
+
+.kp-dialog {
+    -fx-background-color: kp-card;
+    -fx-font-family: "Poppins";
+}
+
+.kp-dialog > .header-panel {
+    -fx-background-color: kp-chip;
+}
+
+.kp-dialog > .header-panel .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+    -fx-font-size: 15px;
+}
+
+.kp-dialog > .content.label {
+    -fx-text-fill: kp-ink;
+    -fx-font-size: 13.5px;
+}
+
+.kp-dialog .button {
+    -fx-background-color: white;
+    -fx-border-color: kp-line;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: kp-ink;
+    -fx-padding: 6 14 6 14;
+}
+
+.kp-dialog .button:default {
+    -fx-background-color: kp-brown;
+    -fx-text-fill: white;
+    -fx-border-color: kp-brown;
+}
+
+/* ---------- responsive: header & brand panel ---------- */
+
+.compact .top-bar {
+    -fx-min-height: 64;
+    -fx-pref-height: 64;
+    -fx-max-height: 64;
+}
+
+.compact .brand-title {
+    -fx-font-size: 20px;
+}
+
+.narrow .brand-title {
+    -fx-font-size: 20px;
+}
+
+.narrow .top-bar {
+    -fx-padding: 0 18 0 18;
+}
+
+.compact .brand-content {
+    -fx-padding: 18 24 14 30;
+}
+
+.narrow .brand-content {
+    -fx-padding: 28 22 18 28;
+}
+
+.compact .ss-tagline {
+    -fx-font-size: 13.5px;
+    -fx-padding: 0 0 8 0;
+}
+
+.compact .ss-features {
+    -fx-spacing: 8;
+}
+
+.compact .ss-feature-title {
+    -fx-font-size: 13px;
+}
+
+.compact .ss-feature-sub {
+    -fx-font-size: 11.5px;
+}
+
+.compact .ss-foot {
+    -fx-padding: 8 0 0 0;
+    -fx-spacing: 6;
+}
+
+.compact .ssf-pic {
+    -fx-min-height: 34;
+}
+
+.compact .ss-gap {
+    -fx-min-height: 6;
+}

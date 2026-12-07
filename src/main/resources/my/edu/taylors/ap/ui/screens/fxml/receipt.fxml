@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+
+<!-- Figma frames 11–13, one screen with three states:
+     11 "Customer receipt dine in" (124:5802), 12 takeaway (124:6114), 13 cancelled (124:6401). -->
+<VBox fx:id="receiptRoot" styleClass="screen-root,receipt-screen"
+      minWidth="880" minHeight="540"
+      stylesheets="@../css/receipt.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.ReceiptController">
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <!-- ScrollPane needed: the receipt is taller than short laptop screens. -->
+    <ScrollPane fx:id="receiptScroll" styleClass="receipt-scroll" fitToWidth="true"
+                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox fx:id="receiptPage" styleClass="receipt-page" alignment="TOP_CENTER">
+
+            <!-- Hero: decorations (free placement, so a Pane) behind the centred text (StackPane layers them). -->
+            <StackPane fx:id="heroStack" styleClass="receipt-hero">
+                <Pane fx:id="heroArt" styleClass="hero-art" prefWidth="577" prefHeight="260"
+                      maxWidth="577" maxHeight="260">
+                    <HBox fx:id="pitcherHolder" layoutX="12" layoutY="0"/>
+                    <HBox fx:id="pourLeftHolder" layoutX="79" layoutY="67"/>
+                    <HBox fx:id="pourRightHolder" layoutX="403" layoutY="102"/>
+                    <HBox fx:id="cupHolder" layoutX="463" layoutY="172"/>
+                </Pane>
+                <VBox fx:id="heroText" styleClass="hero-text" alignment="CENTER">
+                    <HBox fx:id="doneIconHolder" styleClass="done-icon" alignment="CENTER"/>
+                    <Label fx:id="heroTitle" styleClass="hero-title" text="Thank you!"
+                           wrapText="true" minHeight="-Infinity"/>
+                    <TextFlow fx:id="heroHeadline" styleClass="hero-headline" textAlignment="CENTER">
+                        <Text styleClass="hero-headline-text" text="Your order is "/>
+                        <Text styleClass="hero-script" text="successful!"/>
+                    </TextFlow>
+                    <TextFlow fx:id="heroSub" styleClass="hero-sub" textAlignment="CENTER"/>
+                </VBox>
+            </StackPane>
+
+            <!-- Two columns when wide (Figma 442 + 575), stacked when narrow. -->
+            <FlowPane fx:id="opGrid" styleClass="op-grid" alignment="TOP_CENTER">
+
+                <VBox fx:id="leftColumn" styleClass="op-col">
+
+                    <VBox fx:id="ticket" styleClass="ticket">
+                        <VBox fx:id="ticketTop" styleClass="ticket-top" alignment="CENTER">
+                            <Label fx:id="ticketCaption" styleClass="ticket-caption" text="Your order ID"/>
+                            <Label fx:id="ticketId" styleClass="ticket-id" text="T6-0001-001"/>
+                            <Label fx:id="ticketMeta" styleClass="ticket-caption"
+                                   text="Table 6 · 3 pax · 🍽️ Dine in · 7:30pm" wrapText="true" minHeight="-Infinity"/>
+                        </VBox>
+                        <Region styleClass="ticket-cut"/>
+                        <HBox styleClass="ticket-body" alignment="CENTER_LEFT">
+                            <Label fx:id="ticketHint" styleClass="ticket-hint" text="Show this ID at the counter"
+                                   wrapText="true" minHeight="-Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="copyIdButton" styleClass="copy-id" text="📋 Copy ID"
+                                    minWidth="-Infinity" onAction="#onCopyId"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox fx:id="paySection" styleClass="pay-section">
+                        <Label styleClass="op-head" text="💳 How to pay"/>
+                        <HBox styleClass="pay-total" alignment="CENTER_LEFT">
+                            <Label styleClass="pay-total-label" text="Amount"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="payAmountLabel" styleClass="pay-total-amount" text="RM8.00"/>
+                        </HBox>
+                        <FlowPane fx:id="payMethods" styleClass="pay-methods">
+                            <ToggleButton fx:id="cashToggle" styleClass="pay-chip" text="💵 Cash"
+                                          onAction="#onPayMethod"/>
+                            <ToggleButton fx:id="duitNowToggle" styleClass="pay-chip" text="📱 DuitNow QR"
+                                          onAction="#onPayMethod"/>
+                            <ToggleButton fx:id="touchNGoToggle" styleClass="pay-chip" text="🟦 Touch 'n Go"
+                                          onAction="#onPayMethod"/>
+                            <ToggleButton fx:id="cardToggle" styleClass="pay-chip" text="💳 Card (RM10+)"
+                                          onAction="#onPayMethod"/>
+                        </FlowPane>
+                        <Label fx:id="payNote" styleClass="pay-note"
+                               text="Pay at the counter with your order ID. Open daily 7:00 am – 10:00 pm (kitchen closes 9:30 pm)."
+                               wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+
+                    <VBox fx:id="allergyNote" styleClass="allergy-note">
+                        <TextFlow fx:id="allergyNoteText">
+                            <Text styleClass="allergy-note-bold" text="🛡️ Kitchen was told about: "/>
+                            <Text fx:id="allergyListText" styleClass="allergy-note-list" text="peanut"/>
+                        </TextFlow>
+                        <Label styleClass="allergy-note-sub"
+                               text="We share woks and fryers. Please remind our staff when you pay."
+                               wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+
+                    <HBox styleClass="op-actions">
+                        <Button fx:id="orderMoreButton" styleClass="btn-order-more" text="🍽️ Order more"
+                                maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onOrderMore"/>
+                        <Button fx:id="printButton" styleClass="btn-print" text="🖨️ Print receipt"
+                                minWidth="-Infinity" onAction="#onPrint"/>
+                    </HBox>
+                </VBox>
+
+                <VBox fx:id="rightColumn" styleClass="op-col">
+                    <VBox fx:id="orderedPanel" styleClass="ordered-panel">
+                        <HBox styleClass="op-head-row" alignment="CENTER_LEFT">
+                            <Label styleClass="op-head" text="🧾 What you ordered"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="itemsPill" styleClass="count-pill" text="3 items" minWidth="-Infinity"/>
+                        </HBox>
+                        <!-- one row per order line, built in the controller -->
+                        <VBox fx:id="receiptLines" styleClass="receipt-lines"/>
+                        <VBox styleClass="receipt-summary">
+                            <HBox styleClass="sum-line">
+                                <Label styleClass="sum-line-label" text="Subtotal"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="subtotalLabel" styleClass="sum-line-value" text="RM7.40"/>
+                            </HBox>
+                            <HBox styleClass="sum-line">
+                                <Label fx:id="serviceNameLabel" styleClass="sum-line-label" text="Service charge (8%)"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="serviceLabel" styleClass="sum-line-value" text="RM0.59"/>
+                            </HBox>
+                            <HBox styleClass="sum-line">
+                                <Label styleClass="sum-line-label" text="Rounding (nearest 5 sen)"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="roundingLabel" styleClass="sum-line-value" text="+RM0.01"/>
+                            </HBox>
+                            <Region styleClass="receipt-divider"/>
+                            <HBox styleClass="total-line" alignment="BASELINE_LEFT">
+                                <Label styleClass="total-line-label" text="Total to pay"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="totalLabel" styleClass="total-line-value" text="RM8.00"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </VBox>
+            </FlowPane>
+        </VBox>
+    </ScrollPane>
+</VBox>

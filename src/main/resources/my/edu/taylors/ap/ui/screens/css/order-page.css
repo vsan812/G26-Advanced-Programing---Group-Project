@@ -1,0 +1,326 @@
+/* order-page.css – Figma frame 7 "Customer Order Cart View" (+ empty state / sent orders of frame 10) */
+
+.scroll-pane.order-scroll,
+.order-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.order-content {
+    -fx-hgap: 22;
+    -fx-vgap: 22;
+    -fx-padding: 30 2 20 0;
+}
+
+.your-order {
+    -fx-spacing: 14;
+}
+
+.sh-head {
+    -fx-spacing: 10;
+}
+
+.sh-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.count-pill {
+    -fx-background-color: #ece0d3;
+    -fx-background-radius: 12;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5d4d41;
+}
+
+/* ---------- order lines ---------- */
+
+.lines-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #efe3d4;
+    -fx-border-radius: 18;
+    -fx-padding: 14 18 6 18;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.05), 8, 0, 0, 2);
+}
+
+.lines-box {
+    -fx-spacing: 0;
+}
+
+.order-line {
+    -fx-spacing: 8;
+    -fx-padding: 4 0 12 0;
+    -fx-border-color: transparent transparent #eee3d6 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.line-top {
+    -fx-spacing: 10;
+}
+
+.line-pic {
+    -fx-background-color: linear-gradient(to bottom right, #f6ede7 0%, #efe2d5 100%);
+    -fx-background-radius: 10;
+    -fx-min-width: 46;
+    -fx-min-height: 46;
+    -fx-pref-width: 46;
+    -fx-pref-height: 46;
+}
+
+.line-pic-fallback {
+    -fx-font-size: 22px;
+}
+
+.line-name-box {
+    -fx-spacing: 1;
+}
+
+.line-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+}
+
+.line-unit {
+    -fx-font-size: 11px;
+    -fx-text-fill: kp-muted;
+}
+
+.qty {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 16;
+    -fx-padding: 2;
+    -fx-spacing: 6;
+}
+
+.qty-btn {
+    -fx-background-color: white;
+    -fx-background-radius: 13;
+    -fx-border-color: #e8dccd;
+    -fx-border-radius: 13;
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-max-width: 26;
+    -fx-max-height: 26;
+    -fx-padding: 0;
+    -fx-font-size: 13px;
+    -fx-text-fill: kp-ink;
+    -fx-cursor: hand;
+}
+
+.qty-btn:hover {
+    -fx-background-color: #fff3e4;
+}
+
+.qty-value {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+    -fx-min-width: 16;
+    -fx-alignment: center;
+}
+
+.line-total {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-ink;
+    -fx-min-width: 56;
+    -fx-alignment: center-right;
+}
+
+.line-note {
+    -fx-background-color: #fffcf8;
+    -fx-background-radius: 8;
+    -fx-border-color: #efe3d4;
+    -fx-border-radius: 8;
+    -fx-padding: 5 10 5 10;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: kp-ink;
+    -fx-prompt-text-fill: kp-muted;
+}
+
+/* ---------- empty state (frame 10) ---------- */
+
+.empty-order {
+    -fx-spacing: 12;
+    -fx-padding: 50 20 46 20;
+}
+
+.empty-icon {
+    -fx-font-size: 30px;
+}
+
+.empty-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: kp-muted-2;
+    -fx-text-alignment: center;
+}
+
+.ask-ai-btn {
+    -fx-background-color: linear-gradient(to bottom right, kp-orange-1 0%, kp-orange-2 100%);
+    -fx-background-radius: 18;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(168, 97, 47, 0.35), 10, 0, 0, 3);
+}
+
+/* ---------- sent orders (frame 10) ---------- */
+
+.sent-section {
+    -fx-spacing: 10;
+}
+
+.sent-divider {
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: #e6d8c6;
+}
+
+.sent-head {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.sent-list {
+    -fx-spacing: 4;
+}
+
+.mo-row {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-padding: 4 6 4 6;
+    -fx-cursor: hand;
+}
+
+.mo-row:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.7);
+}
+
+.mo-item {
+    -fx-spacing: 10;
+}
+
+.mo-ic {
+    -fx-background-color: #fbf2dc;
+    -fx-background-radius: 8;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-alignment: center;
+    -fx-font-size: 15px;
+}
+
+.mo-id {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.mo-sub {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: kp-muted;
+}
+
+.mo-cancelled {
+    -fx-text-fill: kp-warn;
+}
+
+.mo-go {
+    -fx-font-size: 15px;
+    -fx-text-fill: #c47a45;
+}
+
+.leave-link {
+    -fx-background-color: transparent;
+    -fx-padding: 2 4 2 4;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: kp-muted-2;
+    -fx-cursor: hand;
+}
+
+.leave-link:hover {
+    -fx-underline: true;
+}
+
+/* ---------- order summary ---------- */
+
+.sum-card {
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-padding: 20 21 18 21;
+    -fx-spacing: 12;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.10), 18, 0, 0, 4);
+}
+
+.sum-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.sum-rows {
+    -fx-spacing: 3;
+}
+
+.sum-label,
+.sum-value {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5d4d41;
+}
+
+.sum-divider {
+    -fx-min-height: 1;
+    -fx-pref-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: #ece0d3;
+}
+
+.sum-total-label,
+.sum-total {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.btn-confirm {
+    -fx-background-color: linear-gradient(to right, #5a3d2b 0%, #3d281c 100%);
+    -fx-background-radius: 14;
+    -fx-text-fill: white;
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-min-height: 49;
+    -fx-padding: 8 14 8 14;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.30), 10, 0, 0, 3);
+}
+
+.btn-confirm:hover {
+    -fx-background-color: linear-gradient(to right, #6a4935 0%, #4a3122 100%);
+}
+
+/* ---------- responsive ---------- */
+
+.compact .order-content {
+    -fx-padding: 16 2 12 0;
+}
+
+.compact .empty-order {
+    -fx-padding: 28 16 24 16;
+}
+
+.compact .sum-card {
+    -fx-padding: 14 16 14 16;
+    -fx-spacing: 8;
+}

@@ -1,0 +1,174 @@
+/* staff-orders.css – Figma frame 17 "Admin all orders page" */
+
+.orders-summary {
+    -fx-font-size: 14px;
+    -fx-text-fill: kp-muted;
+}
+
+.orders-toolbar {
+    -fx-spacing: 10;
+}
+
+.orders-search {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #eadccb;
+    -fx-border-radius: 12;
+    -fx-padding: 2 12 2 12;
+    -fx-spacing: 8;
+    -fx-min-height: 42;
+}
+
+.orders-search-field {
+    -fx-background-color: transparent;
+    -fx-font-size: 15px;
+    -fx-text-fill: kp-ink;
+    -fx-prompt-text-fill: #757575;
+}
+
+.type-seg {
+    -fx-spacing: 8;
+}
+
+.type-btn {
+    -fx-background-color: #f1e7da;
+    -fx-background-radius: 16;
+    -fx-padding: 6 12 6 12;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #3d2a1e;
+    -fx-cursor: hand;
+}
+
+.type-btn:selected {
+    -fx-background-color: #3d2a1e;
+    -fx-text-fill: white;
+}
+
+.filter-chips {
+    -fx-hgap: 8;
+    -fx-vgap: 8;
+}
+
+.filter-chip {
+    -fx-background-color: #f1e7da;
+    -fx-background-radius: 16;
+    -fx-padding: 5 10 5 12;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #3d2a1e;
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+
+.filter-chip:selected {
+    -fx-background-color: #3d2a1e;
+    -fx-text-fill: white;
+}
+
+.chip-count {
+    -fx-background-color: rgba(61, 42, 30, 0.12);
+    -fx-background-radius: 9;
+    -fx-min-width: 18;
+    -fx-alignment: center;
+    -fx-padding: 0 5 0 5;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3d2a1e;
+}
+
+.filter-chip:selected .chip-count {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+    -fx-text-fill: white;
+}
+
+.orders-header {
+    -fx-padding: 10 10 8 10;
+    -fx-border-color: transparent transparent #e6dccf transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-spacing: 0;
+}
+
+.col-head {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #7a5a44;
+}
+
+.orders-list {
+    -fx-spacing: 0;
+}
+
+.order-row {
+    -fx-padding: 12 10 12 10;
+    -fx-border-color: transparent transparent #eee4d8 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.order-row:hover {
+    -fx-background-color: rgba(241, 231, 218, 0.35);
+}
+
+.row-cancelled {
+    -fx-opacity: 0.65;
+}
+
+.cell-id {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.cell-text {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #3d2a1e;
+}
+
+.cell-time {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: kp-muted;
+}
+
+.cell-items {
+    -fx-spacing: 2;
+}
+
+.cell-item-text {
+    -fx-font-size: 13.5px;
+    -fx-fill: kp-ink;
+}
+
+.cell-allergy {
+    -fx-background-color: #f7ded9;
+    -fx-background-radius: 8;
+    -fx-padding: 1 7 1 7;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #b8432f;
+}
+
+.cell-total {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: kp-dark;
+}
+
+.cell-status {
+    -fx-hgap: 4;
+    -fx-vgap: 4;
+}
+
+.cell-action {
+    -fx-hgap: 6;
+    -fx-vgap: 6;
+}
+
+.cell-muted {
+    -fx-font-size: 13px;
+    -fx-text-fill: #b0a398;
+}
+
+.narrow .cell-text,
+.narrow .cell-item-text,
+.narrow .cell-id,
+.narrow .cell-total {
+    -fx-font-size: 12.5px;
+}

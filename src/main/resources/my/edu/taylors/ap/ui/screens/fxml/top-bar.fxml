@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Shared header bar (Figma "topbar", 1440 x 80). Included by every customer screen. -->
+<HBox fx:id="topBar" styleClass="top-bar" alignment="CENTER_LEFT"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.TopBarController">
+
+    <HBox fx:id="brandMarkHolder" styleClass="brand-mark-holder" alignment="CENTER"
+          onMouseClicked="#onLogoClicked"/>
+
+    <VBox styleClass="brand-text" alignment="CENTER_LEFT" onMouseClicked="#onLogoClicked">
+        <Label fx:id="brandTitle" styleClass="brand-title" text="Lee Yi San Kopitiam"/>
+        <Label fx:id="brandTagline" styleClass="brand-tagline" text="Order ahead, ask anything"/>
+    </VBox>
+
+    <Region HBox.hgrow="ALWAYS"/>
+
+    <!-- Only shown on the receipt screen (Figma frame 11). -->
+    <Button fx:id="backToMenuButton" styleClass="back-to-menu" text="← Back to menu"
+            visible="false" managed="false" onAction="#onBackToMenu"/>
+
+    <!-- Only shown on the staff screens (Figma frames 15–20). -->
+    <Button fx:id="logoutButton" styleClass="back-to-menu" text="Log out"
+            visible="false" managed="false" onAction="#onLogout"/>
+
+    <!-- Customer screens (seating, menu, order): back to the start page. Shown by TopBarController. -->
+    <Button fx:id="customerLogoutButton" styleClass="back-to-menu" text="Log out"
+            visible="false" managed="false" onAction="#onCustomerLogout"/>
+
+    <HBox styleClass="lang-mini" alignment="CENTER">
+        <ToggleButton fx:id="langEnButton" styleClass="lang-pill" text="EN" onAction="#onLanguageEn"/>
+        <ToggleButton fx:id="langBmButton" styleClass="lang-pill" text="BM" onAction="#onLanguageBm"/>
+    </HBox>
+
+    <Label fx:id="clockLabel" styleClass="clock-pill" text="Fri, 7:30pm"/>
+</HBox>

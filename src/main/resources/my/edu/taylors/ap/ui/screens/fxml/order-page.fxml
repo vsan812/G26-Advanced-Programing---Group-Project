@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frame 7: "Customer Order Cart View" (node 124:1286); empty state + sent orders from
+     frame 10 (node 124:5463). The chat panel on the right is the same include as the menu page. -->
+<VBox fx:id="orderRoot" styleClass="screen-root,order-screen"
+      minWidth="880" minHeight="540"
+      stylesheets="@../css/order-page.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.OrderPageController">
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox fx:id="orderBody" styleClass="main-body" VBox.vgrow="ALWAYS">
+
+        <VBox fx:id="orderColumn" styleClass="menu-column" HBox.hgrow="ALWAYS">
+            <HBox styleClass="tabs-row" alignment="CENTER_LEFT">
+                <fx:include fx:id="orderTabs" source="order-tabs.fxml"/>
+            </HBox>
+
+            <ScrollPane fx:id="orderScroll" styleClass="order-scroll" fitToWidth="true"
+                        hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <!-- "Your order" and "Order summary" side by side when wide, stacked when narrow. -->
+                <FlowPane fx:id="orderContent" styleClass="order-content">
+
+                    <VBox fx:id="yourOrderBox" styleClass="your-order">
+                        <HBox styleClass="sh-head" alignment="CENTER_LEFT">
+                            <Label styleClass="sh-title" text="🧾 Your order"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="countPill" styleClass="count-pill" text="3 items" minWidth="-Infinity"/>
+                        </HBox>
+
+                        <HBox fx:id="orderTypeSeg" styleClass="seg">
+                            <ToggleButton fx:id="dineInToggle" styleClass="seg-btn" text="🍽️ Dine in"
+                                          maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onDineInSelected"/>
+                            <ToggleButton fx:id="takeawayToggle" styleClass="seg-btn" text="🥡 Takeaway"
+                                          maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onTakeawaySelected"/>
+                        </HBox>
+
+                        <VBox fx:id="linesCard" styleClass="lines-card">
+                            <!-- order lines, built from AppState in the controller -->
+                            <VBox fx:id="linesBox" styleClass="lines-box"/>
+
+                            <VBox fx:id="emptyState" styleClass="empty-order" alignment="CENTER">
+                                <Label styleClass="empty-icon" text="💬"/>
+                                <Label styleClass="empty-text"
+                                       text="Nothing yet – just tell LYS Kopi AI what you want 🙂"
+                                       wrapText="true" minHeight="-Infinity"/>
+                                <Button fx:id="askAiButton" styleClass="ask-ai-btn" text="Ask LYS Kopi AI ✨"
+                                        onAction="#onAskAi"/>
+                            </VBox>
+                        </VBox>
+
+                        <VBox fx:id="sentSection" styleClass="sent-section">
+                            <Region styleClass="sent-divider"/>
+                            <Label styleClass="sent-head" text="Sent orders"/>
+                            <!-- one row per sent order, built in the controller -->
+                            <VBox fx:id="sentList" styleClass="sent-list"/>
+                        </VBox>
+
+                        <HBox alignment="CENTER">
+                            <Button fx:id="changeTableButton" styleClass="leave-link" text="🪑 Change table"
+                                    onAction="#onChangeTable"/>
+                        </HBox>
+                        <HBox alignment="CENTER">
+                            <Button fx:id="takeawayToTableButton" styleClass="leave-link" text="🥡 Add a takeaway order"
+                                    visible="false" managed="false" onAction="#onTakeawayToTable"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox fx:id="summaryCard" styleClass="sum-card">
+                        <Label styleClass="sum-title" text="Order summary"/>
+                        <VBox styleClass="sum-rows">
+                            <HBox styleClass="sum-row">
+                                <Label styleClass="sum-label" text="Subtotal"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="subtotalLabel" styleClass="sum-value" text="RM7.40"/>
+                            </HBox>
+                            <HBox styleClass="sum-row">
+                                <Label styleClass="sum-label" text="Service charge"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="serviceLabel" styleClass="sum-value" text="RM0.59"/>
+                            </HBox>
+                            <HBox styleClass="sum-row">
+                                <Label styleClass="sum-label" text="Rounding"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="roundingLabel" styleClass="sum-value" text="RM0.01"/>
+                            </HBox>
+                        </VBox>
+                        <Region styleClass="sum-divider"/>
+                        <HBox styleClass="sum-total-row" alignment="BASELINE_LEFT">
+                            <Label styleClass="sum-total-label" text="Total"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="totalLabel" styleClass="sum-total" text="RM8.00"/>
+                        </HBox>
+                        <Button fx:id="confirmButton" styleClass="btn-confirm" text="Confirm order · RM8.00"
+                                maxWidth="Infinity" wrapText="true" onAction="#onConfirm"/>
+                    </VBox>
+                </FlowPane>
+            </ScrollPane>
+        </VBox>
+
+        <fx:include fx:id="chatPanel" source="chat-panel.fxml"/>
+    </HBox>
+</VBox>

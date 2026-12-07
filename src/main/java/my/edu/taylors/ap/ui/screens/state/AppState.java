@@ -1,0 +1,885 @@
+// AI-ASSISTED: Claude, 2026-12-07
+package my.edu.taylors.ap.ui.screens.state;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
+
+import my.edu.taylors.ap.ui.screens.model.Bill;
+import my.edu.taylors.ap.ui.screens.model.CartLine;
+import my.edu.taylors.ap.ui.screens.model.ChatEntry;
+import my.edu.taylors.ap.ui.screens.model.DiningTable;
+import my.edu.taylors.ap.ui.screens.model.MenuItem;
+import my.edu.taylors.ap.ui.screens.model.OrderDraft;
+import my.edu.taylors.ap.ui.screens.model.Payment;
+import my.edu.taylors.ap.ui.screens.model.PaymentMethod;
+import my.edu.taylors.ap.ui.screens.model.SampleMenu;
+import my.edu.taylors.ap.ui.screens.model.SentOrder;
+import my.edu.taylors.ap.ui.screens.model.TableSession;
+import my.edu.taylors.ap.ui.screens.util.Pricing;
+
+/**
+ * Data shared between screens (singleton). Plain Java – no JavaFX types – so it can be unit
+ * tested and later backed by the group project's services.
+ *
+ * Listeners are screen-scoped: {@code SceneNavigator} calls {@link #clearScreenListeners()}
+ * before it loads the next screen, so old controllers are never notified.
+ */
+public final class AppState {
+
+    /** Allergen chips, in the order shown in Figma frame 8, plus two common extras. */
+    public static final List<String> KNOWN_ALLERGENS = List.of(
+            "peanut", "egg", "fish", "gluten", "dairy", "shellfish", "soy", "tree nut", "sesame");
+
+    public static final int MIN_PAX = 1;
+    public static final int TAKEAWAY_MAX_PAX = 10;
+    public static final LocalTime OPEN_TIME = LocalTime.of(7, 0);
+    public static final LocalTime CLOSE_TIME = LocalTime.of(22, 0);
+    /** "You can cancel within 30 seconds" (frame 10). */
+    public static final Duration CANCEL_WINDOW = Duration.ofSeconds(30);
+
+    public enum Language { EN, BM }
+
+    private static final AppState INSTANCE = new AppState();
+
+    private final List<MenuItem> menu = new ArrayList<>(SampleMenu.items());
+    private final List<DiningTable> tables = new ArrayList<>();
+    private final Map<String, Integer> cartQty = new LinkedHashMap<>();
+    private final Map<String, String> cartNotes = new LinkedHashMap<>();
+    private final Set<String> allergies = new LinkedHashSet<>();
+    private final List<SentOrder> sentOrders = new ArrayList<>();
+    private final List<ChatEntry> chatLog = new ArrayList<>();
+    /** Today's stock limit per item id: -1 = unlimited, otherwise total portions for today. */
+    private final Map<String, Integer> stockLimit = new LinkedHashMap<>();
+    /** Parties currently seated, by table number. */
+    private final Map<Integer, TableSession> sessions = new LinkedHashMap<>();
+    private final Map<Integer, Integer> lastSessionNo = new LinkedHashMap<>();
+    private final List<Payment> payments = new ArrayList<>();
+    private final List<String> quickReplies = new ArrayList<>();
+
+    private final List<Runnable> cartListeners = new ArrayList<>();
+    private final List<Runnable> allergyListeners = new ArrayList<>();
+    private final List<Runnable> languageListeners = new ArrayList<>();
+    private final List<Runnable> orderListeners = new ArrayList<>();
+    private final List<Runnable> quickReplyListeners = new ArrayList<>();
+    private final List<Consumer<ChatEntry>> chatListeners = new ArrayList<>();
+
+    private boolean dineIn = true;
+    private DiningTable selectedTable;
+    private int pax = 3;
+    private int ordersAhead = SampleMenu.sampleOrdersAhead();
+    private Language language = Language.EN;
+    private int takeawaySeq;
+    private int receiptSeq;
+    private String receiptOrderId;
+    private String selectedBillKey;
+    private boolean staffLoggedIn;
+    private int cartVersion;
+    private boolean awaitingAllergyCheck;
+
+    private AppState() {
+        // Sample floor plan from Figma frame 2 (12 tables). Table/pax selection is not in the
+        // K1-K5 house rules – UI only until the group decides.
+        int[] seats = {2, 2, 4, 4, 4, 4, 6, 6, 4, 4, 8, 2};
+        for (int i = 0; i < seats.length; i++) {
+            tables.add(new DiningTable(i + 1, seats[i], DiningTable.Status.FREE));
+        }
+        selectedTable = tables.get(5); // Figma shows table 6 selected
+        for (MenuItem item : menu) {
+            stockLimit.put(item.id(), item.stockLeft());
+        }
+    }
+
+    public static AppState get() {
+        return INSTANCE;
+    }
+
+    // ---- seating ------------------------------------------------------------------
+
+    public boolean isDineIn() {
+        return dineIn;
+    }
+
+    public void setDineIn(boolean dineIn) {
+        this.dineIn = dineIn;
+    }
+
+    public List<DiningTable> getTables() {
+        return Collections.unmodifiableList(tables);
+    }
+
+    public Optional<DiningTable> getSelectedTable() {
+        return Optional.ofNullable(selectedTable);
+    }
+
+    public void setSelectedTable(DiningTable table) {
+        this.selectedTable = table;
+    }
+
+    /** Table number for labels; 0 when none is chosen. */
+    public int getTableNo() {
+        return selectedTable == null ? 0 : selectedTable.getNumber();
+    }
+
+    public int getPax() {
+        return pax;
+    }
+
+    public void setPax(int pax) {
+        if (pax < MIN_PAX || pax > maxPax()) {
+            throw new IllegalArgumentException("pax must be between " + MIN_PAX + " and " + maxPax());
+        }
+        this.pax = pax;
+    }
+
+    /** Seats at the chosen table, or {@link #TAKEAWAY_MAX_PAX} for takeaway / no table. */
+    public int maxPax() {
+        if (!dineIn || selectedTable == null) {
+            return TAKEAWAY_MAX_PAX;
+        }
+        return selectedTable.getSeats();
+    }
+
+    public int getOrdersAhead() {
+        return ordersAhead;
+    }
+
+    public void setOrdersAhead(int ordersAhead) {
+        this.ordersAhead = Math.max(0, ordersAhead);
+    }
+
+    public boolean isOpenAt(LocalTime time) {
+        return !time.isBefore(OPEN_TIME) && time.isBefore(CLOSE_TIME);
+    }
+
+    /** "Table 6 · 3 pax" or "Takeaway". */
+    public String whereLabel() {
+        return dineIn && selectedTable != null
+                ? "Table " + selectedTable.getNumber() + " · " + pax + " pax"
+                : "Takeaway";
+    }
+
+    // ---- language -----------------------------------------------------------------
+
+    public Language getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(Language language) {
+        if (language != null && language != this.language) {
+            this.language = language;
+            fire(languageListeners);
+        }
+    }
+
+    // ---- menu ---------------------------------------------------------------------
+
+    public List<MenuItem> getMenu() {
+        return Collections.unmodifiableList(menu);
+    }
+
+    /** Swaps the sample data for real data (e.g. from JsonStore / menu.json). */
+    public void replaceMenu(List<MenuItem> items) {
+        menu.clear();
+        menu.addAll(items);
+        stockLimit.clear();                       // forget the sample stock numbers
+        for (MenuItem item : items) {
+            stockLimit.put(item.id(), item.stockLeft());
+        }
+        cartQty.keySet().removeIf(id -> findById(id).isEmpty());
+        cartNotes.keySet().removeIf(id -> !cartQty.containsKey(id));
+        cartChanged();
+    }
+
+    public Optional<MenuItem> findById(String id) {
+        for (MenuItem item : menu) {
+            if (item.id().equals(id)) {
+                return Optional.of(item);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Case-insensitive match on name or allergen; blank query returns everything. */
+    public List<MenuItem> search(String query) {
+        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        if (q.isEmpty()) {
+            return getMenu();
+        }
+        List<MenuItem> result = new ArrayList<>();
+        for (MenuItem item : menu) {
+            boolean nameHit = item.name().toLowerCase(Locale.ROOT).contains(q);
+            boolean allergenHit = item.allergens().stream().anyMatch(a -> a.contains(q));
+            if (nameHit || allergenHit) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /** Portions left after what is in the cart and in sent (not cancelled) orders; -1 = not tracked. */
+    public int stockLeft(MenuItem item) {
+        int limit = stockLimit.getOrDefault(item.id(), item.stockLeft());
+        if (limit < 0) {
+            return -1;
+        }
+        return Math.max(0, limit - portionsUsed(item));
+    }
+
+    /** Portions in the cart plus in sent, not cancelled orders. */
+    public int portionsUsed(MenuItem item) {
+        int used = cartQty.getOrDefault(item.id(), 0);
+        for (SentOrder order : sentOrders) {
+            if (!order.isCancelled()) {
+                for (CartLine line : order.order().lines()) {
+                    if (line.item().id().equals(item.id())) {
+                        used += line.quantity();
+                    }
+                }
+            }
+        }
+        return used;
+    }
+
+    // ---- stock (staff, frame 20) ------------------------------------------------------
+
+    public boolean isUnlimited(MenuItem item) {
+        return stockLimit.getOrDefault(item.id(), item.stockLeft()) < 0;
+    }
+
+    public void setUnlimited(MenuItem item) {
+        stockLimit.put(item.id(), -1);
+        stockChanged();
+    }
+
+    public void setSoldOut(MenuItem item) {
+        stockLimit.put(item.id(), portionsUsed(item));
+        stockChanged();
+    }
+
+    /** Sets how many portions are still available today (0 = sold out). */
+    public void setRemaining(MenuItem item, int remaining) {
+        if (remaining < 0) {
+            throw new IllegalArgumentException("remaining must not be negative");
+        }
+        stockLimit.put(item.id(), portionsUsed(item) + remaining);
+        stockChanged();
+    }
+
+    private void stockChanged() {
+        cartVersion++;
+        fire(cartListeners);
+        fire(orderListeners);
+    }
+
+    /** "dairy · Only 4", "No allergens recorded", ... using live stock. */
+    public String allergenLine(MenuItem item) {
+        String base = item.allergens().isEmpty() ? "No allergens recorded" : String.join(" · ", item.allergens());
+        int left = stockLeft(item);
+        if (left == 0) {
+            return base + " · Sold out";
+        }
+        return left > 0 && left <= MenuItem.LOW_STOCK ? base + " · Only " + left : base;
+    }
+
+    // ---- allergies ----------------------------------------------------------------
+
+    public Set<String> getAllergies() {
+        return Collections.unmodifiableSet(allergies);
+    }
+
+    public void setAllergies(Set<String> newAllergies) {
+        allergies.clear();
+        for (String a : newAllergies) {
+            allergies.add(a.toLowerCase(Locale.ROOT));
+        }
+        fire(allergyListeners);
+    }
+
+    public void addAllergy(String allergen) {
+        if (allergies.add(allergen.toLowerCase(Locale.ROOT))) {
+            fire(allergyListeners);
+        }
+    }
+
+    /** Allergens of {@code item} that the table said to avoid. */
+    public List<String> conflicts(MenuItem item) {
+        List<String> hits = new ArrayList<>();
+        for (String a : item.allergens()) {
+            if (allergies.contains(a)) {
+                hits.add(a);
+            }
+        }
+        return hits;
+    }
+
+    public boolean isSafe(MenuItem item) {
+        return conflicts(item).isEmpty();
+    }
+
+    // ---- cart ---------------------------------------------------------------------
+
+    /**
+     * Adds {@code quantity} portions. Returns {@code false} (and changes nothing) when there
+     * is not enough stock left.
+     */
+    public boolean addToCart(MenuItem item, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be positive: " + quantity);
+        }
+        int left = stockLeft(item);
+        if (left >= 0 && quantity > left) {
+            return false;
+        }
+        cartQty.merge(item.id(), quantity, Integer::sum);
+        cartChanged();
+        return true;
+    }
+
+    /** Sets the quantity of one line; 0 removes it. Returns {@code false} when stock is short. */
+    public boolean setQuantity(MenuItem item, int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("quantity must not be negative");
+        }
+        int current = cartQty.getOrDefault(item.id(), 0);
+        if (quantity > current) {
+            int left = stockLeft(item);
+            if (left >= 0 && quantity - current > left) {
+                return false;
+            }
+        }
+        if (quantity == 0) {
+            cartQty.remove(item.id());
+            cartNotes.remove(item.id());
+        } else {
+            cartQty.put(item.id(), quantity);
+        }
+        cartChanged();
+        return true;
+    }
+
+    public void setNote(MenuItem item, String note) {
+        if (!cartQty.containsKey(item.id())) {
+            return;
+        }
+        String clean = note == null ? "" : note.trim();
+        String old = cartNotes.getOrDefault(item.id(), "");
+        if (!old.equals(clean)) {
+            if (clean.isEmpty()) {
+                cartNotes.remove(item.id());
+            } else {
+                cartNotes.put(item.id(), clean);
+            }
+            cartChanged();
+        }
+    }
+
+    public void clearCart() {
+        if (!cartQty.isEmpty()) {
+            cartQty.clear();
+            cartNotes.clear();
+            cartChanged();
+        }
+    }
+
+    public int cartQuantity(MenuItem item) {
+        return cartQty.getOrDefault(item.id(), 0);
+    }
+
+    public int cartCount() {
+        int count = 0;
+        for (int qty : cartQty.values()) {
+            count += qty;
+        }
+        return count;
+    }
+
+    public List<CartLine> cartLines() {
+        List<CartLine> lines = new ArrayList<>();
+        for (Map.Entry<String, Integer> e : cartQty.entrySet()) {
+            String note = cartNotes.getOrDefault(e.getKey(), "");
+            findById(e.getKey()).ifPresent(item -> lines.add(new CartLine(item, e.getValue(), note)));
+        }
+        return lines;
+    }
+
+    public long cartSubtotalSen() {
+        long total = 0;
+        for (CartLine line : cartLines()) {
+            total += line.lineTotalSen();
+        }
+        return total;
+    }
+
+    /** Increases on every cart change; used to tell whether a "Check your order" card is stale. */
+    public int getCartVersion() {
+        return cartVersion;
+    }
+
+    /** What would be sent right now (no order id yet). */
+    public OrderDraft previewOrder() {
+        List<CartLine> lines = cartLines();
+        long subtotal = 0;
+        for (CartLine line : lines) {
+            subtotal += line.lineTotalSen();
+        }
+        return new OrderDraft("", dineIn, getTableNo(), pax, lines, Pricing.compute(subtotal, dineIn),
+                List.copyOf(allergies));
+    }
+
+    // ---- sent orders --------------------------------------------------------------
+
+    /**
+     * Sends the cart to the kitchen and empties it. Order ids follow Figma:
+     * dine in {@code T6-0001-001} = table 6, session 0001, order 001 (frame 10/11);
+     * takeaway {@code TA-001} = the number that is called out (frame 12).
+     */
+    public SentOrder placeOrder(Instant now) {
+        if (cartQty.isEmpty()) {
+            throw new IllegalStateException("The order is empty");
+        }
+        if (dineIn && selectedTable == null) {
+            throw new IllegalStateException("Choose a table before sending a dine-in order");
+        }
+        String id;
+        if (dineIn) {
+            TableSession session = sessions.get(selectedTable.getNumber());
+            if (session == null) {
+                session = seatTable(selectedTable.getNumber(), pax, now);
+            }
+            id = session.nextOrderId();
+        } else {
+            takeawaySeq++;
+            id = String.format("TA-%03d", takeawaySeq);
+        }
+        OrderDraft preview = previewOrder();
+        OrderDraft order = new OrderDraft(id, preview.dineIn(), preview.tableNo(), preview.pax(),
+                preview.lines(), preview.price(), preview.allergies());
+        SentOrder sent = new SentOrder(order, now, CANCEL_WINDOW);
+        sentOrders.add(sent);
+        awaitingAllergyCheck = false;
+        cartQty.clear();
+        cartNotes.clear();
+        cartChanged();
+        fire(orderListeners);
+        return sent;
+    }
+
+    public void cancelOrder(String orderId, Instant now) {
+        SentOrder order = findSentOrder(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("No order " + orderId));
+        order.cancel(now);
+        fire(orderListeners);
+        fire(cartListeners); // stock goes back on the menu
+    }
+
+    public List<SentOrder> getSentOrders() {
+        return Collections.unmodifiableList(sentOrders);
+    }
+
+    public int sentCount() {
+        return sentOrders.size();
+    }
+
+    public Optional<SentOrder> findSentOrder(String orderId) {
+        for (SentOrder order : sentOrders) {
+            if (order.id().equals(orderId)) {
+                return Optional.of(order);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Which order the Receipt screen shows (set before navigating to Route.RECEIPT). */
+    public void setReceiptOrderId(String orderId) {
+        this.receiptOrderId = orderId;
+    }
+
+    public Optional<SentOrder> getReceiptOrder() {
+        if (receiptOrderId != null) {
+            Optional<SentOrder> chosen = findSentOrder(receiptOrderId);
+            if (chosen.isPresent()) {
+                return chosen;
+            }
+        }
+        return sentOrders.isEmpty() ? Optional.empty() : Optional.of(sentOrders.get(sentOrders.size() - 1));
+    }
+
+    // ---- tables (staff, frames 15-16) ---------------------------------------------------
+
+    /**
+     * Seats a party (customer "Start ordering" on the seating screen). If the table is already
+     * seated, the existing session is kept and only the party size is updated.
+     */
+    public TableSession seatTable(int tableNo, int partySize, Instant now) {
+        TableSession session = sessions.get(tableNo);
+        if (session == null) {
+            int next = lastSessionNo.getOrDefault(tableNo, 0) + 1;
+            lastSessionNo.put(tableNo, next);
+            session = new TableSession(tableNo, next, partySize, now);
+            sessions.put(tableNo, session);
+            findTable(tableNo).ifPresent(t -> t.setStatus(DiningTable.Status.OCCUPIED));
+        } else {
+            session.setPax(partySize);
+        }
+        fire(orderListeners);
+        return session;
+    }
+
+    public Optional<TableSession> getSession(int tableNo) {
+        return Optional.ofNullable(sessions.get(tableNo));
+    }
+
+    public Optional<DiningTable> findTable(int tableNo) {
+        for (DiningTable t : tables) {
+            if (t.getNumber() == tableNo) {
+                return Optional.of(t);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Orders of the table's current session (newest last). */
+    public List<SentOrder> ordersForTable(int tableNo) {
+        List<SentOrder> result = new ArrayList<>();
+        TableSession session = sessions.get(tableNo);
+        if (session == null) {
+            return result;
+        }
+        String prefix = session.label() + "-";
+        for (SentOrder o : sentOrders) {
+            if (o.dineIn() && o.id().startsWith(prefix)) {
+                result.add(o);
+            }
+        }
+        return result;
+    }
+
+    /** Free / Seated / In kitchen / Unpaid / Paid (legend of frame 15). */
+    public String tableStatus(int tableNo) {
+        if (!sessions.containsKey(tableNo)) {
+            return "Free";
+        }
+        List<SentOrder> active = new ArrayList<>();
+        for (SentOrder o : ordersForTable(tableNo)) {
+            if (!o.isCancelled()) {
+                active.add(o);
+            }
+        }
+        if (active.isEmpty()) {
+            return "Seated";
+        }
+        for (SentOrder o : active) {
+            if (o.isInKitchen()) {
+                return "In kitchen";
+            }
+        }
+        for (SentOrder o : active) {
+            if (!o.isPaid()) {
+                return "Unpaid";
+            }
+        }
+        return "Paid";
+    }
+
+    /** Amount still to collect for a table, in sen. */
+    public long tableDueSen(int tableNo) {
+        long due = 0;
+        for (SentOrder o : ordersForTable(tableNo)) {
+            if (!o.isCancelled() && !o.isPaid()) {
+                due += o.order().price().totalSen();
+            }
+        }
+        return due;
+    }
+
+    /**
+     * Staff "Clear table": frees the table for the next party. Not allowed while something is
+     * unpaid. If it is this device's table, the customer side starts fresh too.
+     */
+    public void clearTable(int tableNo) {
+        if (!sessions.containsKey(tableNo)) {
+            return;
+        }
+        long due = tableDueSen(tableNo);
+        if (due > 0) {
+            throw new IllegalStateException("Table " + tableNo + " still has RM"
+                    + (due / 100) + "." + String.format("%02d", due % 100) + " unpaid");
+        }
+        sessions.remove(tableNo);
+        findTable(tableNo).ifPresent(t -> t.setStatus(DiningTable.Status.FREE));
+        if (dineIn && getTableNo() == tableNo) {
+            resetCustomer();
+        }
+        fire(orderListeners);
+        fire(cartListeners);
+    }
+
+    /** True once the customer's table has an order that is not cancelled: the table can no longer be changed. */
+    public boolean isTableLocked() {
+        if (selectedTable == null) {
+            return false;
+        }
+        for (SentOrder o : ordersForTable(selectedTable.getNumber())) {
+            if (!o.isCancelled()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Clears the customer-side conversation, cart and allergies (new party at this kiosk). */
+    public void resetCustomer() {
+        cartQty.clear();
+        cartNotes.clear();
+        allergies.clear();
+        chatLog.clear();
+        quickReplies.clear();
+        awaitingAllergyCheck = false;
+        cartVersion++;
+    }
+
+    // ---- kitchen (staff) -------------------------------------------------------------
+
+    /** "Start preparing" / "Mark ready". */
+    public void advanceOrder(String orderId) {
+        SentOrder order = findSentOrder(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("No order " + orderId));
+        order.advanceKitchenStatus();
+        fire(orderListeners);
+    }
+
+    // ---- bills and payments (staff, frames 18-19) -------------------------------------
+
+    /** Unpaid, not cancelled orders: one bill per seated table, one per takeaway order. */
+    public List<Bill> billsToCollect() {
+        Map<String, List<SentOrder>> grouped = new LinkedHashMap<>();
+        for (SentOrder o : sentOrders) {
+            if (o.isCancelled() || o.isPaid()) {
+                continue;
+            }
+            String key = o.dineIn() ? "T" + o.order().tableNo() : o.id();
+            grouped.computeIfAbsent(key, k -> new ArrayList<>()).add(o);
+        }
+        List<Bill> bills = new ArrayList<>();
+        for (Map.Entry<String, List<SentOrder>> e : grouped.entrySet()) {
+            SentOrder first = e.getValue().get(0);
+            bills.add(new Bill(e.getKey(), first.dineIn(), first.order().tableNo(), first.order().pax(), e.getValue()));
+        }
+        return bills;
+    }
+
+    public Optional<Bill> findBill(String key) {
+        for (Bill bill : billsToCollect()) {
+            if (bill.key().equals(key)) {
+                return Optional.of(bill);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Bill key of the order (for the "Pay" buttons). */
+    public static String billKeyOf(SentOrder order) {
+        return order.dineIn() ? "T" + order.order().tableNo() : order.id();
+    }
+
+    public void setSelectedBillKey(String key) {
+        this.selectedBillKey = key;
+    }
+
+    public String getSelectedBillKey() {
+        return selectedBillKey;
+    }
+
+    /**
+     * Collects a bill. Cash must cover the total; card needs at least RM10.
+     * Returns the payment with receipt number R-0001, R-0002, ...
+     */
+    public Payment payBill(String billKey, PaymentMethod method, long cashReceivedSen, Instant now) {
+        Bill bill = findBill(billKey)
+                .orElseThrow(() -> new IllegalStateException("This bill is already paid or no longer exists"));
+        long total = bill.price().totalSen();
+        if (method == PaymentMethod.CASH && cashReceivedSen < total) {
+            throw new IllegalArgumentException("Cash received is less than the total");
+        }
+        if (method == PaymentMethod.CARD && total < PaymentMethod.CARD_MIN_SEN) {
+            throw new IllegalArgumentException("Card payments need a total of at least RM10.00");
+        }
+        receiptSeq++;
+        String receiptNo = String.format("R-%04d", receiptSeq);
+        for (SentOrder o : bill.orders()) {
+            o.markPaid(receiptNo);
+        }
+        long cash = method == PaymentMethod.CASH ? cashReceivedSen : 0;
+        long change = method == PaymentMethod.CASH ? cashReceivedSen - total : 0;
+        Payment payment = new Payment(receiptNo, bill.title(), bill.orderIds(), method, total, cash, change, now);
+        payments.add(payment);
+        fire(orderListeners);
+        return payment;
+    }
+
+    public List<Payment> getPayments() {
+        return Collections.unmodifiableList(payments);
+    }
+
+    // ---- dashboard numbers (frame 15 KPI row) ----------------------------------------
+
+    public int tablesInUse() {
+        return sessions.size();
+    }
+
+    public int guestsSeated() {
+        int n = 0;
+        for (TableSession s : sessions.values()) {
+            n += s.pax();
+        }
+        return n;
+    }
+
+    public int ordersInKitchen() {
+        int n = 0;
+        for (SentOrder o : sentOrders) {
+            if (o.isInKitchen()) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Takeaway orders not cancelled and not yet paid. */
+    public int takeawayOpen() {
+        int n = 0;
+        for (SentOrder o : sentOrders) {
+            if (!o.dineIn() && !o.isCancelled() && !o.isPaid()) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    public long unpaidSen() {
+        long sum = 0;
+        for (SentOrder o : sentOrders) {
+            if (!o.isCancelled() && !o.isPaid()) {
+                sum += o.order().price().totalSen();
+            }
+        }
+        return sum;
+    }
+
+    public long paidTodaySen() {
+        long sum = 0;
+        for (Payment p : payments) {
+            sum += p.amountSen();
+        }
+        return sum;
+    }
+
+    /** Not cancelled and (still in the kitchen or not yet paid) – "Ongoing" filter / sidebar badge. */
+    public int ongoingCount() {
+        int n = 0;
+        for (SentOrder o : sentOrders) {
+            if (!o.isCancelled() && (o.isInKitchen() || !o.isPaid())) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    // ---- staff login (frame 14) -------------------------------------------------------
+
+    public boolean isStaffLoggedIn() {
+        return staffLoggedIn;
+    }
+
+    public void setStaffLoggedIn(boolean loggedIn) {
+        this.staffLoggedIn = loggedIn;
+    }
+
+    // ---- chat ---------------------------------------------------------------------
+
+    public List<ChatEntry> getChatLog() {
+        return Collections.unmodifiableList(chatLog);
+    }
+
+    public void appendChat(ChatEntry entry) {
+        chatLog.add(entry);
+        for (Consumer<ChatEntry> l : List.copyOf(chatListeners)) {
+            l.accept(entry);
+        }
+    }
+
+    public List<String> getQuickReplies() {
+        return Collections.unmodifiableList(quickReplies);
+    }
+
+    public void setQuickReplies(List<String> replies) {
+        quickReplies.clear();
+        quickReplies.addAll(replies);
+        fire(quickReplyListeners);
+    }
+
+    public boolean isAwaitingAllergyCheck() {
+        return awaitingAllergyCheck;
+    }
+
+    public void setAwaitingAllergyCheck(boolean awaiting) {
+        this.awaitingAllergyCheck = awaiting;
+    }
+
+    // ---- listeners ----------------------------------------------------------------
+
+    public void addCartListener(Runnable listener) {
+        cartListeners.add(listener);
+    }
+
+    public void addAllergyListener(Runnable listener) {
+        allergyListeners.add(listener);
+    }
+
+    public void addLanguageListener(Runnable listener) {
+        languageListeners.add(listener);
+    }
+
+    public void addOrderListener(Runnable listener) {
+        orderListeners.add(listener);
+    }
+
+    public void addQuickReplyListener(Runnable listener) {
+        quickReplyListeners.add(listener);
+    }
+
+    public void addChatListener(Consumer<ChatEntry> listener) {
+        chatListeners.add(listener);
+    }
+
+    public void clearScreenListeners() {
+        cartListeners.clear();
+        allergyListeners.clear();
+        languageListeners.clear();
+        orderListeners.clear();
+        quickReplyListeners.clear();
+        chatListeners.clear();
+    }
+
+    private void cartChanged() {
+        cartVersion++;
+        fire(cartListeners);
+    }
+
+    private static void fire(List<Runnable> listeners) {
+        for (Runnable r : List.copyOf(listeners)) {
+            r.run();
+        }
+    }
+}

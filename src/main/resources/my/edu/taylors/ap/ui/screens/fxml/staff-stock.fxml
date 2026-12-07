@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frame 20 "Admin stock checking" (124:7747). -->
+<VBox fx:id="staffStockRoot" styleClass="screen-root,staff-screen"
+      minWidth="880" minHeight="540"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.StaffStockController">
+    <stylesheets>
+        <URL value="@../css/staff-common.css"/>
+        <URL value="@../css/staff-stock.css"/>
+    </stylesheets>
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox styleClass="staff-body" VBox.vgrow="ALWAYS">
+        <fx:include fx:id="staffMenu" source="staff-menu.fxml"/>
+
+        <VBox styleClass="staff-main" HBox.hgrow="ALWAYS">
+            <fx:include fx:id="staffStats" source="staff-stats.fxml"/>
+
+            <ScrollPane fx:id="staffScroll" styleClass="staff-scroll" fitToWidth="true"
+                        hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="stockCard" styleClass="staff-card">
+                    <HBox styleClass="card-head" alignment="CENTER_LEFT">
+                        <Label styleClass="staff-card-title" text="📦 Menu stock today"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="stockSummary" styleClass="stock-summary" text="1 sold out · 1 running low"/>
+                    </HBox>
+                    <Label styleClass="muted-text" wrapText="true" minHeight="-Infinity"
+                           text="Changes show on the customer menu straight away. Sold-out dishes can't be ordered."/>
+                    <!-- one row per menu item, two columns when wide -->
+                    <FlowPane fx:id="stockGrid" styleClass="stock-grid"/>
+                </VBox>
+            </ScrollPane>
+        </VBox>
+    </HBox>
+</VBox>

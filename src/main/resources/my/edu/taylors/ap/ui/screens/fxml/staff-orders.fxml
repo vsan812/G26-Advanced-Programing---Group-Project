@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frame 17 "Admin all orders page" (124:6887). -->
+<VBox fx:id="staffOrdersRoot" styleClass="screen-root,staff-screen"
+      minWidth="880" minHeight="540"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.StaffOrdersController">
+    <stylesheets>
+        <URL value="@../css/staff-common.css"/>
+        <URL value="@../css/staff-orders.css"/>
+    </stylesheets>
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox styleClass="staff-body" VBox.vgrow="ALWAYS">
+        <fx:include fx:id="staffMenu" source="staff-menu.fxml"/>
+
+        <VBox styleClass="staff-main" HBox.hgrow="ALWAYS">
+            <fx:include fx:id="staffStats" source="staff-stats.fxml"/>
+
+            <ScrollPane fx:id="staffScroll" styleClass="staff-scroll" fitToWidth="true"
+                        hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="ordersCard" styleClass="staff-card">
+                    <HBox styleClass="card-head" alignment="CENTER_LEFT">
+                        <Label styleClass="staff-card-title" text="🧾 All orders"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="summaryLabel" styleClass="orders-summary" text="3 orders · RM10.50"/>
+                    </HBox>
+
+                    <HBox styleClass="orders-toolbar" alignment="CENTER_LEFT">
+                        <HBox styleClass="orders-search" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                            <Label text="🔍" minWidth="-Infinity"/>
+                            <TextField fx:id="searchField" styleClass="orders-search-field"
+                                       promptText="Search order ID, table or dish…" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+                        <HBox styleClass="type-seg" alignment="CENTER_LEFT" minWidth="-Infinity">
+                            <ToggleButton fx:id="typeAllToggle" styleClass="type-btn" text="All" onAction="#onTypeFilter"/>
+                            <ToggleButton fx:id="typeDineToggle" styleClass="type-btn" text="🪑 Dine-in" onAction="#onTypeFilter"/>
+                            <ToggleButton fx:id="typeTakeawayToggle" styleClass="type-btn" text="🥡 Takeaway" onAction="#onTypeFilter"/>
+                        </HBox>
+                    </HBox>
+
+                    <!-- Status filter chips with counts, built in the controller -->
+                    <FlowPane fx:id="filterChips" styleClass="filter-chips"/>
+
+                    <HBox fx:id="headerRow" styleClass="orders-header" alignment="CENTER_LEFT">
+                        <Label fx:id="hOrder" styleClass="col-head" text="ORDER"/>
+                        <Label fx:id="hWhere" styleClass="col-head" text="WHERE"/>
+                        <Label fx:id="hTime" styleClass="col-head" text="TIME"/>
+                        <Label fx:id="hItems" styleClass="col-head" text="ITEMS"/>
+                        <Label fx:id="hTotal" styleClass="col-head" text="TOTAL"/>
+                        <Label fx:id="hStatus" styleClass="col-head" text="STATUS"/>
+                        <Label fx:id="hAction" styleClass="col-head" text="ACTION"/>
+                    </HBox>
+
+                    <!-- one row per order, newest first -->
+                    <VBox fx:id="ordersList" styleClass="orders-list"/>
+                    <Label fx:id="emptyLabel" styleClass="muted-text" text="No orders match these filters."
+                           visible="false" managed="false"/>
+                    <HBox alignment="CENTER_RIGHT">
+                        <Button fx:id="clearFiltersButton" styleClass="btn-soft-sm" text="Clear filters"
+                                onAction="#onClearFilters" visible="false" managed="false"/>
+                    </HBox>
+                </VBox>
+            </ScrollPane>
+        </VBox>
+    </HBox>
+</VBox>

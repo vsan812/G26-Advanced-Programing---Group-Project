@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Figma frame 1: "Laptop - Main page" (node 124:3) – choose customer or staff. -->
+<VBox fx:id="landingRoot" styleClass="screen-root,landing-screen"
+      minWidth="880" minHeight="540"
+      stylesheets="@../css/landing.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.LandingController">
+
+    <fx:include fx:id="topBar" source="top-bar.fxml"/>
+
+    <HBox styleClass="landing-body" VBox.vgrow="ALWAYS">
+
+        <fx:include fx:id="brandPanel" source="brand-panel.fxml"/>
+
+        <!-- ScrollPane only for very small windows, so the role cards are never cut off. -->
+        <ScrollPane fx:id="welcomeScroll" styleClass="welcome-scroll" fitToWidth="true" fitToHeight="true"
+                    hbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+            <VBox fx:id="welcomeArea" styleClass="welcome-area" alignment="CENTER">
+
+                <!-- "Welcome to / Lee Yi San / KOPITIAM / Yours everyday tastes of happiness" (PNG) -->
+                <HBox fx:id="welcomeLogoHolder" styleClass="welcome-logo-holder" alignment="CENTER"/>
+
+                <HBox fx:id="roleCards" styleClass="role-cards" alignment="CENTER">
+
+                    <VBox fx:id="customerCard" styleClass="role-card,customer-card" HBox.hgrow="ALWAYS"
+                          onMouseClicked="#onCustomerCardClicked">
+                        <HBox styleClass="role-icon-box" alignment="CENTER">
+                            <Label styleClass="role-icon" text="🍽️"/>
+                        </HBox>
+                        <Label styleClass="role-title" text="I'm a customer" wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="role-desc"
+                               text="Order from your table or for takeaway. Our AI assistant can help you choose."
+                               wrapText="true" minHeight="-Infinity"/>
+                        <Region VBox.vgrow="ALWAYS"/>
+                        <Button fx:id="startOrderingButton" styleClass="role-link" text="Start ordering →"
+                                onAction="#onStartOrdering"/>
+                    </VBox>
+
+                    <VBox fx:id="staffCard" styleClass="role-card,staff-card" HBox.hgrow="ALWAYS"
+                          onMouseClicked="#onStaffCardClicked">
+                        <HBox styleClass="role-icon-box" alignment="CENTER">
+                            <Label styleClass="role-icon" text="🧑‍🍳"/>
+                        </HBox>
+                        <Label styleClass="role-title" text="Staff / Admin" wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="role-desc"
+                               text="See every table and the takeaway queue, update orders, take payment, manage stock."
+                               wrapText="true" minHeight="-Infinity"/>
+                        <Region VBox.vgrow="ALWAYS"/>
+                        <Button fx:id="staffLoginButton" styleClass="role-link" text="Staff login →"
+                                onAction="#onStaffLogin"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </ScrollPane>
+    </HBox>
+</VBox>

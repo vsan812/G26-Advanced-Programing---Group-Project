@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Shared left brand panel (Figma "start-side", ~500 px wide on the 1440 frame). -->
+<VBox fx:id="brandPanel" styleClass="brand-panel"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="my.edu.taylors.ap.ui.screens.controller.BrandPanelController">
+
+    <!-- ScrollPane only for very small windows: content fills the panel normally and scrolls instead of clipping. -->
+    <ScrollPane fx:id="brandScroll" styleClass="brand-scroll" fitToWidth="true" fitToHeight="true"
+                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox fx:id="brandContent" styleClass="brand-content">
+
+            <HBox fx:id="logoHolder" styleClass="pour-logo-holder" alignment="CENTER_LEFT" VBox.vgrow="SOMETIMES"/>
+
+            <Region styleClass="ss-gap" VBox.vgrow="ALWAYS"/>
+
+            <VBox styleClass="ss-top">
+                <Label styleClass="ss-tagline" text="Your everyday taste of happiness"
+                       wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+
+            <VBox styleClass="ss-features">
+                <HBox styleClass="ss-feature">
+                    <Label styleClass="ss-feature-icon" text="✨" minWidth="-Infinity"/>
+                    <VBox styleClass="ss-feature-text" HBox.hgrow="ALWAYS">
+                        <Label styleClass="ss-feature-title" text="Order by chatting"
+                               wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="ss-feature-sub"
+                               text="Tell LYS Kopi AI what you feel like – it orders for you."
+                               wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                </HBox>
+                <HBox styleClass="ss-feature">
+                    <Label styleClass="ss-feature-icon" text="🛡️" minWidth="-Infinity"/>
+                    <VBox styleClass="ss-feature-text" HBox.hgrow="ALWAYS">
+                        <Label styleClass="ss-feature-title" text="Allergy-safe picks"
+                               wrapText="true" minHeight="-Infinity"/>
+                        <Label styleClass="ss-feature-sub"
+                               text="We check every dish against your table's allergies."
+                               wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <Region styleClass="ss-gap-large" VBox.vgrow="ALWAYS"/>
+
+            <VBox styleClass="ss-fav">
+                <Label styleClass="ss-fav-head" text="TODAY'S FAVOURITES"/>
+                <!-- Tiles are built in BrandPanelController from AppState (display-only sample). -->
+                <HBox fx:id="favouritesRow" styleClass="ss-fav-row"/>
+            </VBox>
+
+            <VBox styleClass="ss-foot">
+                <Region styleClass="ss-divider"/>
+                <HBox styleClass="ss-foot-row" alignment="CENTER_LEFT">
+                    <Label fx:id="hoursLabel" styleClass="ss-hours" text="🕖 Open daily · 7:00 am – 10:00 pm"
+                           wrapText="true" minHeight="-Infinity" HBox.hgrow="ALWAYS"/>
+                    <HBox styleClass="ss-status" alignment="CENTER">
+                        <Region fx:id="openDot" styleClass="open-dot"/>
+                        <Label fx:id="openStatusLabel" styleClass="ss-open" text="Open now" minWidth="-Infinity"/>
+                    </HBox>
+                </HBox>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>
