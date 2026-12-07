@@ -125,9 +125,8 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>my.edu.taylors.ap.App</mainClass>
-                    <!-- New Figma UI (not finished yet): switch to this line to run it
-                    <mainClass>my.edu.taylors.ap.ui.screens.RealScreensApp</mainClass>
-                    -->
+                    <!-- New Figma UI (not finished yet): switch to this line to run it-->
+                    <!--<mainClass>my.edu.taylors.ap.ui.screens.RealScreensApp</mainClass>-->
                 </configuration>
             </plugin>
             <!-- Utility entry points:  mvn -q exec:java -Dexec.mainClass=my.edu.taylors.ap.config.GroupSeeder -Dexec.args="7" -->

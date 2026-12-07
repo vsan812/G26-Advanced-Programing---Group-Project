@@ -90,8 +90,9 @@ public class BrandPanelController {
 
     private void buildFavourites() {
         favouritesRow.getChildren().clear();
-        for (String id : SampleMenu.favouriteIds()) {
-            state.findById(id).ifPresent(item -> favouritesRow.getChildren().add(favouriteTile(item)));
+        // Today's most ordered items (counts only, nothing about customers); popular items if nobody ordered yet.
+        for (MenuItem item : state.todaysFavourites(4)) {
+            favouritesRow.getChildren().add(favouriteTile(item));
         }
     }
 

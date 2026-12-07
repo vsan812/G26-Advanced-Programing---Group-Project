@@ -85,7 +85,7 @@
                                 <Label fx:id="subtotalLabel" styleClass="sum-value" text="RM7.40"/>
                             </HBox>
                             <HBox styleClass="sum-row">
-                                <Label styleClass="sum-label" text="Service charge"/>
+                                <Label fx:id="serviceNameLabel" styleClass="sum-label" text="Service charge"/>
                                 <Region HBox.hgrow="ALWAYS"/>
                                 <Label fx:id="serviceLabel" styleClass="sum-value" text="RM0.59"/>
                             </HBox>
@@ -101,6 +101,8 @@
                             <Region HBox.hgrow="ALWAYS"/>
                             <Label fx:id="totalLabel" styleClass="sum-total" text="RM8.00"/>
                         </HBox>
+                        <Label fx:id="ruleLabel" styleClass="rule-note" wrapText="true"
+                               visible="false" managed="false"/>
                         <Button fx:id="confirmButton" styleClass="btn-confirm" text="Confirm order · RM8.00"
                                 maxWidth="Infinity" wrapText="true" onAction="#onConfirm"/>
                     </VBox>

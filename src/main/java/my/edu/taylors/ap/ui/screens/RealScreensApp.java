@@ -9,7 +9,11 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import my.edu.taylors.ap.AgentRuntime;
 import my.edu.taylors.ap.config.AppConfig;
+import my.edu.taylors.ap.data.JsonStore;
+import my.edu.taylors.ap.scenario.mine.MyKopitiamRules;
+import my.edu.taylors.ap.scenario.mine.MyKopitiamService;
 import my.edu.taylors.ap.ui.Watermark;
+import my.edu.taylors.ap.ui.screens.util.Pricing;
 import my.edu.taylors.ap.ui.screens.model.RealMenu;
 import my.edu.taylors.ap.ui.screens.state.AppState;
 import my.edu.taylors.ap.ui.screens.navigation.Route;
@@ -39,12 +43,30 @@ public class RealScreensApp extends Application {
         try {
             // Real menu: scenarios/<scenario>/data/menu.json (read-only). Edit it, restart, and the UI follows.
             AppConfig cfg = runtime.config();
-            AppState.get().replaceMenu(RealMenu.load(
-                    cfg.scenariosDir().resolve(runtime.profile().scenario().folder())
-                            .resolve("data").resolve("menu.json")));
+            java.nio.file.Path menuJson = cfg.scenariosDir().resolve(runtime.profile().scenario().folder())
+                    .resolve("data").resolve("menu.json");
+            AppState.get().replaceMenu(RealMenu.load(menuJson));
+            // Real prices: the same MyKopitiamService the agent uses (house rules K1-K4, seeded values).
+            MyKopitiamRules rules = MyKopitiamRules.from(runtime.profile());
+            MyKopitiamService priceService = new MyKopitiamService(
+                    JsonStore.of(menuJson, my.edu.taylors.ap.scenario.mine.MenuItem.class).findAll(),
+                    rules, cfg.clock());
+            Pricing.install(priceService, rules.serviceChargePercent());
+            // Real chat: customer messages go to the same agent as the original app (Ollama + tools + guardrails).
+            AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
+            // Real orders, queue, busy tables and "today's favourites" from runtime/orders.json.
+            for (Object tool : runtime.module().tools()) {
+                if (tool instanceof my.edu.taylors.ap.scenario.mine.MyKopitiamTools realTools) {
+                    AppState.get().installGateway(new my.edu.taylors.ap.ui.screens.state.RealOrderGateway(
+                            realTools,
+                            JsonStore.of(cfg.runtimeDir().resolve("orders.json"),
+                                    my.edu.taylors.ap.scenario.mine.OrderRecord.class),
+                            cfg.clock()));
+                }
+            }
         } catch (Exception e) {
             Alert a = new Alert(Alert.AlertType.WARNING,
-                    "Could not read menu.json, so the sample menu is shown. " + e.getMessage());
+                    "Could not load menu.json / house rules, so sample data is shown. " + e.getMessage());
             a.showAndWait();
         }
         Fonts.loadAll();

@@ -57,6 +57,7 @@ public class SeatingController {
     @FXML
     private void initialize() {
         brandPanelController.bindWidthTo(seatingRoot);
+        state.refreshTables();     // tables with an open order in orders.json show as taken
 
         dineInToggle.setToggleGroup(orderTypeGroup);
         takeawayToggle.setToggleGroup(orderTypeGroup);
@@ -69,10 +70,20 @@ public class SeatingController {
             }
         });
 
-        int ahead = state.getOrdersAhead();
-        queueTitle.setText(ahead == 0
-                ? "No orders ahead of you right now"
-                : ahead + (ahead == 1 ? " order" : " orders") + " ahead of you right now");
+        refreshQueue();
+        // Keep the queue number up to date while this screen is open (staff mark orders ready meanwhile).
+        javafx.animation.Timeline queueTimer = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.seconds(5), e -> {
+                    refreshQueue();
+                }));
+        queueTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        seatingRoot.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                queueTimer.stop();
+            } else {
+                queueTimer.play();
+            }
+        });
 
         showOrderType(state.isDineIn());
         showPax(state.getPax());
@@ -198,7 +209,8 @@ public class SeatingController {
         tile.getStyleClass().add("table-tile");
         tile.setMaxWidth(Double.MAX_VALUE);
         // Taken tables can't be chosen – except this kiosk's own table.
-        tile.setDisable((!table.isFree() && table.getNumber() != state.getTableNo())
+        tile.setDisable((!table.isFree() && table.getNumber() != state.getTableNo()
+                && !state.hasParkedChat(table.getNumber()))
                 || (state.isTableLocked() && table.getNumber() != state.getTableNo()));
         HBox.setHgrow(tile, Priority.ALWAYS);
         return tile;
@@ -248,6 +260,14 @@ public class SeatingController {
         decreasePaxButton.setDisable(clamped <= AppState.MIN_PAX);
         increasePaxButton.setDisable(clamped >= state.maxPax());
         refreshStartText();
+    }
+
+    /** "No orders ahead of you" / "3 orders ahead of you" (orders from other customers still waiting). */
+    private void refreshQueue() {
+        int ahead = state.getOrdersAhead();
+        queueTitle.setText(ahead == 0
+                ? "No orders ahead of you right now"
+                : ahead + (ahead == 1 ? " order" : " orders") + " ahead of you right now");
     }
 
     private void refreshStartText() {

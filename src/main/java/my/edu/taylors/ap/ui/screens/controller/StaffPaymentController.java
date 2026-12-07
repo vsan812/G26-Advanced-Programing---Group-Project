@@ -342,7 +342,7 @@ public class StaffPaymentController {
         }
         PriceBreakdown price = bill.price();
         subtotalLabel.setText(Money.format(price.subtotalSen()));
-        serviceName.setText(bill.dineIn() ? "Service charge " + Pricing.SERVICE_CHARGE_PERCENT + "%" : "Service charge (takeaway)");
+        serviceName.setText(Pricing.feeLabel(bill.dineIn()));
         serviceLabel.setText(Money.format(price.serviceChargeSen()));
         roundingLabel.setText(Money.format(price.roundingSen()));
         totalLabel.setText(Money.format(price.totalSen()));

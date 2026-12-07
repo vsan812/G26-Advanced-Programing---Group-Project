@@ -36,13 +36,13 @@
                             </HBox>
                             <Label styleClass="login-title" text="Staff login"/>
                             <Label styleClass="login-sub" text="Enter the staff PIN"/>
-                            <PasswordField fx:id="pinField" styleClass="pin-field" promptText="••••••••"
+                            <PasswordField fx:id="pinField" styleClass="pin-field" alignment="CENTER"
                                            maxWidth="Infinity" onAction="#onLogin"/>
                             <Label fx:id="errorLabel" styleClass="login-error" wrapText="true" minHeight="-Infinity"
                                    visible="false" managed="false"/>
                             <Button fx:id="loginButton" styleClass="btn-login" text="Log in"
                                     maxWidth="Infinity" onAction="#onLogin"/>
-                            <Label styleClass="login-hint" text="Preview PIN: 12345678"/>
+                            <Label styleClass="login-hint" text="Password: 12345678"/>
                         </VBox>
                     </HBox>
                 </VBox>

@@ -96,6 +96,7 @@ public class TopBarController {
     /** Back to the start page. The table and any sent orders are kept, so the customer returns to the same table. */
     @FXML
     private void onCustomerLogout(ActionEvent event) {
+        state.customerLogout();
         SceneNavigator.get().home();
     }
 

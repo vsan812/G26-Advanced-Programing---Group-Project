@@ -67,6 +67,8 @@ public class OrderPageController {
     @FXML private Button takeawayToTableButton;
     @FXML private VBox summaryCard;
     @FXML private Label subtotalLabel;
+    @FXML private Label serviceNameLabel;
+    @FXML private Label ruleLabel;
     @FXML private Label serviceLabel;
     @FXML private Label roundingLabel;
     @FXML private Label totalLabel;
@@ -126,7 +128,7 @@ public class OrderPageController {
 
     @FXML
     private void onTakeawayToTable(ActionEvent event) {
-        state.setDineIn(false);
+        state.setDineIn(!state.isDineIn());
         showOrderType();
         refresh();
     }
@@ -173,12 +175,27 @@ public class OrderPageController {
         roundingLabel.setText(Money.format(preview.price().roundingSen()));
         totalLabel.setText(Money.format(preview.price().totalSen()));
         confirmButton.setText("Confirm order · " + Money.format(preview.price().totalSen()));
+        serviceNameLabel.setText(my.edu.taylors.ap.ui.screens.util.Pricing.feeLabel(state.isDineIn()));
+        boolean broken = preview.price().violatesRule();
+        String message = broken ? preview.price().violation() : preview.price().note();
+        ruleLabel.setText(message);
+        ruleLabel.getStyleClass().remove("rule-error");
+        if (broken) {
+            ruleLabel.getStyleClass().add("rule-error");
+        }
+        ruleLabel.setVisible(!message.isEmpty());
+        ruleLabel.setManaged(!message.isEmpty());
+        confirmButton.setDisable(broken);
 
         sentList.getChildren().clear();
+        boolean anySent = false;
         for (int i = state.getSentOrders().size() - 1; i >= 0; i--) {
-            sentList.getChildren().add(sentRow(state.getSentOrders().get(i)));
+            SentOrder mine = state.getSentOrders().get(i);
+            if (state.ownsOrder(mine)) {
+                sentList.getChildren().add(sentRow(mine));
+                anySent = true;
+            }
         }
-        boolean anySent = !state.getSentOrders().isEmpty();
         sentSection.setVisible(anySent);
         sentSection.setManaged(anySent);
 
@@ -188,12 +205,14 @@ public class OrderPageController {
                 : state.isDineIn() && state.getTableNo() > 0
                         ? "🪑 Change table (now " + state.getTableNo() + ")" : "🪑 Change table");
         changeTableButton.setDisable(locked);
-        takeawayToTableButton.setVisible(locked);
-        takeawayToTableButton.setManaged(locked);
-        takeawayToTableButton.setDisable(locked && !state.isDineIn());
+        boolean hasTable = state.getSelectedTable().isPresent();
+        takeawayToTableButton.setVisible(hasTable);
+        takeawayToTableButton.setManaged(hasTable);
+        takeawayToTableButton.setDisable(false);
         takeawayToTableButton.setText(state.isDineIn()
-                ? "🥡 Add a takeaway order to Table " + state.getTableNo()
-                : "🥡 Takeaway for Table " + state.getTableNo() + " – staff will bring it to you");
+                ? "🥡 Also want takeaway? Add a takeaway order for Table " + state.getTableNo()
+                : "🍽️ Back to dine in at Table " + state.getTableNo());
+        showOrderType();
         relayout();
     }
 

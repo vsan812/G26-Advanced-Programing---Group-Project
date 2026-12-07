@@ -34,13 +34,13 @@
 
 .table-tile {
     -fx-background-color: white;
+    -fx-content-display: graphic-only;
     -fx-background-radius: 14;
     -fx-border-color: #eadcc6;
     -fx-border-style: segments(6, 4);
     -fx-border-width: 2;
     -fx-border-radius: 14;
     -fx-padding: 12 12 12 12;
-    -fx-min-height: 110;
     -fx-alignment: top-left;
     -fx-cursor: hand;
 }
@@ -211,7 +211,6 @@
 /* ---------- responsive ---------- */
 
 .compact .table-tile {
-    -fx-min-height: 88;
     -fx-padding: 8 10 8 10;
 }
 

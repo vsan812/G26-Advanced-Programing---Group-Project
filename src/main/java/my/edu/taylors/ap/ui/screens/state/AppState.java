@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import my.edu.taylors.ap.ui.screens.model.Bill;
@@ -45,8 +46,8 @@ public final class AppState {
     public static final int TAKEAWAY_MAX_PAX = 10;
     public static final LocalTime OPEN_TIME = LocalTime.of(7, 0);
     public static final LocalTime CLOSE_TIME = LocalTime.of(22, 0);
-    /** "You can cancel within 30 seconds" (frame 10). */
-    public static final Duration CANCEL_WINDOW = Duration.ofSeconds(30);
+    /** "You can cancel within 5 minutes" (the real rule). */
+    public static final Duration CANCEL_WINDOW = Duration.ofMinutes(5);   // same as the real rule
 
     public enum Language { EN, BM }
 
@@ -66,6 +67,16 @@ public final class AppState {
     private final Map<Integer, Integer> lastSessionNo = new LinkedHashMap<>();
     private final List<Payment> payments = new ArrayList<>();
     private final List<String> quickReplies = new ArrayList<>();
+    /** When each chat entry was shown (identity map: two identical messages are still two entries). */
+    private final Map<ChatEntry, Instant> chatTimes = new java.util.IdentityHashMap<>();
+    /** Chats of tables whose customer logged out; they stay until staff press "Clear table". */
+    private final Map<Integer, Workspace> parked = new LinkedHashMap<>();
+
+    /** Everything a customer has on screen for one table. */
+    private record Workspace(List<ChatEntry> chat, Map<ChatEntry, Instant> times, List<String> quick,
+                             Map<String, Integer> qty, Map<String, String> notes, Set<String> allergies,
+                             String sessionId, boolean awaitingAllergy) {
+    }
 
     private final List<Runnable> cartListeners = new ArrayList<>();
     private final List<Runnable> allergyListeners = new ArrayList<>();
@@ -78,6 +89,12 @@ public final class AppState {
     private DiningTable selectedTable;
     private int pax = 3;
     private int ordersAhead = SampleMenu.sampleOrdersAhead();
+    /** Real orders (orders.json) when installed by RealScreensApp; null in the standalone preview. */
+    private OrderGateway gateway;
+    /** Identifies this customer's chat session towards the real tools (needed to cancel an order). */
+    private String sessionId = newSessionId();
+    /** The real AI agent when installed by RealScreensApp; null in the standalone preview. */
+    private AiGateway ai;
     private Language language = Language.EN;
     private int takeawaySeq;
     private int receiptSeq;
@@ -124,6 +141,99 @@ public final class AppState {
 
     public void setSelectedTable(DiningTable table) {
         this.selectedTable = table;
+        // Sitting down at a table whose party logged out earlier: their chat and cart come back.
+        if (table != null && workspaceEmpty()) {
+            Workspace saved = parked.remove(table.getNumber());
+            if (saved != null) {
+                restore(saved);
+            }
+        }
+    }
+
+    private boolean workspaceEmpty() {
+        return chatLog.isEmpty() && cartQty.isEmpty();
+    }
+
+    private Workspace snapshot() {
+        return new Workspace(new ArrayList<>(chatLog), new java.util.IdentityHashMap<>(chatTimes),
+                new ArrayList<>(quickReplies), new LinkedHashMap<>(cartQty), new LinkedHashMap<>(cartNotes),
+                new LinkedHashSet<>(allergies), sessionId, awaitingAllergyCheck);
+    }
+
+    private void restore(Workspace w) {
+        chatLog.clear();
+        chatLog.addAll(w.chat());
+        chatTimes.clear();
+        chatTimes.putAll(w.times());
+        quickReplies.clear();
+        quickReplies.addAll(w.quick());
+        cartQty.clear();
+        cartQty.putAll(w.qty());
+        cartNotes.clear();
+        cartNotes.putAll(w.notes());
+        allergies.clear();
+        allergies.addAll(w.allergies());
+        sessionId = w.sessionId();
+        awaitingAllergyCheck = w.awaitingAllergy();
+        cartVersion++;
+    }
+
+    /**
+     * Customer "Log out". If their table has orders, the chat and cart wait for them under that
+     * table until staff press "Clear table"; otherwise everything is cleared. The next customer
+     * starts with a fresh chat and has to choose a table.
+     */
+    public void customerLogout() {
+        if (dineIn && selectedTable != null && sessions.containsKey(selectedTable.getNumber())
+                && !workspaceEmpty()) {
+            parked.put(selectedTable.getNumber(), snapshot());
+        }
+        resetCustomer();
+        selectedTable = null;
+        dineIn = true;
+        fire(cartListeners);
+        fire(orderListeners);
+    }
+
+    /** True when a party that logged out still has its chat waiting at this table. */
+    public boolean hasParkedChat(int tableNo) {
+        return parked.containsKey(tableNo);
+    }
+
+    /** True for orders this customer sent (or old orders without an owner). */
+    public boolean ownsOrder(SentOrder order) {
+        return order.owner().isEmpty() || order.owner().equals(sessionId);
+    }
+
+    /** When this chat entry was shown. */
+    public Optional<Instant> chatTime(ChatEntry entry) {
+        return Optional.ofNullable(chatTimes.get(entry));
+    }
+
+    /** How long the answer {@code bot} took after the customer's message (empty if not a direct answer). */
+    public Optional<Duration> replyDelay(ChatEntry bot) {
+        Instant at = chatTimes.get(bot);
+        if (at == null) {
+            return Optional.empty();
+        }
+        int index = -1;
+        for (int i = 0; i < chatLog.size(); i++) {
+            if (chatLog.get(i) == bot) {
+                index = i;
+                break;
+            }
+        }
+        for (int i = index - 1; i >= 0; i--) {
+            ChatEntry before = chatLog.get(i);
+            if (before instanceof ChatEntry.User) {
+                Instant sent = chatTimes.get(before);
+                return sent == null ? Optional.empty() : Optional.of(Duration.between(sent, at));
+            }
+            if (before instanceof ChatEntry.Bot) {
+                return Optional.empty();
+            }
+        }
+        return Optional.empty();
     }
 
     /** Table number for labels; 0 when none is chosen. */
@@ -151,7 +261,113 @@ public final class AppState {
     }
 
     public int getOrdersAhead() {
-        return ordersAhead;
+        return gateway != null ? gateway.today(sessionId).ordersAhead() : ordersAhead;
+    }
+
+    private static String newSessionId() {
+        return "customer-" + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    /** Connects the UI to the real AI agent. */
+    public void installAi(AiGateway aiGateway) {
+        this.ai = aiGateway;
+    }
+
+    public boolean hasAi() {
+        return ai != null;
+    }
+
+    public AiGateway ai() {
+        return ai;
+    }
+
+    /** Id of this customer's chat session (the real agent's memory id and order owner). */
+    public String sessionId() {
+        return sessionId;
+    }
+
+    /** Shows orders the AI placed (or cancelled) in chat as sent orders in the UI. */
+    public void syncPlacedOrders() {
+        if (gateway == null) {
+            return;
+        }
+        boolean changed = false;
+        for (OrderGateway.Placed p : gateway.ordersOf(sessionId)) {
+            Optional<SentOrder> known = findSentOrder(p.id());
+            if (known.isPresent()) {
+                if (p.cancelled() && !known.get().isCancelled()) {
+                    known.get().markCancelled();
+                    changed = true;
+                }
+                continue;
+            }
+            List<CartLine> lines = new ArrayList<>();
+            for (OrderGateway.Line l : p.lines()) {
+                for (MenuItem m : menu) {
+                    if (m.code().equalsIgnoreCase(l.code())) {
+                        lines.add(new CartLine(m, l.quantity(), l.note()));
+                        break;
+                    }
+                }
+            }
+            if (lines.isEmpty()) {
+                continue;
+            }
+            if (p.dineIn() && p.tableNo() > 0 && sessions.get(p.tableNo()) == null) {
+                seatTable(p.tableNo(), pax, p.time());
+            }
+            OrderDraft draft = new OrderDraft(p.id(), p.dineIn(), p.dineIn() ? p.tableNo() : 0, pax, lines,
+                    Pricing.compute(lines, p.dineIn()), List.copyOf(allergies));
+            SentOrder sent = new SentOrder(draft, p.time(), CANCEL_WINDOW);
+            sent.setOwner(sessionId);
+            if (p.cancelled()) {
+                sent.markCancelled();
+            }
+            sentOrders.add(sent);
+            changed = true;
+        }
+        if (changed) {
+            fire(orderListeners);
+            fire(cartListeners);
+        }
+    }
+
+    /** Connects the UI to the real orders. */
+    public void installGateway(OrderGateway orderGateway) {
+        this.gateway = orderGateway;
+        refreshTables();
+    }
+
+    /** Marks a table busy when it has a seated party here or an open dine-in order in orders.json. */
+    public void refreshTables() {
+        Set<Integer> external = gateway != null ? gateway.today().occupiedTables() : Set.of();
+        for (DiningTable t : tables) {
+            boolean busy = sessions.containsKey(t.getNumber()) || external.contains(t.getNumber());
+            t.setStatus(busy ? DiningTable.Status.OCCUPIED : DiningTable.Status.FREE);
+        }
+    }
+
+    /** The most ordered items today (item counts only, no customer details); popular items fill any gap. */
+    public List<MenuItem> todaysFavourites(int count) {
+        List<MenuItem> result = new ArrayList<>();
+        if (gateway != null) {
+            gateway.today().itemCounts().entrySet().stream()
+                    .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                    .forEach(e -> {
+                        for (MenuItem item : menu) {
+                            if (item.code().equalsIgnoreCase(e.getKey()) && stockLeft(item) != 0
+                                    && result.size() < count && !result.contains(item)) {
+                                result.add(item);
+                            }
+                        }
+                    });
+        }
+        for (MenuItem item : menu) {
+            if (result.size() < count && item.popular() && stockLeft(item) != 0 && !result.contains(item)) {
+                result.add(item);
+            }
+        }
+        return result;
     }
 
     public void setOrdersAhead(int ordersAhead) {
@@ -433,7 +649,7 @@ public final class AppState {
         for (CartLine line : lines) {
             subtotal += line.lineTotalSen();
         }
-        return new OrderDraft("", dineIn, getTableNo(), pax, lines, Pricing.compute(subtotal, dineIn),
+        return new OrderDraft("", dineIn, getTableNo(), pax, lines, Pricing.compute(lines, dineIn),
                 List.copyOf(allergies));
     }
 
@@ -451,8 +667,23 @@ public final class AppState {
         if (dineIn && selectedTable == null) {
             throw new IllegalStateException("Choose a table before sending a dine-in order");
         }
+        OrderDraft preview = previewOrder();
+        if (preview.price().violatesRule()) {
+            throw new IllegalStateException(preview.price().violation());
+        }
         String id;
-        if (dineIn) {
+        if (gateway != null) {
+            // Real order: saved through the same tools as the AI agent; the id is the real KO-nnnn.
+            try {
+                id = gateway.place(sessionId, preview.lines(), dineIn, getTableNo());
+            } catch (Exception e) {
+                String why = e.getMessage() == null ? e.toString() : e.getMessage();
+                throw new IllegalStateException(why, e);
+            }
+            if (dineIn && sessions.get(selectedTable.getNumber()) == null) {
+                seatTable(selectedTable.getNumber(), pax, now);
+            }
+        } else if (dineIn) {
             TableSession session = sessions.get(selectedTable.getNumber());
             if (session == null) {
                 session = seatTable(selectedTable.getNumber(), pax, now);
@@ -462,12 +693,16 @@ public final class AppState {
             takeawaySeq++;
             id = String.format("TA-%03d", takeawaySeq);
         }
-        OrderDraft preview = previewOrder();
         OrderDraft order = new OrderDraft(id, preview.dineIn(), preview.tableNo(), preview.pax(),
                 preview.lines(), preview.price(), preview.allergies());
         SentOrder sent = new SentOrder(order, now, CANCEL_WINDOW);
+        sent.setOwner(sessionId);
         sentOrders.add(sent);
         awaitingAllergyCheck = false;
+        // After a takeaway add-on for a seated table, go back to dine in for the next order.
+        if (!dineIn && selectedTable != null && sessions.containsKey(selectedTable.getNumber())) {
+            dineIn = true;
+        }
         cartQty.clear();
         cartNotes.clear();
         cartChanged();
@@ -478,6 +713,16 @@ public final class AppState {
     public void cancelOrder(String orderId, Instant now) {
         SentOrder order = findSentOrder(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("No order " + orderId));
+        if (!order.canCancel(now)) {
+            throw new IllegalStateException("Order " + orderId + " can no longer be cancelled");
+        }
+        if (gateway != null) {
+            try {
+                gateway.cancel(sessionId, orderId);      // the real 5-minute rule is checked here too
+            } catch (Exception e) {
+                throw new IllegalStateException(e.getMessage() == null ? e.toString() : e.getMessage(), e);
+            }
+        }
         order.cancel(now);
         fire(orderListeners);
         fire(cartListeners); // stock goes back on the menu
@@ -556,9 +801,8 @@ public final class AppState {
         if (session == null) {
             return result;
         }
-        String prefix = session.label() + "-";
         for (SentOrder o : sentOrders) {
-            if (o.dineIn() && o.id().startsWith(prefix)) {
+            if (o.dineIn() && o.order().tableNo() == tableNo && !o.sentAt().isBefore(session.seatedAt())) {
                 result.add(o);
             }
         }
@@ -608,7 +852,13 @@ public final class AppState {
      * unpaid. If it is this device's table, the customer side starts fresh too.
      */
     public void clearTable(int tableNo) {
+        parked.remove(tableNo);                 // the party is gone: their chat goes with them
         if (!sessions.containsKey(tableNo)) {
+            if (gateway != null) {          // a table kept busy by an order from another screen
+                gateway.completeTable(tableNo);
+                refreshTables();
+                fire(orderListeners);
+            }
             return;
         }
         long due = tableDueSen(tableNo);
@@ -617,7 +867,11 @@ public final class AppState {
                     + (due / 100) + "." + String.format("%02d", due % 100) + " unpaid");
         }
         sessions.remove(tableNo);
+        if (gateway != null) {
+            gateway.completeTable(tableNo);
+        }
         findTable(tableNo).ifPresent(t -> t.setStatus(DiningTable.Status.FREE));
+        refreshTables();
         if (dineIn && getTableNo() == tableNo) {
             resetCustomer();
         }
@@ -644,8 +898,10 @@ public final class AppState {
         cartNotes.clear();
         allergies.clear();
         chatLog.clear();
+        chatTimes.clear();
         quickReplies.clear();
         awaitingAllergyCheck = false;
+        sessionId = newSessionId();
         cartVersion++;
     }
 
@@ -656,6 +912,9 @@ public final class AppState {
         SentOrder order = findSentOrder(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("No order " + orderId));
         order.advanceKitchenStatus();
+        if (gateway != null && order.status() == SentOrder.Status.READY) {
+            gateway.ready(orderId);
+        }
         fire(orderListeners);
     }
 
@@ -719,6 +978,9 @@ public final class AppState {
         String receiptNo = String.format("R-%04d", receiptSeq);
         for (SentOrder o : bill.orders()) {
             o.markPaid(receiptNo);
+            if (gateway != null) {
+                gateway.complete(o.id());
+            }
         }
         long cash = method == PaymentMethod.CASH ? cashReceivedSen : 0;
         long change = method == PaymentMethod.CASH ? cashReceivedSen - total : 0;
@@ -814,6 +1076,7 @@ public final class AppState {
 
     public void appendChat(ChatEntry entry) {
         chatLog.add(entry);
+        chatTimes.put(entry, Instant.now());
         for (Consumer<ChatEntry> l : List.copyOf(chatListeners)) {
             l.accept(entry);
         }
