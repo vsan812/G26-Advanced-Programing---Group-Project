@@ -1,6 +1,6 @@
 /* staff-stock.css – Figma frame 20 "Admin stock checking" */
 
-.stock-summary { -fx-font-size: 13.5px; -fx-text-fill: kp-muted; }
+.stock-summary { -fx-font-size: 14.5px; -fx-text-fill: kp-muted; }
 .stock-grid { -fx-hgap: 14; -fx-vgap: 12; }
 
 .stock-row {
@@ -10,8 +10,8 @@
 }
 .row-soldout { -fx-background-color: #fbf4f2; }
 .stock-picture { -fx-background-color: #faf5ee; -fx-background-radius: 12; }
-.stock-name { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.stock-code { -fx-font-size: 12.5px; -fx-text-fill: kp-muted; }
+.stock-name { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
+.stock-code { -fx-font-size: 13.5px; -fx-text-fill: kp-muted; }
 .stock-controls { -fx-hgap: 6; -fx-vgap: 6; }
 
 .stepper {
@@ -20,19 +20,19 @@
 .stepper-btn {
     -fx-background-color: white; -fx-background-radius: 14;
     -fx-min-width: 28; -fx-min-height: 28; -fx-padding: 0;
-    -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: kp-dark; -fx-cursor: hand;
+    -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: kp-dark; -fx-cursor: hand;
 }
 .stepper-btn:hover { -fx-background-color: #fffaf3; }
 .stepper-value {
     -fx-min-width: 34; -fx-alignment: center;
-    -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: kp-dark;
+    -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: kp-dark;
 }
 .stepper-low { -fx-text-fill: #c0761f; }
 
 .stock-chip {
-    -fx-background-radius: 12; -fx-padding: 4 10 4 10; -fx-font-size: 12.5px; -fx-font-weight: bold;
+    -fx-background-radius: 12; -fx-padding: 4 10 4 10; -fx-font-size: 13.5px; -fx-font-weight: bold;
 }
 .chip-unlimited { -fx-background-color: #e5f3ea; -fx-text-fill: #2f7d4f; }
 .chip-soldout { -fx-background-color: #f7ded9; -fx-text-fill: #b8432f; }
 
-.food-fallback { -fx-font-size: 26px; }
+.food-fallback { -fx-font-size: 27px; }

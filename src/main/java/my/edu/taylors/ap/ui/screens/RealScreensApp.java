@@ -52,6 +52,14 @@ public class RealScreensApp extends Application {
                     JsonStore.of(menuJson, my.edu.taylors.ap.scenario.mine.MenuItem.class).findAll(),
                     rules, cfg.clock());
             Pricing.install(priceService, rules.serviceChargePercent());
+            // Real floor plan from runtime/floor-plan.json (created with a default the first time).
+            try {
+                AppState.get().installFloorPlan(my.edu.taylors.ap.ui.screens.util.FloorPlanFile
+                        .loadOrCreate(cfg.runtimeDir().resolve("floor-plan.json")));
+            } catch (Exception planError) {
+                new Alert(Alert.AlertType.WARNING, "Could not read runtime/floor-plan.json, so the default "
+                        + "tables are used. " + planError.getMessage()).showAndWait();
+            }
             // Real chat: customer messages go to the same agent as the original app (Ollama + tools + guardrails).
             AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
             // Real orders, queue, busy tables and "today's favourites" from runtime/orders.json.

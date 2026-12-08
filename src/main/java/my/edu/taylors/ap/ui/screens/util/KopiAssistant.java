@@ -83,6 +83,10 @@ public final class KopiAssistant {
     private static final List<String> TOOLS_ORDER = List.of("searchMenu", "getAllergens", "addToOrder");
     private static final List<String> TOOLS_SEND = List.of("priceOrder", "sendToKitchen");
 
+    /** "i want", "can i have", "give me"... at the start of an order phrase. */
+    private static final Pattern FILLER = Pattern.compile(
+            "^((hi|hello|hey|yes|yeah|ya|ok|okay)[ ,]+)?(i want|i wanna|i would like|i'd like|i'll have|i will have|can i have|can i get|"
+                    + "could i have|may i have|give me|get me|let me have|order|add)(\\s+to\\s+(my\\s+)?(cart|order))?\\s+");
     private static final Pattern LEADING_QTY =
             Pattern.compile("^(\\d{1,2}|one|two|three|four|five)\\s*(x\\s*)?(.*)$");
     /** Order notes recognised after a dish name. */
@@ -99,6 +103,7 @@ public final class KopiAssistant {
         ALIASES.put("nasi lemak", "nasi-lemak");
         ALIASES.put("pisang", "pisang-goreng");
         ALIASES.put("kopi", "kopi-o");
+        ALIASES.put("kaya", "kaya-toast");
         ALIASES.put("teh", "teh-tarik");
     }
 
@@ -120,6 +125,12 @@ public final class KopiAssistant {
         String text = message == null ? "" : message.trim().toLowerCase(Locale.ROOT);
         if (text.isEmpty()) {
             return bot("Type what you feel like, or tap one of the suggestions.", null);
+        }
+
+        // A tap on "Less sugar", "No ice"... after adding a dish from the menu.
+        Reply noteAnswer = noteReply(text);
+        if (noteAnswer != null) {
+            return noteAnswer;
         }
 
         // Frame 8 → 9: answer to "does anyone have a food allergy?"
@@ -160,6 +171,7 @@ public final class KopiAssistant {
         }
 
         if (text.startsWith("no allerg")) {
+            state.setAllergyAnswered(true);
             return bot("Noted – no allergies for your table. If that changes, please tell our staff.", null);
         }
         if (text.contains("allerg") && learned.isEmpty()) {
@@ -253,6 +265,7 @@ public final class KopiAssistant {
             if (!parsed.note.isEmpty()) {
                 state.setNote(item, parsed.note);
             }
+            state.addAiHint("the customer typed an order and the app added " + parsed.quantity + " x " + item.name());
             added.add(parsed.quantity + " " + item.name() + (parsed.note.isEmpty() ? "" : " " + parsed.note));
             List<String> hits = state.conflicts(item);
             if (!hits.isEmpty()) {
@@ -275,13 +288,36 @@ public final class KopiAssistant {
         }
         entries.add(new ChatEntry.Bot(text.toString()));
         entries.add(pill());
-        return new Reply(entries, QUICK_AFTER_ORDER);
+        MenuItem lastAdded = null;
+        for (MenuItem candidate : order.keySet()) {
+            if (state.cartQuantity(candidate) > 0) {
+                lastAdded = candidate;
+            }
+        }
+        if (lastAdded == null) {
+            return new Reply(entries, QUICK_AFTER_ORDER);
+        }
+        state.setPendingNoteItem(lastAdded);          // same "any special request?" step as the + button
+        entries.add(new ChatEntry.Bot("Any special request for **" + lastAdded.name()
+                + "**? Tap one below, or tap **No request**."));
+        List<String> chips = new ArrayList<>(lastAdded.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
+        chips.add(NO_REQUEST);
+        return new Reply(entries, chips);
+    }
+
+    /** True when the typed text is a plain order ("i want 5 milo ais and 2 kaya") that the app can add itself. */
+    public boolean isOrderText(String text) {
+        String t = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+        return !t.isEmpty() && !t.contains("?") && !parseOrder(t).isEmpty();
     }
 
     /** Frame 8: "Before I send it: does anyone have a food allergy?" */
     private Reply askAllergiesBeforeSending() {
         if (state.cartCount() == 0) {
             return bot("Your order is empty – tell me what you'd like first.", QUICK_DEFAULT);
+        }
+        if (state.allergiesKnown()) {
+            return checkWithKnownAllergies();
         }
         state.setAwaitingAllergyCheck(true);
         return new Reply(List.of(
@@ -302,6 +338,7 @@ public final class KopiAssistant {
             return null;
         }
         state.setAwaitingAllergyCheck(false);
+        state.setAllergyAnswered(true);
         if (state.previewOrder().price().violatesRule()) {
             return bot("I can't send this order yet. " + state.previewOrder().price().violation()
                     + " Please change your order.", QUICK_DEFAULT);
@@ -362,11 +399,132 @@ public final class KopiAssistant {
         return bot("Order **" + orderId + "** is cancelled. Nothing will be charged for it.", QUICK_DEFAULT);
     }
 
+    /** The table already told us about allergies, so the question is skipped and the check card shows at once. */
+    private Reply checkWithKnownAllergies() {
+        if (state.previewOrder().price().violatesRule()) {
+            return bot("I can't send this order yet. " + state.previewOrder().price().violation()
+                    + " Please change your order.", QUICK_DEFAULT);
+        }
+        List<String> hit = new ArrayList<>();
+        List<String> found = new ArrayList<>();
+        for (CartLine line : state.cartLines()) {
+            List<String> conflicts = state.conflicts(line.item());
+            if (!conflicts.isEmpty()) {
+                hit.add(line.item().name());
+                for (String c : conflicts) {
+                    if (!found.contains(c)) {
+                        found.add(c);
+                    }
+                }
+            }
+        }
+        String text;
+        if (state.getAllergies().isEmpty()) {
+            text = "Using your answer from earlier: no allergies for your table. " + STAFF_NOTE;
+        } else if (hit.isEmpty()) {
+            text = "Using the allergies you told me earlier (**" + String.join(", ", state.getAllergies())
+                    + "**). Our data doesn't list them in your order. " + STAFF_NOTE;
+        } else {
+            text = "⚠ " + joinAnd(hit) + " " + (hit.size() == 1 ? "contains" : "contain") + " **"
+                    + String.join(", ", found) + "**, which your table avoids. Tap Edit to change it, or send it"
+                    + " if that's fine. " + STAFF_NOTE;
+        }
+        return new Reply(List.of(new ChatEntry.Bot(text), checkCard()), QUICK_AFTER_ORDER);
+    }
+
+    private static final List<String> DRINK_NOTES =
+            List.of("Less sugar", "No sugar", "Less ice", "No ice", "Hot please");
+    private static final List<String> FOOD_NOTES =
+            List.of("Less spicy", "Extra spicy", "No chilli", "Less salty");
+    private static final String NO_REQUEST = "No request";
+
+    /** True when {@code text} is one of the "any request?" buttons and a dish is waiting for its note. */
+    public boolean isNoteChip(String text) {
+        if (state.pendingNoteItem() == null || text == null) {
+            return false;
+        }
+        String t = text.trim();
+        return t.equalsIgnoreCase(NO_REQUEST) || DRINK_NOTES.stream().anyMatch(t::equalsIgnoreCase)
+                || FOOD_NOTES.stream().anyMatch(t::equalsIgnoreCase);
+    }
+
+    /** Asks again for the request of the dish just added; shown when they try to order before answering. */
+    public Reply noteReminder() {
+        MenuItem item = state.pendingNoteItem();
+        List<String> chips = new ArrayList<>(item.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
+        chips.add(NO_REQUEST);
+        return new Reply(List.of(new ChatEntry.Bot("Before I send your order, any special request for **"
+                + item.name() + "**? Tap one below, or tap **No request**.")), chips);
+    }
+
+    /** Applies a note button to the dish that was just added; null when the text is not such a button. */
+    private Reply noteReply(String text) {
+        MenuItem item = state.pendingNoteItem();
+        if (item == null) {
+            return null;
+        }
+        if (text.equals(NO_REQUEST.toLowerCase(Locale.ROOT))) {
+            state.setPendingNoteItem(null);
+            return new Reply(List.of(
+                    new ChatEntry.Bot("Okay, **" + item.name() + "** with no special request."),
+                    pill()), QUICK_AFTER_ORDER);
+        }
+        List<String> all = new ArrayList<>(DRINK_NOTES);
+        all.addAll(FOOD_NOTES);
+        for (String chip : all) {
+            if (chip.toLowerCase(Locale.ROOT).equals(text)) {
+                String old = "";
+                for (CartLine line : state.cartLines()) {
+                    if (line.item().id().equals(item.id()) && line.hasNote()) {
+                        old = line.note();
+                    }
+                }
+                state.setNote(item, old.isEmpty() ? chip : old + ", " + chip.toLowerCase(Locale.ROOT));
+                state.addAiHint("note added in the app for " + item.name() + ": " + chip);
+                state.setPendingNoteItem(null);
+                return new Reply(List.of(
+                        new ChatEntry.Bot("Noted: **" + chip + "** for " + item.name() + ". The kitchen will see it."),
+                        pill()), QUICK_AFTER_ORDER);
+            }
+        }
+        return null;
+    }
+
+    /** The "view cart" card (items, total and a View button), or null when the cart is empty. */
+    public ChatEntry cartPillIfAny() {
+        return state.cartCount() == 0 ? null : pill();
+    }
+
+    /** Remembers allergies the customer mentions in free chat, so the question is not asked again later. */
+    public void noteAllergiesFrom(String message) {
+        String t = message == null ? "" : message.trim().toLowerCase(Locale.ROOT);
+        if (t.startsWith("no allerg") || t.contains("don't have any allerg") || t.contains("do not have any allerg")
+                || t.contains("no food allerg")) {
+            state.setAllergyAnswered(true);
+        }
+        learnAllergies(t);
+    }
+
     /** Called when the customer taps + on a card (menu, picks or suggestions). */
     public Reply itemAdded(MenuItem item) {
+        List<String> hits = state.conflicts(item);
+        String safety = "";
+        if (!state.getAllergies().isEmpty()) {
+            safety = hits.isEmpty()
+                    ? " ✅ Our data doesn't list your allergens (" + String.join(", ", state.getAllergies())
+                    + ") in this dish. " + STAFF_NOTE
+                    : " ⚠ This dish contains **" + String.join(", ", hits) + "**, which your table avoids. "
+                    + STAFF_NOTE;
+        }
+        state.addAiHint("the customer tapped + in the app menu and added 1 x " + item.name()
+                + (hits.isEmpty() ? "" : " (it lists " + String.join(", ", hits) + ", which they avoid)"));
+        state.setPendingNoteItem(item);
+        List<String> chips = new ArrayList<>(item.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
+        chips.add(NO_REQUEST);
         return new Reply(List.of(
-                new ChatEntry.Bot("Added 1 × **" + item.name() + "**."),
-                pill()), QUICK_AFTER_ORDER);
+                new ChatEntry.Bot("Added 1 × **" + item.name() + "**." + safety
+                        + " Any special request for it? Tap one below, or just tell me."),
+                pill()), chips);
     }
 
     /** Up to {@code count} picks for the current time of day that are safe for the table. */
@@ -445,8 +603,10 @@ public final class KopiAssistant {
     /** Splits "2 teh tarik less sugar and 1 roti canai" into items with quantity and note. */
     Map<MenuItem, ParsedLine> parseOrder(String text) {
         Map<MenuItem, ParsedLine> order = new LinkedHashMap<>();
+        boolean orderIntent = FILLER.matcher(text.trim()).find();     // "i want ...", "can i have ..."
         for (String raw : text.split("\\+|,|\\band\\b|&")) {
-            String part = raw.trim();
+            String part = FILLER.matcher(raw.trim()).replaceFirst("").replaceAll("\\s+(please|pls|thanks|thank you)$", "")
+                    .replaceFirst("^(a|an|some|the)\\s+", "").trim();
             if (part.isEmpty()) {
                 continue;
             }
@@ -458,7 +618,7 @@ public final class KopiAssistant {
                 part = m.group(3).trim();
             }
             MenuItem item = match(part);
-            boolean looksLikeOrder = hasQty || text.contains("+") || part.startsWith("add ");
+            boolean looksLikeOrder = hasQty || orderIntent || text.contains("+") || part.startsWith("add ");
             if (item != null && looksLikeOrder && qty > 0) {
                 String note = "";
                 for (String modifier : MODIFIERS) {
@@ -493,7 +653,18 @@ public final class KopiAssistant {
                 }
             }
         }
-        return null;
+        // "nasi lemak" / "nasilemak": the dish whose name contains the words (shortest name wins)
+        String squashed = p.replaceAll("[^a-z]", "");
+        MenuItem best = null;
+        if (squashed.length() >= 4) {
+            for (MenuItem item : state.getMenu()) {
+                String name = item.name().toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+                if (name.contains(squashed) && (best == null || item.name().length() < best.name().length())) {
+                    best = item;
+                }
+            }
+        }
+        return best;
     }
 
     private List<String> learnAllergies(String text) {

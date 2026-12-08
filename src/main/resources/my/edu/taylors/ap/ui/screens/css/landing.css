@@ -13,8 +13,8 @@
 }
 
 .welcome-logo-fallback {
-    -fx-font-family: "Great Vibes";
-    -fx-font-size: 48px;
+    -fx-font-family: "Pacifico";
+    -fx-font-size: 34px;
     -fx-text-fill: kp-caramel;
     -fx-text-alignment: center;
 }
@@ -63,7 +63,7 @@
 }
 
 .role-icon {
-    -fx-font-size: 22px;
+    -fx-font-size: 23px;
 }
 
 .role-title {
@@ -78,7 +78,7 @@
 }
 
 .role-desc {
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-text-fill: #3d2a1e;
 }
 
@@ -89,7 +89,7 @@
 .role-link {
     -fx-background-color: transparent;
     -fx-padding: 0;
-    -fx-font-size: 20px;
+    -fx-font-size: 21px;
     -fx-font-weight: bold;
     -fx-text-fill: #c47a45;
     -fx-cursor: hand;
@@ -120,8 +120,8 @@
 }
 
 .script-title-fallback {
-    -fx-font-family: "Great Vibes";
-    -fx-font-size: 54px;
+    -fx-font-family: "Pacifico";
+    -fx-font-size: 38px;
     -fx-text-fill: #b5764a;
     -fx-text-alignment: center;
 }
@@ -139,15 +139,15 @@
 }
 
 .compact .role-title {
-    -fx-font-size: 24px;
+    -fx-font-size: 25px;
 }
 
 .compact .role-desc {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
 }
 
 .compact .role-link {
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
 }
 
 .compact .landing-art {
@@ -163,9 +163,9 @@
 }
 
 .narrow .role-title {
-    -fx-font-size: 24px;
+    -fx-font-size: 25px;
 }
 
 .narrow .role-desc {
-    -fx-font-size: 13.5px;
+    -fx-font-size: 14.5px;
 }

@@ -345,7 +345,7 @@ public final class AppState {
             if (p.dineIn() && p.tableNo() > 0 && sessions.get(p.tableNo()) == null) {
                 seatTable(p.tableNo(), pax, p.time());
             }
-            OrderDraft draft = new OrderDraft(p.id(), p.dineIn(), p.dineIn() ? p.tableNo() : 0, pax, lines,
+            OrderDraft draft = new OrderDraft(p.id(), p.dineIn(), p.dineIn() ? p.tableNo() : getTableNo(), pax, lines,
                     Pricing.compute(lines, p.dineIn()), List.copyOf(allergies));
             SentOrder sent = new SentOrder(draft, p.time(), CANCEL_WINDOW);
             sent.setOwner(sessionId);
@@ -359,6 +359,19 @@ public final class AppState {
             fire(orderListeners);
             fire(cartListeners);
         }
+    }
+
+    /** Replaces the sample tables with the restaurant's real floor plan ({number, seats} pairs). */
+    public void installFloorPlan(List<int[]> plan) {
+        if (plan == null || plan.isEmpty()) {
+            return;
+        }
+        tables.clear();
+        for (int[] t : plan) {
+            tables.add(new DiningTable(t[0], t[1], DiningTable.Status.FREE));
+        }
+        selectedTable = null;        // customers choose their own table
+        refreshTables();
     }
 
     /** Connects the UI to the real orders. */
@@ -570,6 +583,42 @@ public final class AppState {
 
     public boolean isSafe(MenuItem item) {
         return conflicts(item).isEmpty();
+    }
+
+    // ---- what the AI should know about taps in the app, and the "any request?" note ------
+
+    private final List<String> aiHints = new ArrayList<>();
+    private MenuItem pendingNoteItem;
+    private boolean allergyAnswered;
+
+    /** A short fact about something done in the app, passed to the AI with the customer's next message. */
+    public void addAiHint(String hint) {
+        aiHints.add(hint);
+    }
+
+    /** Returns and forgets the facts collected since the last message to the AI. */
+    public List<String> drainAiHints() {
+        List<String> copy = new ArrayList<>(aiHints);
+        aiHints.clear();
+        return copy;
+    }
+
+    /** The dish just added from the menu, waiting for an optional note (less sugar, no ice...). */
+    public MenuItem pendingNoteItem() {
+        return pendingNoteItem;
+    }
+
+    public void setPendingNoteItem(MenuItem item) {
+        this.pendingNoteItem = item;
+    }
+
+    /** The table already answered the allergy question (an allergen, or "no allergies"). */
+    public boolean allergiesKnown() {
+        return allergyAnswered || !allergies.isEmpty();
+    }
+
+    public void setAllergyAnswered(boolean answered) {
+        this.allergyAnswered = answered;
     }
 
     // ---- cart ---------------------------------------------------------------------
@@ -838,15 +887,37 @@ public final class AppState {
         return result;
     }
 
+    /** Takeaway orders placed by a party seated at this table (to be brought to the table); still being made. */
+    public List<SentOrder> takeawayAtTable(int tableNo) {
+        List<SentOrder> result = new ArrayList<>();
+        TableSession session = sessions.get(tableNo);
+        if (session == null) {
+            return result;
+        }
+        for (SentOrder o : sentOrders) {
+            if (!o.dineIn() && o.order().tableNo() == tableNo && !o.isCancelled()
+                    && !o.sentAt().isBefore(session.seatedAt())) {
+                result.add(o);
+            }
+        }
+        return result;
+    }
+
     /** Free / Seated / In kitchen / Unpaid / Paid (legend of frame 15). */
     public String tableStatus(int tableNo) {
         if (!sessions.containsKey(tableNo)) {
-            return "Free";
+            // no party seated here, but an open order from orders.json keeps the table busy
+            return findTable(tableNo).filter(t -> !t.isFree()).isPresent() ? "Seated" : "Free";
         }
         List<SentOrder> active = new ArrayList<>();
         for (SentOrder o : ordersForTable(tableNo)) {
             if (!o.isCancelled()) {
                 active.add(o);
+            }
+        }
+        for (SentOrder o : takeawayAtTable(tableNo)) {      // a takeaway for this table is also being made
+            if (o.isInKitchen()) {
+                return "In kitchen";
             }
         }
         if (active.isEmpty()) {
@@ -926,6 +997,9 @@ public final class AppState {
         cartQty.clear();
         cartNotes.clear();
         allergies.clear();
+        aiHints.clear();
+        pendingNoteItem = null;
+        allergyAnswered = false;
         chatLog.clear();
         chatTimes.clear();
         quickReplies.clear();

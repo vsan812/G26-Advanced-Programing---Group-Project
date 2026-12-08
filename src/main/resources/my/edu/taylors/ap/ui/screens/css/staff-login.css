@@ -48,7 +48,7 @@
 }
 
 .login-icon-text {
-    -fx-font-size: 28px;
+    -fx-font-size: 29px;
 }
 
 .login-title {
@@ -59,7 +59,7 @@
 }
 
 .login-sub {
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-text-fill: kp-muted;
 }
 
@@ -70,14 +70,14 @@
     -fx-border-width: 2;
     -fx-border-radius: 14;
     -fx-pref-height: 64;
-    -fx-font-size: 22px;
+    -fx-font-size: 23px;
     -fx-alignment: center;
     -fx-text-fill: kp-ink;
     -fx-prompt-text-fill: #b8aca0;
 }
 
 .login-error {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: kp-warn;
 }
@@ -86,7 +86,7 @@
     -fx-background-color: linear-gradient(to right, #5a3d2b 0%, #2e1d14 100%);
     -fx-background-radius: 12;
     -fx-min-height: 46;
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
     -fx-cursor: hand;
@@ -97,7 +97,7 @@
 }
 
 .login-hint {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 12.5px;
     -fx-text-fill: kp-muted;
     -fx-padding: 4 0 0 0;
 }
@@ -116,7 +116,7 @@
 }
 
 .compact .login-title {
-    -fx-font-size: 26px;
+    -fx-font-size: 27px;
 }
 
 .narrow .login-content {

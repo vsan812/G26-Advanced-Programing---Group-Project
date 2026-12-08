@@ -790,11 +790,11 @@ public final class WaitingAnimation {
     /** The restaurant name in the same script as the welcome logo ("Lee Yi San"). */
     private static Text brandText(double centerX, double y, double width, String color) {
         Text name = new Text("Lee Yi San");
-        name.setFont(Font.font("Great Vibes", 10));
+        name.setFont(Font.font("Pacifico", 10));
         // Scale the lettering so it always fits the given width, whatever font is available.
         double natural = name.getLayoutBounds().getWidth();
         if (natural > 0) {
-            name.setFont(Font.font("Great Vibes", 10 * width / natural));
+            name.setFont(Font.font("Pacifico", 10 * width / natural));
         }
         name.setX(centerX - name.getLayoutBounds().getWidth() / 2);
         name.setY(y);
