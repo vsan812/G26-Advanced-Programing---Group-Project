@@ -79,13 +79,15 @@
 
 .tile-number {
     -fx-font-size: 25px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
 .tile-status {
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-muted;
 }
 
@@ -132,7 +134,8 @@
 
 .drawer-title {
     -fx-font-size: 23px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
 }
 
@@ -162,7 +165,8 @@
     -fx-background-radius: 10;
     -fx-padding: 2 9 2 9;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-background-color: #f2ecea;
     -fx-text-fill: #8d7c6e;
 }
@@ -200,7 +204,8 @@
 
 .due-amount {
     -fx-font-size: 25px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 

@@ -52,6 +52,9 @@ public class RealScreensApp extends Application {
                     JsonStore.of(menuJson, my.edu.taylors.ap.scenario.mine.MenuItem.class).findAll(),
                     rules, cfg.clock());
             Pricing.install(priceService, rules.serviceChargePercent());
+            // House rule K2 (Teh Tarik cap per order in the weekday rush) is a limit per order, not stock.
+            AppState.get().installRushHourCap(rules.rushHourTehTarikCap(), rules.rushHourEndMinute(),
+                    () -> java.time.LocalDateTime.now(cfg.clock()));
             // Real floor plan from runtime/floor-plan.json (created with a default the first time).
             try {
                 AppState.get().installFloorPlan(my.edu.taylors.ap.ui.screens.util.FloorPlanFile

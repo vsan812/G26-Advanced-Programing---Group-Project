@@ -39,7 +39,8 @@
 
 .mh-title {
     -fx-font-size: 32px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -55,7 +56,8 @@
 }
 
 .mh-desc-bold {
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
 }
 
 .home-ask {
@@ -82,7 +84,8 @@
     -fx-background-radius: 10;
     -fx-text-fill: white;
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-padding: 9 14 9 14;
     -fx-cursor: hand;
 }
@@ -110,7 +113,8 @@
 
 .mh-allergy {
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -145,7 +149,8 @@
 
 .pk-title {
     -fx-font-size: 15.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -160,7 +165,8 @@
     -fx-border-color: #e8dccd;
     -fx-border-radius: 16;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #5d4d41;
     -fx-padding: 5 12 5 12;
     -fx-cursor: hand;
@@ -197,7 +203,8 @@
 
 .pk-name {
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -235,7 +242,8 @@
 
 .price-amount {
     -fx-font-size: 17px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -243,7 +251,8 @@
 
 .mh-menu-head {
     -fx-font-size: 18px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
     -fx-padding: 12 0 0 2;
 }
@@ -325,13 +334,15 @@
 
 .dish-name-text {
     -fx-font-size: 15.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: kp-ink;
 }
 
 .dish-star {
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: kp-star;
 }
 
@@ -343,7 +354,8 @@
 
 .dish-warn {
     -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-warn;
 }
 

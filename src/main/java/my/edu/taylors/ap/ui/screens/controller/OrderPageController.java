@@ -275,6 +275,11 @@ public class OrderPageController {
     }
 
     private void changeQuantity(MenuItem item, int quantity) {
+        String limit = state.limitWarning(item, quantity);
+        if (limit != null) {
+            Dialogs.warn("Order limit", limit);
+            return;
+        }
         if (!state.setQuantity(item, quantity)) {
             Dialogs.warn("Not enough stock", "Only " + (state.stockLeft(item) + state.cartQuantity(item))
                     + " " + item.name() + " available.");

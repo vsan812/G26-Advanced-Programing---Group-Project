@@ -122,7 +122,8 @@
     -fx-background-color: transparent;
     -fx-background-radius: 14;
     -fx-text-fill: white;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-font-size: 13px;
     -fx-padding: 0 12 0 12;
     -fx-min-height: 28;
@@ -145,7 +146,8 @@
     -fx-background-radius: 16;
     -fx-padding: 6 14 6 14;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-brown;
     -fx-cursor: hand;
 }
@@ -226,7 +228,8 @@
 
 .ss-feature-title {
     -fx-font-size: 15.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -241,7 +244,8 @@
 
 .ss-fav-head {
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-accent;
 }
 
@@ -270,7 +274,8 @@
 
 .ssf-name {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
     -fx-text-alignment: center;
     -fx-alignment: center;
@@ -278,7 +283,8 @@
 
 .ssf-price {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-accent;
 }
 
@@ -309,13 +315,15 @@
 
 .ss-open {
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-green;
 }
 
 .ss-closed {
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-warn;
 }
 
@@ -401,7 +409,8 @@
 
 .seg-btn:selected {
     -fx-background-color: white;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
     -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.12), 6, 0, 0, 1);
 }
@@ -411,7 +420,8 @@
     -fx-background-color: transparent;
     -fx-padding: 0 0 0 2;
     -fx-font-size: 21px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-brown-2;
     -fx-cursor: hand;
 }
@@ -432,7 +442,8 @@
 }
 
 .kp-dialog > .header-panel .label {
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
     -fx-font-size: 16px;
 }

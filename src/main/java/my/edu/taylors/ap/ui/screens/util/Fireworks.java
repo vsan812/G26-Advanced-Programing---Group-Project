@@ -61,7 +61,7 @@ public final class Fireworks {
 
         // The "thank you" banner pops in first.
         Text banner = new Text("Order sent! Enjoy your meal");
-        banner.setFont(Font.font("Fredoka", FontWeight.BOLD, 26));
+        banner.setFont(Font.font("Fredoka Bold", 26));
         banner.setFill(Color.web("#ffffff"));
         banner.setStroke(Color.web("#c0392b"));
         banner.setStrokeWidth(1.2);

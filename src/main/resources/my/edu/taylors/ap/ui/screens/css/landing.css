@@ -68,7 +68,8 @@
 
 .role-title {
     -fx-font-size: 32px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
     -fx-padding: 8 0 0 0;
 }
@@ -90,7 +91,8 @@
     -fx-background-color: transparent;
     -fx-padding: 0;
     -fx-font-size: 21px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #c47a45;
     -fx-cursor: hand;
 }

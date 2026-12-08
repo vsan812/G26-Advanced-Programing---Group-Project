@@ -248,7 +248,7 @@ public class ChatPanelController {
     /** Free chat goes to the real agent; the UI's own buttons (confirm, tell me about) keep their cards. */
     private boolean useRealAi(String text) {
         if (!state.hasAi() || state.isAwaitingAllergyCheck() || assistant.isNoteChip(text)
-                || assistant.isOrderText(text)) {      // clear orders ("i want milo ais") go into the app cart
+                || assistant.isOrderText(text) || assistant.isServiceModeText(text)) {      // clear orders ("i want milo ais") go into the app cart
             return false;
         }
         String t = text.trim().toLowerCase(Locale.ROOT);
@@ -339,6 +339,11 @@ public class ChatPanelController {
             if (answer.isEmpty() || answer.get() != addAnyway) {
                 return;
             }
+        }
+        String limit = state.limitWarning(item, state.cartQuantity(item) + 1);
+        if (limit != null) {
+            Dialogs.warn("Order limit", limit);
+            return;
         }
         if (!state.addToCart(item, 1)) {
             int left = Math.max(0, state.stockLeft(item));

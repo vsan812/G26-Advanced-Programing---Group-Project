@@ -71,7 +71,8 @@
     -fx-alignment: center;
     -fx-padding: 0 5 0 5;
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #3d2a1e;
 }
 
@@ -89,7 +90,8 @@
 
 .col-head {
     -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #7a5a44;
 }
 
@@ -113,7 +115,8 @@
 
 .cell-id {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -141,13 +144,15 @@
     -fx-background-radius: 8;
     -fx-padding: 1 7 1 7;
     -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #b8432f;
 }
 
 .cell-total {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 

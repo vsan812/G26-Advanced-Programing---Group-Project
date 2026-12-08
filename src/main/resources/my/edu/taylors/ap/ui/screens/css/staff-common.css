@@ -35,7 +35,8 @@
 
 .staff-menu-head {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #7a5a44;
     -fx-padding: 0 0 8 14;
 }
@@ -70,7 +71,8 @@
 }
 
 .staff-nav.active .staff-nav-text {
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
 }
 
@@ -81,7 +83,8 @@
     -fx-alignment: center;
     -fx-padding: 0 6 0 6;
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
 }
 
@@ -104,7 +107,8 @@
 
 .open-today-title {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -144,7 +148,8 @@
 
 .stat-value {
     -fx-font-size: 23px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -160,7 +165,8 @@
 
 .staff-card-title {
     -fx-font-size: 18px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -172,7 +178,8 @@
     -fx-alignment: center;
     -fx-padding: 0 8 0 8;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -187,7 +194,8 @@
     -fx-background-radius: 10;
     -fx-padding: 2 9 2 9;
     -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
 }
 
 .st-sent-to-kitchen {
@@ -220,7 +228,8 @@
     -fx-background-radius: 8;
     -fx-padding: 5 10 5 10;
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #b8432f;
 }
 
@@ -231,7 +240,8 @@
     -fx-background-radius: 9;
     -fx-padding: 6 12 6 12;
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
     -fx-cursor: hand;
 }
@@ -245,7 +255,8 @@
     -fx-background-radius: 9;
     -fx-padding: 6 12 6 12;
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #3d2a1e;
     -fx-cursor: hand;
 }
@@ -260,7 +271,8 @@
     -fx-min-height: 46;
     -fx-padding: 8 16 8 16;
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
     -fx-cursor: hand;
 }
@@ -271,7 +283,8 @@
     -fx-min-height: 46;
     -fx-padding: 8 16 8 16;
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #3d2a1e;
     -fx-cursor: hand;
 }
@@ -310,7 +323,8 @@
 
 .order-card-id {
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -321,7 +335,8 @@
 
 .order-card-call {
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: #6b46a8;
 }
 
@@ -350,7 +365,8 @@
 
 .order-card-total {
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 

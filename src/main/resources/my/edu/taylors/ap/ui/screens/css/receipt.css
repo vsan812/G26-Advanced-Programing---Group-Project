@@ -25,14 +25,16 @@
 
 .hero-title {
     -fx-font-size: 34px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
     -fx-text-alignment: center;
 }
 
 .hero-headline-text {
     -fx-font-size: 34px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: kp-dark;
 }
 
@@ -52,7 +54,8 @@
 }
 
 .hero-sub-bold {
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
 }
 
 .hero-art-fallback {
@@ -76,7 +79,8 @@
 
 .op-head {
     -fx-font-size: 17px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -107,7 +111,8 @@
 
 .ticket-id {
     -fx-font-size: 32px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
 }
 
@@ -168,7 +173,8 @@
 
 .pay-total-amount {
     -fx-font-size: 25px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -220,7 +226,8 @@
 
 .allergy-note-bold {
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: kp-dark;
 }
 
@@ -245,7 +252,8 @@
     -fx-background-radius: 10;
     -fx-min-height: 46;
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.25), 10, 0, 0, 3);
@@ -261,7 +269,8 @@
     -fx-min-height: 46;
     -fx-pref-width: 180;
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #3d2a1e;
     -fx-cursor: hand;
 }
@@ -291,7 +300,8 @@
     -fx-background-radius: 12;
     -fx-padding: 3 10 3 10;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #5d4d41;
 }
 
@@ -325,7 +335,8 @@
 
 .rc-name {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -341,7 +352,8 @@
 
 .rc-amount {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -369,7 +381,8 @@
 .total-line-label,
 .total-line-value {
     -fx-font-size: 19px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 

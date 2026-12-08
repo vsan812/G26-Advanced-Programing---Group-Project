@@ -43,7 +43,7 @@ import my.edu.taylors.ap.ui.screens.util.TimeAgo;
  */
 public class StaffPaymentController {
 
-    private static final double SIDE_BY_SIDE_MIN = 900;
+    private static final double SIDE_BY_SIDE_MIN = 760;
     private static final double BILLS_WIDTH = 378;
 
     @FXML private VBox staffPaymentRoot;
@@ -131,6 +131,8 @@ public class StaffPaymentController {
         showBill();
         state.addOrderListener(this::onOrdersChanged);
         staffScroll.widthProperty().addListener((obs, o, n) -> relayout());
+        // The real width of the content (without the vertical scroll bar) decides side by side or stacked.
+        paymentContent.widthProperty().addListener((obs, o, n) -> relayout());
     }
 
     // ---- handlers -----------------------------------------------------------------
@@ -473,13 +475,16 @@ public class StaffPaymentController {
 
     /** Figma: bills 378 + detail 730 side by side; stacked when narrow. */
     private void relayout() {
-        double width = staffScroll.getWidth() - 6;
+        double width = paymentContent.getWidth() > 0
+                ? Math.floor(paymentContent.getWidth() - paymentContent.getInsets().getLeft()
+                        - paymentContent.getInsets().getRight()) - 1
+                : staffScroll.getWidth() - 24;       // before the first layout pass
         if (width <= 0) {
             return;
         }
         double gap = paymentContent.getHgap();
         boolean sideBySide = width >= SIDE_BY_SIDE_MIN;
-        double left = sideBySide ? Math.min(BILLS_WIDTH, Math.floor(width * 0.34)) : width;
+        double left = sideBySide ? Math.min(BILLS_WIDTH, Math.max(300, Math.floor(width * 0.34))) : width;
         double right = sideBySide ? Math.floor(width - gap - left) : width;
         billsCard.setPrefWidth(left);
         billsCard.setMaxWidth(left);

@@ -53,7 +53,8 @@
 
 .login-title {
     -fx-font-size: 32px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
     -fx-padding: 6 0 0 0;
 }
@@ -78,7 +79,8 @@
 
 .login-error {
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-warn;
 }
 
@@ -87,7 +89,8 @@
     -fx-background-radius: 12;
     -fx-min-height: 46;
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
     -fx-cursor: hand;
 }

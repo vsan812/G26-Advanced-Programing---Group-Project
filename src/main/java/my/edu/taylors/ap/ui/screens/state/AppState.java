@@ -631,6 +631,9 @@ public final class AppState {
         if (quantity <= 0) {
             throw new IllegalArgumentException("quantity must be positive: " + quantity);
         }
+        if (limitWarning(item, cartQty.getOrDefault(item.id(), 0) + quantity) != null) {
+            return false;
+        }
         int left = stockLeft(item);
         if (left >= 0 && quantity > left) {
             return false;
@@ -640,10 +643,45 @@ public final class AppState {
         return true;
     }
 
+    // ---- per-order limit (house rule K2: Teh Tarik cap in the weekday morning rush) -----------
+
+    private int rushCap = -1;
+    private int rushEndMinute;
+    private java.util.function.Supplier<java.time.LocalDateTime> rushClock = java.time.LocalDateTime::now;
+
+    /** Installs rule K2: at most {@code cap} Teh Tarik per order on weekdays before {@code endMinute}. */
+    public void installRushHourCap(int cap, int endMinute, java.util.function.Supplier<java.time.LocalDateTime> now) {
+        this.rushCap = cap;
+        this.rushEndMinute = endMinute;
+        this.rushClock = now;
+    }
+
+    /**
+     * Null when {@code quantity} of this dish is fine for one order; otherwise the sentence to show.
+     * This is a limit per order, not a stock level: the dish is never "sold out" because of it.
+     */
+    public String limitWarning(MenuItem item, int quantity) {
+        if (rushCap < 0 || !"D01".equals(item.code()) || quantity <= rushCap) {
+            return null;
+        }
+        java.time.LocalDateTime now = rushClock.get();
+        boolean weekday = now.getDayOfWeek().getValue() <= 5;
+        int minute = now.getHour() * 60 + now.getMinute();
+        if (!weekday || minute >= rushEndMinute) {
+            return null;
+        }
+        return "In the weekday morning rush (until " + String.format("%d:%02d", rushEndMinute / 60, rushEndMinute % 60)
+                + ") one order can have at most " + rushCap + " " + item.name()
+                + ". You can order more in a separate order, or after the rush.";
+    }
+
     /** Sets the quantity of one line; 0 removes it. Returns {@code false} when stock is short. */
     public boolean setQuantity(MenuItem item, int quantity) {
         if (quantity < 0) {
             throw new IllegalArgumentException("quantity must not be negative");
+        }
+        if (limitWarning(item, quantity) != null) {
+            return false;
         }
         int current = cartQty.getOrDefault(item.id(), 0);
         if (quantity > current) {

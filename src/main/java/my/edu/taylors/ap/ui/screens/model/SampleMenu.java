@@ -24,7 +24,7 @@ public final class SampleMenu {
     public static List<MenuItem> items() {
         return List.of(
                 new MenuItem("teh-tarik", "D01", "Teh Tarik", 280, List.of("dairy"),
-                        "food-teh-tarik.png", "🧋", true, 6,
+                        "food-teh-tarik.png", "🧋", true, -1,
                         "Creamy pick-me-up for the afternoon",
                         Set.of("drink", "sweet", "energy")),
                 new MenuItem("kopi-o", "D02", "Kopi O", 220, List.of(),

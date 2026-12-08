@@ -23,7 +23,8 @@
 
 .cch-title {
     -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -50,7 +51,8 @@
 
 .live-text {
     -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #2f6a45;
 }
 
@@ -67,7 +69,8 @@
 
 .cp-hero-title {
     -fx-font-size: 28px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
     -fx-text-alignment: center;
 }
@@ -78,7 +81,8 @@
 }
 
 .cp-hero-bold {
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
 }
 
 .prompt-grid {
@@ -135,7 +139,8 @@
 }
 
 .msg-bot-bold {
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
 }
 
 .avatar {
@@ -168,7 +173,8 @@
 
 .sg-head {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-muted;
 }
 
@@ -196,7 +202,8 @@
 
 .sg-name-text {
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: kp-ink;
 }
 
@@ -212,7 +219,8 @@
 
 .sg-card .price-amount {
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -264,19 +272,22 @@
 
 .pill-name {
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: kp-ink;
 }
 
 .pill-note {
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-fill: #b5652f;
 }
 
 .pill-total {
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -285,7 +296,8 @@
     -fx-background-radius: 14;
     -fx-text-fill: white;
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-padding: 4 14 4 14;
     -fx-cursor: hand;
 }
@@ -345,7 +357,8 @@
 
 .check-title {
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -354,7 +367,8 @@
     -fx-background-radius: 10;
     -fx-padding: 1 9 1 9;
     -fx-font-size: 12.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-muted;
 }
 
@@ -379,7 +393,8 @@
 
 .check-line-amount {
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -407,7 +422,8 @@
 
 .check-total {
     -fx-font-size: 20px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -427,7 +443,8 @@
     -fx-min-height: 42;
     -fx-pref-width: 112;
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-brown;
     -fx-cursor: hand;
 }
@@ -451,7 +468,8 @@
 
 .btn-main-text {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
 }
 
@@ -474,7 +492,8 @@
 
 .sent-headline {
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-star;
 }
 
@@ -485,7 +504,8 @@
 
 .sent-id {
     -fx-font-size: 25px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
 }
 
@@ -504,7 +524,8 @@
 
 .sent-status {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -515,7 +536,8 @@
     -fx-border-radius: 15;
     -fx-padding: 4 12 4 12;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #b8432f;
     -fx-cursor: hand;
 }
@@ -529,7 +551,8 @@
 .sent-link {
     -fx-background-color: transparent;
     -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #c47a45;
     -fx-cursor: hand;
 }

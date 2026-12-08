@@ -185,7 +185,7 @@ final class ChatCards {
 
     private static VBox suggestions(ChatEntry.Suggestions suggestions, ChatPanelController chat) {
         AppState state = AppState.get();
-        Label head = new Label("KOPI AI SUGGESTS");
+        Label head = new Label("LYS KOPI AI SUGGESTS");
         head.getStyleClass().add("sg-head");
         VBox box = new VBox(head);
         box.getStyleClass().add("sg-list");

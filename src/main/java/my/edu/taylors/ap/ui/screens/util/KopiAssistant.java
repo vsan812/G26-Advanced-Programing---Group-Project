@@ -85,8 +85,12 @@ public final class KopiAssistant {
 
     /** "i want", "can i have", "give me"... at the start of an order phrase. */
     private static final Pattern FILLER = Pattern.compile(
-            "^((hi|hello|hey|yes|yeah|ya|ok|okay)[ ,]+)?(i want|i wanna|i would like|i'd like|i'll have|i will have|can i have|can i get|"
+            "^((hi|hello|hey|yes|yeah|ya|ok|okay|then|also|so|oh)[ ,]+)?(i want|i wanna|i would like|i'd like|i'll have|i will have|can i have|can i get|"
                     + "could i have|may i have|give me|get me|let me have|order|add)(\\s+to\\s+(my\\s+)?(cart|order))?\\s+");
+    private static final Pattern TAKEAWAY_WORDS =
+            Pattern.compile("\\b(take ?away|take ?out|tapau|bungkus|to go)\\b");
+    private static final Pattern DINE_WORDS =
+            Pattern.compile("\\b(dine ?in|eat here|eating here|makan sini)\\b");
     private static final Pattern LEADING_QTY =
             Pattern.compile("^(\\d{1,2}|one|two|three|four|five)\\s*(x\\s*)?(.*)$");
     /** Order notes recognised after a dish name. */
@@ -165,9 +169,21 @@ public final class KopiAssistant {
 
         List<String> learned = learnAllergies(text);
 
+        // "3 milo ais take away", "dine in please": remember how they want to eat.
+        boolean wantsTakeaway = TAKEAWAY_WORDS.matcher(text).find();
+        boolean wantsDineIn = DINE_WORDS.matcher(text).find();
+        if (wantsTakeaway || wantsDineIn) {
+            state.setDineIn(!wantsTakeaway);
+        }
+
         Map<MenuItem, ParsedLine> order = parseOrder(text);
         if (!order.isEmpty()) {
             return addOrder(order, learned);
+        }
+        if (isServiceModeText(text)) {
+            state.addAiHint("the customer chose " + (wantsTakeaway ? "takeaway" : "dine in") + " in the app");
+            return bot("Okay, " + (wantsTakeaway ? "takeaway" : "dine in")
+                    + "! What would you like to order?", QUICK_DEFAULT);
         }
 
         if (text.startsWith("no allerg")) {
@@ -256,6 +272,11 @@ public final class KopiAssistant {
         for (Map.Entry<MenuItem, ParsedLine> e : order.entrySet()) {
             MenuItem item = e.getKey();
             ParsedLine parsed = e.getValue();
+            String limit = state.limitWarning(item, state.cartQuantity(item) + parsed.quantity);
+            if (limit != null) {
+                problems.add(limit.replaceAll("\\.$", ""));
+                continue;
+            }
             if (!state.addToCart(item, parsed.quantity)) {
                 int left = Math.max(0, state.stockLeft(item));
                 problems.add(left == 0 ? item.name() + " is sold out"
@@ -287,7 +308,6 @@ public final class KopiAssistant {
             text.append(" ⚠ Heads up: ").append(String.join("; ", problems)).append('.');
         }
         entries.add(new ChatEntry.Bot(text.toString()));
-        entries.add(pill());
         MenuItem lastAdded = null;
         for (MenuItem candidate : order.keySet()) {
             if (state.cartQuantity(candidate) > 0) {
@@ -295,14 +315,24 @@ public final class KopiAssistant {
             }
         }
         if (lastAdded == null) {
+            entries.add(pill());
             return new Reply(entries, QUICK_AFTER_ORDER);
         }
         state.setPendingNoteItem(lastAdded);          // same "any special request?" step as the + button
         entries.add(new ChatEntry.Bot("Any special request for **" + lastAdded.name()
                 + "**? Tap one below, or tap **No request**."));
+        entries.add(pill());                          // cart card goes last so it never splits the two messages
         List<String> chips = new ArrayList<>(lastAdded.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
         chips.add(NO_REQUEST);
         return new Reply(entries, chips);
+    }
+
+    /** "i want take away" / "dine in please": only says how they want to eat, no dish. */
+    public boolean isServiceModeText(String text) {
+        String t = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+        return !t.isEmpty() && !t.contains("?") && t.split("\\s+").length <= 6
+                && (TAKEAWAY_WORDS.matcher(t).find() || DINE_WORDS.matcher(t).find())
+                && parseOrder(t).isEmpty();
     }
 
     /** True when the typed text is a plain order ("i want 5 milo ais and 2 kaya") that the app can add itself. */

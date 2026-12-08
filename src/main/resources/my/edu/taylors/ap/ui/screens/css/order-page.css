@@ -23,7 +23,8 @@
 
 .sh-title {
     -fx-font-size: 19px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -32,7 +33,8 @@
     -fx-background-radius: 12;
     -fx-padding: 3 10 3 10;
     -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #5d4d41;
 }
 
@@ -81,7 +83,8 @@
 
 .line-name {
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -120,7 +123,8 @@
 
 .qty-value {
     -fx-font-size: 15px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
     -fx-min-width: 16;
     -fx-alignment: center;
@@ -128,7 +132,8 @@
 
 .line-total {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
     -fx-min-width: 56;
     -fx-alignment: center-right;
@@ -167,7 +172,8 @@
     -fx-background-radius: 18;
     -fx-text-fill: white;
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-padding: 8 14 8 14;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(168, 97, 47, 0.35), 10, 0, 0, 3);
@@ -188,7 +194,8 @@
 
 .sent-head {
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -222,7 +229,8 @@
 
 .mo-id {
     -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -264,7 +272,8 @@
 
 .sum-title {
     -fx-font-size: 17px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -288,7 +297,8 @@
 .sum-total-label,
 .sum-total {
     -fx-font-size: 19px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -297,7 +307,8 @@
     -fx-background-radius: 14;
     -fx-text-fill: white;
     -fx-font-size: 15.5px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-min-height: 49;
     -fx-padding: 8 14 8 14;
     -fx-alignment: center;
