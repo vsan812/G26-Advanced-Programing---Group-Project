@@ -7,10 +7,13 @@ import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
+import dev.langchain4j.rag.content.Content;
+import dev.langchain4j.rag.content.ContentMetadata;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
+import my.edu.taylors.ap.trace.TraceLogger;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -21,23 +24,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * TODO [B2] Retrieval-Augmented Generation over your scenario's {@code docs/} folder.
- * <p>
- * Steps (see the brief, section "LangChain4j primer - RAG"):
- * <ol>
- *   <li>Load every document: {@code FileSystemDocumentLoader.loadDocuments(docsDir, new TextDocumentParser())}</li>
- *   <li>Split into chunks: {@code DocumentSplitters.recursive(chars, overlap)} - justify your sizes</li>
- *   <li>Embed with the in-process model {@code new AllMiniLmL6V2EmbeddingModel()}</li>
- *   <li>Store vectors in an {@code InMemoryEmbeddingStore<TextSegment>} via {@code EmbeddingStoreIngestor}</li>
- *   <li>Persist: {@code store.serializeToFile(...)} to runtime/embeddings.json and reload it with
- *       {@code InMemoryEmbeddingStore.fromFile(...)} on the next start - but ONLY if the documents did not
- *       change (hint: store a SHA-256 fingerprint of the docs next to the file)</li>
- * </ol>
- *
- * TODO [B2] Completed
  * Retrieval-Augmented Generation (RAG) over the scenario's {@code docs/} folder.
  * <p>
  * Pipeline: load .md/.txt files -> split into overlapping chunks -> embed each chunk with an
@@ -48,37 +38,38 @@ import java.util.stream.Stream;
  * avoids re-embedding everything on every launch.
  */
 public class KnowledgeBase {
-    /** Chunking parameters: justify your choice in the design report (Part A, A4). */
-    public static final int CHUNK_CHARS = 600;
-    public static final int OVERLAP_CHARS = 80;
+    /** Chunking parameters: justified in Part A, A4 (600 chars / 80 overlap keeps one house
+     rule or promotion intact per chunk; maxResults=3 and minScore=0.5 discard weakly
+     related chunks without overwhelming the local model's prompt). */
+    public static final int CHUNK_CHARS = 300;
+    public static final int OVERLAP_CHARS = 50;
     public static final int MAX_RESULTS = 3;
-    public static final double MIN_SCORE = 0.55;
+    public static final double MIN_SCORE = 0.5;
+
     private final EmbeddingModel embeddingModel;
     private final InMemoryEmbeddingStore<TextSegment> store;
-
     private final boolean rebuilt;
+    private final TraceLogger trace;
 
-    private KnowledgeBase(EmbeddingModel embeddingModel, InMemoryEmbeddingStore<TextSegment> store, boolean rebuilt) {
+    private KnowledgeBase(EmbeddingModel embeddingModel, InMemoryEmbeddingStore<TextSegment> store,
+                          boolean rebuilt, TraceLogger trace) {
         this.embeddingModel = embeddingModel;
         this.store = store;
         this.rebuilt = rebuilt;
+        this.trace = trace;
     }
 
     /**
      * Loads the persisted store if it is still valid for {@code docsDir}, otherwise rebuilds it.
      */
-    public static KnowledgeBase openOrBuild(Path docsDir, Path storeFile) {
-        // TODO [B2]
-        //throw new UnsupportedOperationException("RAG is not implemented yet (Part B, task B2)");
-
-        // TODO [B2] Completed
+    public static KnowledgeBase openOrBuild(Path docsDir, Path storeFile, TraceLogger trace) {
         EmbeddingModel model = new AllMiniLmL6V2EmbeddingModel();
         String fingerprint = fingerprint(docsDir);
         Path fingerprintFile = storeFile.resolveSibling(storeFile.getFileName() + ".sha256");
         try {
             if (Files.exists(storeFile) && Files.exists(fingerprintFile)
                     && Files.readString(fingerprintFile).trim().equals(fingerprint)) {
-                return new KnowledgeBase(model, InMemoryEmbeddingStore.fromFile(storeFile), false);
+                return new KnowledgeBase(model, InMemoryEmbeddingStore.fromFile(storeFile), false, trace);
             }
             InMemoryEmbeddingStore<TextSegment> store = new InMemoryEmbeddingStore<>();
             List<Document> docs = FileSystemDocumentLoader.loadDocuments(docsDir, new TextDocumentParser());
@@ -91,25 +82,49 @@ public class KnowledgeBase {
             Files.createDirectories(storeFile.toAbsolutePath().getParent());
             store.serializeToFile(storeFile);
             Files.writeString(fingerprintFile, fingerprint);
-            return new KnowledgeBase(model, store, true);
+            return new KnowledgeBase(model, store, true, trace);
         } catch (IOException e) {
             throw new UncheckedIOException("Knowledge base I/O failed", e);
         }
     }
 
-    /** The retriever that AiServices calls before every user message. */
+    /** The retriever that AiServices calls before every user message. Logs each retrieval
+     (the question and how many chunks matched) so B2's evidence can be pulled from the trace. */
     public ContentRetriever retriever() {
-        return EmbeddingStoreContentRetriever.builder()
+        ContentRetriever real = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(store)
                 .embeddingModel(embeddingModel)
-                .maxResults(3)        // TODO [B2] tune and justify maxResults / minScore
-                .minScore(0.5)
+                .maxResults(MAX_RESULTS)
+                .minScore(MIN_SCORE)
                 .build();
-    }
 
-    public boolean wasRebuilt() {
-        return rebuilt;
+        return query -> {
+            List<Content> results = real.retrieve(query);
+
+            List<Map<String, Object>> chunks = results.stream()
+                    .map(c -> {
+                        Map<String, Object> m = new java.util.LinkedHashMap<>();
+                        m.put("text", clip(c.textSegment().text()));
+                        m.put("score", c.metadata() == null ? null : c.metadata().get(ContentMetadata.SCORE));
+                        return m;
+                    })
+                    .toList();
+
+            trace.log("rag.retrieval", Map.of(
+                    "query", query.text(),
+                    "resultCount", results.size(),
+                    "chunks", chunks));
+
+            return results;
+        };
     }
+        private static String clip (String s){
+            return s.length() > 200 ? s.substring(0, 197) + "..." : s;
+        }
+
+        public boolean wasRebuilt () {
+            return rebuilt;
+        }
 
     /** SHA-256 over file names + contents of every document, in a stable order. */
     static String fingerprint(Path docsDir) {
