@@ -703,3 +703,12 @@
 .narrow .composer-input {
     -fx-font-size: 15px;
 }
+
+/* gift icon on the round button next to the message box (promotions and house rules) */
+.mic-btn .round-icon {
+    -fx-fill: #3d2a1e;
+}
+
+.mic-btn:hover .round-icon {
+    -fx-fill: #c47a45;
+}

@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens;
 
 import javafx.application.Application;
@@ -52,6 +52,8 @@ public class RealScreensApp extends Application {
                     JsonStore.of(menuJson, my.edu.taylors.ap.scenario.mine.MenuItem.class).findAll(),
                     rules, cfg.clock());
             Pricing.install(priceService, rules.serviceChargePercent());
+            Pricing.installTreat(rules.freeToastThresholdSen(), () -> java.time.LocalDateTime.now(cfg.clock()));
+            Pricing.installHouseRules(rules);
             // House rule K2 (Teh Tarik cap per order in the weekday rush) is a limit per order, not stock.
             AppState.get().installRushHourCap(rules.rushHourTehTarikCap(), rules.rushHourEndMinute(),
                     () -> java.time.LocalDateTime.now(cfg.clock()));
@@ -72,6 +74,8 @@ public class RealScreensApp extends Application {
                             realTools,
                             JsonStore.of(cfg.runtimeDir().resolve("orders.json"),
                                     my.edu.taylors.ap.scenario.mine.OrderRecord.class),
+                            JsonStore.of(cfg.runtimeDir().resolve("quotes.json"),
+                                    my.edu.taylors.ap.scenario.mine.StoredQuote.class),
                             cfg.clock()));
                 }
             }

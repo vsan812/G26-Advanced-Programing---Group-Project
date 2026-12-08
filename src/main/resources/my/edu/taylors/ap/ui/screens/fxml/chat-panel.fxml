@@ -21,7 +21,7 @@
         <HBox fx:id="headAvatarHolder" styleClass="avatar-holder" alignment="CENTER" minWidth="-Infinity"/>
         <VBox styleClass="cch-text" HBox.hgrow="ALWAYS">
             <Label styleClass="cch-title" text="LYS Kopi AI"/>
-            <Label styleClass="cch-sub" text="Your ordering assistant · type, tap or speak"
+            <Label styleClass="cch-sub" text="Your ordering assistant · type or tap"
                    wrapText="true" minHeight="-Infinity"/>
         </VBox>
         <HBox styleClass="cch-live" alignment="CENTER" minWidth="-Infinity">
@@ -41,7 +41,7 @@
                     <Text styleClass="cp-hero-text" text="I'm "/>
                     <Text styleClass="cp-hero-text,cp-hero-bold" text="LYS Kopi AI"/>
                     <Text styleClass="cp-hero-text"
-                          text=". Just tell me what you feel like and I'll order it for you. You can type, tap, or speak."/>
+                          text=". Just tell me what you feel like and I'll order it for you. You can type or tap."/>
                 </TextFlow>
                 <!-- Prompt cards are built in ChatPanelController. -->
                 <VBox fx:id="promptGrid" styleClass="prompt-grid"/>
@@ -55,7 +55,7 @@
         <!-- Quick replies wrap onto a second line instead of scrolling sideways (nothing is cut off). -->
         <FlowPane fx:id="quickReplies" styleClass="quick-row" hgap="8" vgap="6" prefWrapLength="380"/>
         <HBox styleClass="composer" alignment="CENTER">
-            <Button fx:id="micButton" styleClass="mic-btn" text="🎤" minWidth="-Infinity" onAction="#onMic"/>
+            <Button fx:id="promoButton" styleClass="mic-btn" text="Promo" minWidth="-Infinity" onAction="#onPromo"/>
             <TextField fx:id="messageInput" styleClass="composer-input" promptText="Message LYS Kopi AI…"
                        HBox.hgrow="ALWAYS" onAction="#onSend"/>
             <Button fx:id="sendButton" styleClass="send-btn" text="➤" minWidth="-Infinity" onAction="#onSend"/>

@@ -50,6 +50,10 @@ public sealed interface ChatEntry {
     record CheckOrder(OrderDraft preview, int cartVersion, int sentCountWhenShown) implements ChatEntry {
     }
 
+    /** "Promotions and house rules" card, opened by the gift button next to the message box. */
+    record HouseRules() implements ChatEntry {
+    }
+
     /** "Order sent! 🎉" card with the cancel countdown (frame 10). */
     record OrderSent(String orderId) implements ChatEntry {
     }

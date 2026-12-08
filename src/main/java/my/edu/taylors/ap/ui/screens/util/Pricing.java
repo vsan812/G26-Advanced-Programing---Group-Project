@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.util;
 
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
@@ -8,7 +8,9 @@ import my.edu.taylors.ap.scenario.mine.Quote;
 import my.edu.taylors.ap.ui.screens.model.CartLine;
 import my.edu.taylors.ap.ui.screens.model.PriceBreakdown;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Prices an order in sen (integer maths only).
@@ -30,7 +32,56 @@ public final class Pricing {
     private static MyKopitiamService service;
     private static int serviceChargePercent = SERVICE_CHARGE_PERCENT;
 
+    /** K1 afternoon treat: seeded threshold and the rule clock (null until installTreat is called). */
+    private static long treatThresholdSen = -1;
+    private static Supplier<LocalDateTime> treatClock;
+
     private Pricing() {
+    }
+
+    /** Where the customer stands for the K1 free Kaya Toast right now. */
+    public record Treat(boolean active, boolean qualifies, long remainingSen, int percent, long thresholdSen) {
+        public static final Treat OFF = new Treat(false, false, 0, 0, 0);
+    }
+
+    private static my.edu.taylors.ap.scenario.mine.MyKopitiamRules houseRules;
+
+    /** The group's seeded house rules (null in the standalone preview). */
+    public static my.edu.taylors.ap.scenario.mine.MyKopitiamRules houseRules() {
+        return houseRules;
+    }
+
+    /** Current time on the rule clock (clock.fixed when the tutor sets it). */
+    public static LocalDateTime now() {
+        return treatClock == null ? LocalDateTime.now() : treatClock.get();
+    }
+
+    public static void installHouseRules(my.edu.taylors.ap.scenario.mine.MyKopitiamRules rules) {
+        houseRules = rules;
+    }
+
+    /** Lets the UI show the K1 progress bar (window 15:00-17:59 and the group's threshold). */
+    public static void installTreat(long thresholdSen, Supplier<LocalDateTime> now) {
+        treatThresholdSen = thresholdSen;
+        treatClock = now;
+    }
+
+    /** K1 status for a subtotal: active only inside the treat window. */
+    public static Treat treat(long subtotalSen) {
+        if (treatClock == null || treatThresholdSen <= 0) {
+            return Treat.OFF;
+        }
+        LocalDateTime now = treatClock.get();
+        int minute = now.getHour() * 60 + now.getMinute();
+        boolean active = minute >= my.edu.taylors.ap.scenario.mine.MyKopitiamRules.TREAT_START_MINUTE
+                && minute < my.edu.taylors.ap.scenario.mine.MyKopitiamRules.TREAT_END_MINUTE;
+        if (!active) {
+            return Treat.OFF;
+        }
+        boolean qualifies = subtotalSen >= treatThresholdSen;
+        long remaining = Math.max(0, treatThresholdSen - subtotalSen);
+        int percent = (int) Math.min(100, subtotalSen * 100 / treatThresholdSen);
+        return new Treat(true, qualifies, remaining, percent, treatThresholdSen);
     }
 
     /** Switches pricing to the real house rules. */

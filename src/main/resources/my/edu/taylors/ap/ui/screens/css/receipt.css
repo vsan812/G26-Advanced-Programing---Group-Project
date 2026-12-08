@@ -430,3 +430,140 @@
 .narrow .hero-headline-text {
     -fx-font-size: 29px;
 }
+
+/* ---------- order status (live) ---------- */
+
+.status-panel {
+    -fx-background-color: #fffdf9;
+    -fx-background-radius: 20;
+    -fx-border-color: #f0e4d6;
+    -fx-border-radius: 20;
+    -fx-padding: 19 18 19 18;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, rgba(61, 42, 30, 0.06), 12, 0, 0, 2);
+}
+
+.live-pill {
+    -fx-background-color: #dff1e3;
+    -fx-background-radius: 12;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 13px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
+    -fx-text-fill: #2f7a45;
+}
+
+.stepper {
+    -fx-padding: 4 0 0 0;
+}
+
+.step-circle {
+    -fx-background-color: #ece0d3;
+    -fx-background-radius: 20;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-width: 40;
+    -fx-pref-height: 40;
+    -fx-alignment: center;
+    -fx-font-size: 18px;
+}
+
+.step-circle.current {
+    -fx-background-color: #3f9b5b;
+    -fx-effect: dropshadow(gaussian, rgba(47, 122, 69, 0.40), 8, 0, 0, 2);
+}
+
+/* drawn icons: white on the green current step, dark green on done steps, grey-brown when still to come */
+.step-icon {
+    -fx-fill: #9a8573;
+}
+
+.step-circle.current .step-icon {
+    -fx-fill: white;
+}
+
+.step-circle.done .step-icon {
+    -fx-fill: #2f7a45;
+}
+
+.step-circle.done {
+    -fx-background-color: #c9e4cf;
+}
+
+.step-name {
+    -fx-font-size: 13px;
+    -fx-text-fill: #8a7766;
+}
+
+.step-name.current {
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
+    -fx-text-fill: kp-dark;
+}
+
+.step-name.done {
+    -fx-text-fill: #5d4d41;
+}
+
+.step-line {
+    -fx-background-color: #e5d7c6;
+    -fx-background-radius: 2;
+    -fx-pref-height: 3;
+    -fx-min-height: 3;
+    -fx-max-height: 3;
+}
+
+.step-line.done {
+    -fx-background-color: #9cc9a6;
+}
+
+.eta-banner {
+    -fx-background-color: #fbefc9;
+    -fx-background-radius: 6;
+    -fx-padding: 9 12 9 12;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
+    -fx-font-size: 14px;
+    -fx-text-fill: #4a3122;
+}
+
+.cancel-box {
+    -fx-background-color: #f9e6e2;
+    -fx-background-radius: 10;
+    -fx-border-color: #efc9c2;
+    -fx-border-radius: 10;
+    -fx-padding: 12 14 0 14;
+    -fx-spacing: 10;
+}
+
+.cancel-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #8a2f22;
+}
+
+.btn-cancel-order {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #c9503f;
+    -fx-border-radius: 14;
+    -fx-text-fill: #b13a2a;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
+    -fx-font-size: 13px;
+    -fx-padding: 5 16 5 16;
+    -fx-cursor: hand;
+}
+
+.btn-cancel-order:hover {
+    -fx-background-color: #fdf2ef;
+}
+
+.cancel-bar {
+    -fx-background-color: #b8402e;
+    -fx-background-radius: 0 0 10 10;
+    -fx-min-height: 4;
+    -fx-pref-height: 4;
+    -fx-max-height: 4;
+    -fx-translate-x: -14;
+}
+

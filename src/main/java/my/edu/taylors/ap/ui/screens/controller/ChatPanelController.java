@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
 import java.time.Instant;
@@ -56,7 +56,7 @@ public class ChatPanelController {
     @FXML private VBox promptGrid;
     @FXML private VBox messageList;
     @FXML private javafx.scene.layout.FlowPane quickReplies;
-    @FXML private Button micButton;
+    @FXML private Button promoButton;
     @FXML private TextField messageInput;
     @FXML private Button sendButton;
 
@@ -66,6 +66,14 @@ public class ChatPanelController {
 
     @FXML
     private void initialize() {
+        // Gift button: promotions and house rules for customers (replaces the microphone).
+        javafx.scene.shape.SVGPath gift = new javafx.scene.shape.SVGPath();
+        gift.setContent("M3 8.5h7.9v3.6H3z M13.1 8.5H21v3.6h-7.9z M4.3 13.3h6.6V21H4.3z M13.1 13.3h6.6V21h-6.6z "
+                + "M12 8C10.6 5.2 7.2 4.4 6.6 6.2 6.1 7.7 8.4 8.3 12 8z M12 8c1.4-2.8 4.8-3.6 5.4-1.8.5 1.5-1.8 2.1-5.4 1.8z");
+        gift.getStyleClass().add("round-icon");
+        promoButton.setText("");
+        promoButton.setGraphic(gift);
+        promoButton.setTooltip(new javafx.scene.control.Tooltip("Promotions and house rules"));
         if (!state.hasAi() && chatPanel.lookup(".live-text") instanceof Label badge) {
             badge.setText("Offline");      // no real AI connected: the built-in demo replies are used
         }
@@ -120,78 +128,13 @@ public class ChatPanelController {
         sendUserMessage(text);
     }
 
-    private boolean listening;
-
-    private my.edu.taylors.ap.ui.screens.util.VoiceInput.Session voice;
-    private String micStyleBefore = "";
-    private String micPromptBefore = "";
-
-    /** Mic button: tap once to start listening, tap again to stop and put the words in the message box. */
+    /** Gift button: shows the promotions and house rules (K1-K5) in the chat, without asking the AI. */
     @FXML
-    private void onMic(ActionEvent event) {
-        if (busy) {
-            return;
-        }
-        if (listening) {
-            stopListening();
-            return;
-        }
-        if (!my.edu.taylors.ap.ui.screens.util.VoiceInput.isSupported()) {
-            Dialogs.info("Voice ordering",
-                    "Voice input works on Windows only. Please type your message instead.");
-            messageInput.requestFocus();
-            return;
-        }
-        try {
-            voice = my.edu.taylors.ap.ui.screens.util.VoiceInput.start();
-        } catch (java.io.IOException ex) {
-            Dialogs.info("Voice ordering", "The microphone didn't work. Check that Windows allows apps to use the "
-                    + "microphone, then try again.");
-            return;
-        }
-        listening = true;
-        micStyleBefore = micButton.getStyle();
-        micPromptBefore = messageInput.getPromptText();
-        micButton.setStyle(micStyleBefore + "-fx-background-color: #e8a29b; -fx-text-fill: white;");
-        messageInput.setPromptText("Listening... tap the mic again to stop");
-    }
-
-    private void stopListening() {
-        var session = voice;
-        voice = null;
-        micButton.setDisable(true);
-        messageInput.setPromptText("Working out what you said...");
-        Task<String> task = new Task<>() {
-            @Override
-            protected String call() throws Exception {
-                return session.stop();
-            }
-        };
-        Runnable done = () -> {
-            listening = false;
-            micButton.setDisable(false);
-            micButton.setStyle(micStyleBefore);
-            messageInput.setPromptText(micPromptBefore);
-        };
-        task.setOnSucceeded(e -> {
-            done.run();
-            String heard = task.getValue();
-            if (heard == null || heard.isBlank()) {
-                Dialogs.info("Voice ordering", "I didn't hear anything. Please try again, or type your message.");
-            } else {
-                messageInput.setText(heard);
-                messageInput.requestFocus();
-                messageInput.positionCaret(heard.length());   // check it, then press send
-            }
-        });
-        task.setOnFailed(e -> {
-            done.run();
-            Dialogs.info("Voice ordering", "The microphone didn't work. Check that Windows allows apps to use the "
-                    + "microphone, then try again.");
-        });
-        Thread thread = new Thread(task, "lys-kopi-voice");
-        thread.setDaemon(true);
-        thread.start();
+    private void onPromo(ActionEvent event) {
+        state.appendChat(new ChatEntry.User("Promotions and house rules"));
+        state.appendChat(new ChatEntry.Bot("Here are our promotions and house rules. **On now** marks the ones"
+                + " that apply right now."));
+        state.appendChat(new ChatEntry.HouseRules());
     }
 
     // ---- public API used by the screens and chat cards ------------------------------
@@ -206,9 +149,16 @@ public class ChatPanelController {
         if (!noteChip) {
             state.setPendingNoteItem(null);       // the "any request?" moment has passed
         }
-        if (!noteChip && state.pendingNoteItem() != null && isConfirmText(text)) {
+        // "Confirm order", "send", "sent to kitchen": send the app cart now. With an empty app cart the order is
+        // the AI's own quote, so "confirm" goes to the AI and it calls placeOrder itself.
+        if (isConfirmText(text) && (state.cartCount() > 0 || !state.hasAi())) {
             state.appendChat(new ChatEntry.User(text.trim()));
-            apply(assistant.noteReminder());      // pick a request (or "No request") before ordering
+            state.setAwaitingAllergyCheck(false);
+            if (state.cartCount() == 0) {
+                apply(assistant.reply("send"));   // "There's nothing to send"
+                return;
+            }
+            sendToKitchen();
             return;
         }
         state.appendChat(new ChatEntry.User(text.trim()));
@@ -242,7 +192,16 @@ public class ChatPanelController {
 
     private static boolean isConfirmText(String text) {
         String t = text.trim().toLowerCase(Locale.ROOT);
-        return t.equals("confirm order") || t.equals("confirm") || t.startsWith("confirm my order");
+        t = t.replaceAll("^[^a-z]+", "");          // the "✅ Confirm order" chip
+        return t.equals("confirm order") || t.equals("confirm") || t.startsWith("confirm my order")
+                || isSendText(text);
+    }
+
+    /** "send", "sent to kitchen", "yes send it", "place my order please" ... the customer wants it sent now. */
+    private static boolean isSendText(String text) {
+        String t = text == null ? "" : text.toLowerCase(Locale.ROOT).replaceAll("[^a-z ]", " ").trim().replaceAll("\\s+", " ");
+        return t.matches("^((yes|ya|yeah|ok|okay|pls|please|can you|can u|go|now) )*(send|sent|place|submit)"
+                + "( it| that| this| my order| the order| order)?( off)?( to (the )?kitchen)?( please| pls| now| lah)?$");
     }
 
     /** Free chat goes to the real agent; the UI's own buttons (confirm, tell me about) keep their cards. */
@@ -252,6 +211,9 @@ public class ChatPanelController {
             return false;
         }
         String t = text.trim().toLowerCase(Locale.ROOT);
+        if (state.cartCount() == 0 && isConfirmText(text)) {
+            return true;                          // confirming the AI's own quote: the AI places it
+        }
         return !(t.equals("confirm order") || t.equals("confirm") || t.startsWith("confirm my order")
                 || t.startsWith("tell me about "));
     }
@@ -260,13 +222,16 @@ public class ChatPanelController {
      * What the AI cannot see by itself: dishes added with + in the app, notes, the app cart and allergies.
      * It is added after the customer's words, and the customer never sees it.
      */
-    private String appInfoForAi() {
+    private String appInfoForAi(String customerText) {
         List<String> hints = state.drainAiHints();
+        boolean ordering = looksLikeOrder(customerText);
         StringBuilder info = new StringBuilder("\n\n(App info, not typed by the customer: ");
-        if (state.isDineIn() && state.getTableNo() > 0) {
+        // The table/takeaway line is only added when the customer is ordering: on a plain question such as
+        // "Recommend" it made the knowledge search pick table/reservation text instead of dishes.
+        if (ordering && state.isDineIn() && state.getTableNo() > 0) {
             info.append("They are dining in at table ").append(state.getTableNo()).append(" with ")
                     .append(state.getPax()).append(" people, so never ask for the table number. ");
-        } else if (!state.isDineIn()) {
+        } else if (ordering && !state.isDineIn()) {
             info.append("They chose takeaway. ");
         }
         if (!hints.isEmpty()) {
@@ -283,7 +248,17 @@ public class ChatPanelController {
         if (!state.getAllergies().isEmpty()) {
             info.append("Allergies the table told us: ").append(String.join(", ", state.getAllergies())).append(". ");
         }
+        if (info.length() <= "\n\n(App info, not typed by the customer: ".length()) {
+            return "";                                   // nothing the AI needs to know: send the customer's words alone
+        }
         return info.append("Do not add these again unless the customer asks.)").toString();
+    }
+
+    /** True when the words look like an order or a change to one (so the AI needs the table / takeaway info). */
+    private static boolean looksLikeOrder(String text) {
+        String t = text == null ? "" : text.toLowerCase(java.util.Locale.ROOT);
+        return t.matches(".*\\d.*")
+                || t.matches(".*\\b(want|order|add|give|get|have|take|bring|another|more|one|two|three|confirm|send)\\b.*");
     }
 
     private int cartPillVersion = -1;
@@ -299,7 +274,7 @@ public class ChatPanelController {
 
     private void askRealAi(String text, HBox typing) {
         String customer = state.sessionId();
-        String message = text + appInfoForAi();
+        String message = text + appInfoForAi(text);
         Task<String> task = new Task<>() {
             @Override
             protected String call() throws Exception {
@@ -363,10 +338,7 @@ public class ChatPanelController {
 
     /** "Send to kitchen" on the Check-your-order card. */
     public void sendToKitchen() {
-        if (state.pendingNoteItem() != null) {
-            apply(assistant.noteReminder());      // pick a request (or "No request") before ordering
-            return;
-        }
+        state.setPendingNoteItem(null);           // adjustments are optional
         try {
             apply(assistant.sendToKitchen(Instant.now()));
             my.edu.taylors.ap.ui.screens.util.Fireworks.play(chatPanel);

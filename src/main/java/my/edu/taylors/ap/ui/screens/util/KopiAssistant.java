@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.util;
 
 import java.time.Instant;
@@ -63,11 +63,11 @@ public final class KopiAssistant {
 
     /** Quick replies from Figma, per stage of the conversation. */
     public static final List<String> QUICK_DEFAULT =
-            List.of("🍽️ Recommend", "🧋 Teh tarik + roti", "🥜 Allergy", "🎁 Promo");
+            List.of("🍽️ Recommend", "🧋 Teh tarik + roti", "🥜 Allergy");
     public static final List<String> QUICK_AFTER_RECOMMEND =
             List.of("Something cold", "Something filling", "Not too sweet");
     public static final List<String> QUICK_AFTER_ORDER =
-            List.of("✅ Confirm order", "🥤 Add a drink", "🎁 Promo");
+            List.of("✅ Confirm order", "🥤 Add a drink");
     public static final List<String> QUICK_AFTER_SEND =
             List.of("🥤 Add a drink", "🍰 Dessert", "👍 That's all");
 
@@ -145,6 +145,9 @@ public final class KopiAssistant {
             }
         }
 
+        if (text.equals("send") && state.cartCount() == 0) {
+            return bot("There's nothing to send – your order is empty.", QUICK_DEFAULT);
+        }
         if (text.equals("confirm order") || text.equals("confirm") || text.startsWith("confirm my order")) {
             return askAllergiesBeforeSending();
         }
@@ -318,13 +321,10 @@ public final class KopiAssistant {
             entries.add(pill());
             return new Reply(entries, QUICK_AFTER_ORDER);
         }
-        state.setPendingNoteItem(lastAdded);          // same "any special request?" step as the + button
-        entries.add(new ChatEntry.Bot("Any special request for **" + lastAdded.name()
-                + "**? Tap one below, or tap **No request**."));
+        state.setPendingNoteItem(lastAdded);          // optional: a tap on a chip adds the note
+        entries.add(new ChatEntry.Bot(adjustAsk(lastAdded)));
         entries.add(pill());                          // cart card goes last so it never splits the two messages
-        List<String> chips = new ArrayList<>(lastAdded.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
-        chips.add(NO_REQUEST);
-        return new Reply(entries, chips);
+        return new Reply(entries, adjustChips(lastAdded));
     }
 
     /** "i want take away" / "dine in please": only says how they want to eat, no dish. */
@@ -402,6 +402,7 @@ public final class KopiAssistant {
         if (state.previewOrder().price().violatesRule()) {
             return bot(state.previewOrder().price().violation() + " Please change your order.", null);
         }
+        String promo = PromoBar.sentNote(state.previewOrder().price().subtotalSen());
         SentOrder sent;
         try {
             sent = state.placeOrder(now);
@@ -411,8 +412,9 @@ public final class KopiAssistant {
         return new Reply(List.of(
                 new ChatEntry.Tools(TOOLS_SEND),
                 new ChatEntry.OrderSent(sent.id()),
-                new ChatEntry.Bot("Done! Order **" + sent.id() + "** is in the kitchen. You can cancel within "
-                        + AppState.CANCEL_WINDOW.toSeconds() + " seconds. Anything else?")),
+                new ChatEntry.Bot("Done! Order **" + sent.id() + "** is in the kitchen." + promo
+                        + " You can cancel within " + AppState.CANCEL_WINDOW.toMinutes()
+                        + " minutes. If anyone has a food allergy, please tell our staff. Anything else?")),
                 QUICK_AFTER_SEND);
     }
 
@@ -478,13 +480,19 @@ public final class KopiAssistant {
                 || FOOD_NOTES.stream().anyMatch(t::equalsIgnoreCase);
     }
 
-    /** Asks again for the request of the dish just added; shown when they try to order before answering. */
-    public Reply noteReminder() {
-        MenuItem item = state.pendingNoteItem();
+    /** Friendly, optional: "Tell me if you want anything adjusted, like less sugar or less ice." */
+    private static String adjustAsk(MenuItem item) {
+        boolean drink = item.tags().contains("drink");
+        return "Tell me if you'd like anything adjusted for **" + item.name() + "**, like "
+                + (drink ? "less sweet, less sugar or less ice" : "less spicy or no chilli")
+                + ". Tap below or just type it.";
+    }
+
+    /** Adjustment chips for the dish plus "Confirm order" (nothing has to be picked). */
+    private static List<String> adjustChips(MenuItem item) {
         List<String> chips = new ArrayList<>(item.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
-        chips.add(NO_REQUEST);
-        return new Reply(List.of(new ChatEntry.Bot("Before I send your order, any special request for **"
-                + item.name() + "**? Tap one below, or tap **No request**.")), chips);
+        chips.add("✅ Confirm order");
+        return chips;
     }
 
     /** Applies a note button to the dish that was just added; null when the text is not such a button. */
@@ -549,12 +557,9 @@ public final class KopiAssistant {
         state.addAiHint("the customer tapped + in the app menu and added 1 x " + item.name()
                 + (hits.isEmpty() ? "" : " (it lists " + String.join(", ", hits) + ", which they avoid)"));
         state.setPendingNoteItem(item);
-        List<String> chips = new ArrayList<>(item.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
-        chips.add(NO_REQUEST);
         return new Reply(List.of(
-                new ChatEntry.Bot("Added 1 × **" + item.name() + "**." + safety
-                        + " Any special request for it? Tap one below, or just tell me."),
-                pill()), chips);
+                new ChatEntry.Bot("Added 1 × **" + item.name() + "**." + safety + " " + adjustAsk(item)),
+                pill()), adjustChips(item));
     }
 
     /** Up to {@code count} picks for the current time of day that are safe for the table. */

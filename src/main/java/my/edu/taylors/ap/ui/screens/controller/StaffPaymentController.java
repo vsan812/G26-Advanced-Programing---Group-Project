@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
 import java.time.Instant;
@@ -323,9 +323,51 @@ public class StaffPaymentController {
         Label sub = new Label(Receipts.TIME.format(p.paidAt()).replace("AM", "am").replace("PM", "pm")
                 + " · " + p.method().icon() + " " + p.method().label());
         sub.getStyleClass().add("receipt-row-sub");
-        VBox row = new VBox(top, sub);
+        Label view = new Label("View ›");
+        view.getStyleClass().add("receipt-row-view");
+        Region subPush = new Region();
+        HBox.setHgrow(subPush, Priority.ALWAYS);
+        HBox subRow = new HBox(sub, subPush, view);
+        subRow.setAlignment(Pos.CENTER_LEFT);
+        VBox row = new VBox(top, subRow);
         row.getStyleClass().add("receipt-row");
+        row.setOnMouseClicked(e -> showReceipt(p));      // staff can look at any receipt again
         return row;
+    }
+
+    /** Full receipt of a collected bill: payment details plus every order on it. */
+    private void showReceipt(Payment p) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Receipt ").append(p.receiptNo()).append(" · ").append(p.billTitle()).append('\n')
+                .append("Paid ").append(Receipts.TIME.format(p.paidAt()).replace("AM", "am").replace("PM", "pm"))
+                .append(" · ").append(p.method().icon()).append(' ').append(p.method().label()).append('\n');
+        if (p.method() == PaymentMethod.CASH) {
+            sb.append("Cash received ").append(Money.format(p.cashReceivedSen()))
+                    .append(" · Change ").append(Money.format(p.changeSen())).append('\n');
+        }
+        sb.append("Amount collected ").append(Money.format(p.amountSen())).append("\n");
+        for (String orderId : p.orderIds()) {
+            sb.append("\n----------------------------------------\n");
+            sb.append(state.findSentOrder(orderId).map(Receipts::text).orElse("Order " + orderId));
+        }
+        javafx.scene.control.TextArea area = new javafx.scene.control.TextArea(sb.toString());
+        area.setEditable(false);
+        area.setWrapText(true);
+        area.setPrefSize(460, 420);
+        javafx.scene.control.ButtonType copy = new javafx.scene.control.ButtonType("Copy text",
+                javafx.scene.control.ButtonBar.ButtonData.LEFT);
+        javafx.scene.control.ButtonType close = new javafx.scene.control.ButtonType("Close",
+                javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+        javafx.scene.control.Dialog<javafx.scene.control.ButtonType> dialog = new javafx.scene.control.Dialog<>();
+        dialog.setTitle("Receipt " + p.receiptNo());
+        dialog.getDialogPane().setContent(area);
+        dialog.getDialogPane().getButtonTypes().setAll(copy, close);
+        Dialogs.style(dialog.getDialogPane());
+        dialog.showAndWait().filter(b -> b == copy).ifPresent(b -> {
+            javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
+            content.putString(sb.toString());
+            javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
+        });
     }
 
     private void showBill() {

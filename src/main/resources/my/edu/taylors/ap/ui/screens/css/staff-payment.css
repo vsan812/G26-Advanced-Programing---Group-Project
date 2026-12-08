@@ -155,3 +155,8 @@
 .compact .bill-title { -fx-font-size: 21px; }
 .compact .method-tile { -fx-padding: 8 4 8 4; }
 .compact .btn-confirm-pay { -fx-padding: 10 16 10 16; }
+
+/* collected-today receipts can be clicked to open the full receipt */
+.receipt-row { -fx-cursor: hand; }
+.receipt-row:hover { -fx-background-color: #f1e8de; }
+.receipt-row-view { -fx-font-size: 12px; -fx-text-fill: #8a6a4a; }

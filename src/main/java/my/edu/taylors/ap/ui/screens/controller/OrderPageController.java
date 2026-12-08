@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
 import java.util.List;
@@ -73,6 +73,7 @@ public class OrderPageController {
     @FXML private Label roundingLabel;
     @FXML private Label totalLabel;
     @FXML private Button confirmButton;
+    @FXML private VBox promoBox;
     @FXML private VBox chatPanel;
     @FXML private ChatPanelController chatPanelController;
 
@@ -144,7 +145,7 @@ public class OrderPageController {
             Dialogs.info("Your order is empty", "Add something from the menu or ask LYS Kopi AI first.");
             return;
         }
-        // Same as typing "Confirm order" in the chat: LYS Kopi AI asks about allergies first.
+        // The Order page is the quote: Confirm sends the order to the kitchen straight away.
         chatPanelController.sendUserMessage("Confirm order");
     }
 
@@ -186,6 +187,14 @@ public class OrderPageController {
         ruleLabel.setVisible(!message.isEmpty());
         ruleLabel.setManaged(!message.isEmpty());
         confirmButton.setDisable(broken);
+        promoBox.getChildren().clear();
+        javafx.scene.Node promo = empty ? null
+                : my.edu.taylors.ap.ui.screens.util.PromoBar.build(preview.price().subtotalSen());
+        if (promo != null) {
+            promoBox.getChildren().add(promo);
+        }
+        promoBox.setVisible(promo != null);
+        promoBox.setManaged(promo != null);
 
         sentList.getChildren().clear();
         boolean anySent = false;

@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.state;
 
 import my.edu.taylors.ap.data.DataAccessException;
@@ -36,11 +36,14 @@ public final class RealOrderGateway implements OrderGateway {
 
     private final MyKopitiamTools tools;
     private final JsonStore<OrderRecord> orders;
+    private final JsonStore<my.edu.taylors.ap.scenario.mine.StoredQuote> quotes;
     private final Clock clock;
 
-    public RealOrderGateway(MyKopitiamTools tools, JsonStore<OrderRecord> orders, Clock clock) {
+    public RealOrderGateway(MyKopitiamTools tools, JsonStore<OrderRecord> orders,
+                            JsonStore<my.edu.taylors.ap.scenario.mine.StoredQuote> quotes, Clock clock) {
         this.tools = tools;
         this.orders = orders;
+        this.quotes = quotes;
         this.clock = clock;
     }
 
@@ -60,10 +63,33 @@ public final class RealOrderGateway implements OrderGateway {
         tools.quoteOrder(sessionId, items.toString(), dineIn);
         String result = tools.placeOrder(sessionId, dineIn ? String.valueOf(tableNo) : "TAKEAWAY");
         Matcher m = PLACED.matcher(result);
-        if (!m.find()) {
-            throw new IllegalStateException(result);      // e.g. the K1 "almost a free toast" reminder
+        if (m.find()) {
+            return m.group(1);
         }
-        return m.group(1);
+        if (result.contains("away from a free Kaya Toast")) {
+            // The core placeOrder answers the K1 "almost a free toast" reminder instead of placing the order.
+            // The app already told the customer about the treat, so the order is saved from the quote just made.
+            return placeFromLatestQuote(sessionId, dineIn ? String.valueOf(tableNo) : "TAKEAWAY");
+        }
+        throw new IllegalStateException(result);
+    }
+
+    /** Same record as MyKopitiamTools.placeOrder writes (KO-nnnn id, RECEIVED, no free toast). */
+    private synchronized String placeFromLatestQuote(String sessionId, String table) throws DataAccessException {
+        my.edu.taylors.ap.scenario.mine.StoredQuote latest = null;
+        for (my.edu.taylors.ap.scenario.mine.StoredQuote q : quotes.findAll()) {
+            if (q.chatSessionId().equalsIgnoreCase(sessionId)) {
+                latest = q;
+            }
+        }
+        if (latest == null) {
+            throw new IllegalStateException("No quote found for this order. Please try again.");
+        }
+        String orderId = String.format("KO-%04d", orders.findAll().size() + 1);
+        orders.append(new OrderRecord(orderId, sessionId, table, latest.items(), latest.dineIn(),
+                latest.totalSen(), false, latest.quoteRef(), OrderRecord.STATUS_RECEIVED,
+                Instant.now(clock).toString()));
+        return orderId;
     }
 
     @Override
