@@ -101,13 +101,10 @@ public class KnowledgeBase {
         return query -> {
             List<Content> results = real.retrieve(query);
 
-            List<Map<String, Object>> chunks = results.stream()
-                    .map(c -> {
-                        Map<String, Object> m = new java.util.LinkedHashMap<>();
-                        m.put("text", clip(c.textSegment().text()));
-                        m.put("score", c.metadata() == null ? null : c.metadata().get(ContentMetadata.SCORE));
-                        return m;
-                    })
+            var chunks = results.stream()
+                    .map(c -> Map.of(
+                            "text", clip(c.textSegment().text()),
+                            "score", getScore(c)))
                     .toList();
 
             trace.log("rag.retrieval", Map.of(
@@ -117,12 +114,27 @@ public class KnowledgeBase {
 
             return results;
         };
-    }
-        private static String clip (String s){
-            return s.length() > 200 ? s.substring(0, 197) + "..." : s;
-        }
 
-        public boolean wasRebuilt () {
+    }
+    private static Object getScore(Content c) {
+        if (c.metadata() == null) {
+            return "N/A";
+        }
+        return c.metadata().get(ContentMetadata.SCORE);
+    }
+
+    private static String clip(String s) {
+        if (s == null) {
+            return "";
+        }
+        if (s.length() > 200) {
+            return s.substring(0, 197) + "...";
+        }
+        return s;
+    }
+
+
+    public boolean wasRebuilt () {
             return rebuilt;
         }
 
