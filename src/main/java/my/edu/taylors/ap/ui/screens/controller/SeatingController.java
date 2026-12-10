@@ -17,6 +17,7 @@ import my.edu.taylors.ap.ui.screens.model.DiningTable;
 import my.edu.taylors.ap.ui.screens.navigation.Route;
 import my.edu.taylors.ap.ui.screens.navigation.SceneNavigator;
 import my.edu.taylors.ap.ui.screens.state.AppState;
+import my.edu.taylors.ap.ui.screens.util.Dialogs;
 
 /**
  * Figma frames 2 + 3 – "Let's get you seated". Dine in: choose a table and party size.
@@ -89,12 +90,20 @@ public class SeatingController {
         for (int tableNo : state.parkedTableNumbers()) {
             Button back = new Button("↩ Return to my table " + tableNo);
             back.getStyleClass().add("return-table-button");
-            back.setStyle("-fx-background-color: #3b2a1f; -fx-text-fill: white; -fx-font-weight: bold;"
+            back.setStyle("-fx-background-color: #3b2a1f; -fx-text-fill: white; -fx-font-family: 'Fredoka Bold'; -fx-font-weight: normal;"
                     + " -fx-background-radius: 12; -fx-padding: 12 18 12 18; -fx-cursor: hand;");
             back.setMaxWidth(Double.MAX_VALUE);
             back.setOnAction(e -> {
-                if (state.resumeParkedTable(tableNo)) {
-                    SceneNavigator.get().goTo(Route.MAIN_PAGE);
+                try {
+                    if (state.resumeParkedTable(tableNo)) {
+                        SceneNavigator.get().replace(Route.MAIN_PAGE);
+                    } else {
+                        Dialogs.warn("Return to my table", "Table " + tableNo
+                                + " has no saved chat any more (staff may have cleared it). Please choose a table.");
+                    }
+                } catch (RuntimeException ex) {
+                    ex.printStackTrace();
+                    Dialogs.error("Return to my table", "Could not go back to table " + tableNo + ".", ex);
                 }
             });
             seatCard.getChildren().add(Math.min(1, seatCard.getChildren().size()), back);

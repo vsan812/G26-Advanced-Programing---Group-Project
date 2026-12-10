@@ -138,7 +138,8 @@ final class StaffCards {
         String time = Receipts.time(order) + " · " + TimeAgo.since(order.sentAt(), now);
         String meta = order.dineIn()
                 ? "🪑 Table " + order.order().tableNo() + " · " + order.order().pax() + " pax · " + time
-                : "Takeaway · " + time;
+                : "Takeaway" + (order.order().tableNo() > 0 ? " · Seated at Table " + order.order().tableNo() : "")
+                + " · " + time;
         TextFlow metaFlow = new TextFlow();
         Text metaText = new Text(meta);
         metaText.getStyleClass().add("order-card-meta");

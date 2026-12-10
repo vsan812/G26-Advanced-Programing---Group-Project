@@ -95,7 +95,10 @@ public class TableDrawerController {
         cancelledNote.setManaged(hasCancelled);
 
         boolean empty = drawerOrders.getChildren().isEmpty();
-        drawerEmpty.setText(session == null
+        boolean heldByOldOrder = session == null && !table.isFree();
+        drawerEmpty.setText(heldByOldOrder
+                ? "No party is seated, but an open order from before keeps this table busy. Press Clear table to free it."
+                : session == null
                 ? "This table is free. It shows as seated when customers press \"Start ordering\" at table " + tableNo + "."
                 : "Seated – no orders sent yet.");
         drawerEmpty.setVisible(empty);
@@ -104,7 +107,7 @@ public class TableDrawerController {
         long due = state.tableDueSen(tableNo);
         dueLabel.setText(Money.format(due));
         takePaymentButton.setDisable(due == 0);
-        clearTableButton.setDisable(session == null);
+        clearTableButton.setDisable(session == null && table.isFree());
     }
 
     @FXML

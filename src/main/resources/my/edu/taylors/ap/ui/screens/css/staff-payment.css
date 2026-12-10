@@ -19,94 +19,111 @@
     -fx-border-width: 2;
 }
 .bill-item-content { -fx-spacing: 12; }
-.bill-icon { -fx-font-size: 22px; }
-.bill-item-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.bill-item-sub { -fx-font-size: 12.5px; -fx-text-fill: kp-muted; }
-.bill-item-amount { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
+.bill-icon { -fx-font-size: 23px; }
+.bill-item-title { -fx-font-size: 16px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.bill-item-sub { -fx-font-size: 13.5px; -fx-text-fill: kp-muted; }
+.bill-item-amount { -fx-font-size: 16px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
 
 .pay-divider { -fx-min-height: 1; -fx-pref-height: 1; -fx-max-height: 1; -fx-background-color: #eadccb; }
 
-.collected-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.collected-total { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #2f7d4f; }
+.collected-title { -fx-font-size: 16px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.collected-total { -fx-font-size: 18px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: #2f7d4f; }
 .method-totals { -fx-hgap: 6; -fx-vgap: 6; }
 .method-chip {
     -fx-background-color: #e5f3ea; -fx-background-radius: 12;
-    -fx-padding: 3 10 3 10; -fx-font-size: 12px; -fx-text-fill: #2f7d4f;
+    -fx-padding: 3 10 3 10; -fx-font-size: 13px; -fx-text-fill: #2f7d4f;
 }
 .receipts-list { -fx-spacing: 8; }
 .receipt-row {
     -fx-background-color: #faf5ee; -fx-background-radius: 10; -fx-padding: 8 12 8 12; -fx-spacing: 2;
 }
-.receipt-row-head { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.receipt-row-amount { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.receipt-row-sub { -fx-font-size: 12px; -fx-text-fill: kp-muted; }
+.receipt-row-head { -fx-font-size: 14px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.receipt-row-amount { -fx-font-size: 14px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.receipt-row-sub { -fx-font-size: 13px; -fx-text-fill: kp-muted; }
 
 /* ---- bill pane (frame 18) ---- */
 .bill-pane { -fx-spacing: 12; }
-.bill-kind { -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-text-fill: kp-orange-1; }
-.bill-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.bill-pax { -fx-font-size: 16px; -fx-text-fill: kp-muted; }
-.bill-ids { -fx-font-size: 13px; -fx-text-fill: kp-muted; }
+.bill-kind { -fx-font-size: 13.5px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-orange-1; }
+.bill-title { -fx-font-size: 25px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.bill-pax { -fx-font-size: 17px; -fx-text-fill: kp-muted; }
+.bill-ids { -fx-font-size: 14px; -fx-text-fill: kp-muted; }
 .kitchen-warning {
     -fx-background-color: #fff3dc; -fx-background-radius: 10;
-    -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-text-fill: #8a5a12;
+    -fx-padding: 8 12 8 12; -fx-font-size: 14px; -fx-text-fill: #8a5a12;
 }
 .bill-lines-card {
     -fx-background-color: #faf5ee; -fx-background-radius: 14; -fx-padding: 14 16 14 16; -fx-spacing: 10;
 }
 .bill-lines { -fx-spacing: 6; }
-.bill-line-text { -fx-font-size: 14px; -fx-fill: kp-ink; }
+.bill-line-text { -fx-font-size: 15px; -fx-fill: kp-ink; }
 .bill-breakdown { -fx-spacing: 4; }
-.bd-label { -fx-font-size: 13.5px; -fx-text-fill: kp-muted; }
-.bd-value { -fx-font-size: 13.5px; -fx-text-fill: kp-ink; }
-.bd-total-label { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.bd-total { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
+.bd-label { -fx-font-size: 14.5px; -fx-text-fill: kp-muted; }
+.bd-value { -fx-font-size: 14.5px; -fx-text-fill: kp-ink; }
+.bd-total-label { -fx-font-size: 17px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.bd-total { -fx-font-size: 23px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
 
-.method-head { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
+.method-head { -fx-font-size: 15px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
 .method-row { -fx-spacing: 10; }
 .method-tile {
     -fx-background-color: white; -fx-background-radius: 14;
     -fx-border-color: #eadccb; -fx-border-radius: 14;
-    -fx-padding: 12 6 12 6; -fx-font-size: 13.5px; -fx-text-fill: kp-dark;
+    -fx-padding: 12 6 12 6; -fx-font-size: 14.5px; -fx-text-fill: kp-dark;
     -fx-text-alignment: center; -fx-alignment: center; -fx-cursor: hand;
 }
 .method-tile:selected {
-    -fx-background-color: #fdf1e2; -fx-border-color: kp-orange-1; -fx-border-width: 2; -fx-font-weight: bold;
+    -fx-background-color: #fdf1e2; -fx-border-color: kp-orange-1; -fx-border-width: 2; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
 }
 .method-tile:disabled { -fx-opacity: 0.45; }
 
 .cash-panel { -fx-spacing: 10; }
 .cash-row { -fx-spacing: 10; }
-.cash-head { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
+.cash-head { -fx-font-size: 15px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
 .cash-input {
     -fx-background-color: white; -fx-background-radius: 10;
     -fx-border-color: #eadccb; -fx-border-radius: 10; -fx-padding: 2 10 2 12; -fx-spacing: 4;
 }
-.cash-rm { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: kp-muted; }
+.cash-rm { -fx-font-size: 16px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-muted; }
 .cash-field {
     -fx-background-color: transparent; -fx-pref-width: 110;
-    -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: kp-dark;
+    -fx-font-size: 18px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark;
 }
 .quick-cash { -fx-hgap: 8; -fx-vgap: 8; }
 .quick-btn {
     -fx-background-color: #f1e7da; -fx-background-radius: 16;
-    -fx-padding: 6 14 6 14; -fx-font-size: 13px; -fx-text-fill: #3d2a1e; -fx-cursor: hand;
+    -fx-padding: 6 14 6 14; -fx-font-size: 14px; -fx-text-fill: #3d2a1e; -fx-cursor: hand;
 }
 .quick-btn:hover { -fx-background-color: #e8d9c6; }
 .change-box {
     -fx-background-color: #e5f3ea; -fx-background-radius: 12; -fx-padding: 10 14 10 14;
 }
-.change-label { -fx-font-size: 14px; -fx-text-fill: #2f7d4f; }
-.change-amount { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2f7d4f; }
-.cash-error { -fx-font-size: 13px; -fx-text-fill: #b8432f; }
+.change-label { -fx-font-size: 15px; -fx-text-fill: #2f7d4f; }
+.change-amount { -fx-font-size: 21px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: #2f7d4f; }
+.cash-error { -fx-font-size: 14px; -fx-text-fill: #b8432f; }
 .other-note {
     -fx-background-color: #faf5ee; -fx-background-radius: 12;
-    -fx-padding: 10 14 10 14; -fx-font-size: 13.5px; -fx-text-fill: kp-ink;
+    -fx-padding: 10 14 10 14; -fx-font-size: 14.5px; -fx-text-fill: kp-ink;
 }
 
 .btn-confirm-pay {
     -fx-background-color: #2f9e5c; -fx-background-radius: 14;
-    -fx-padding: 14 18 14 18; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white; -fx-cursor: hand;
+    -fx-padding: 14 18 14 18; -fx-font-size: 17px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: white; -fx-cursor: hand;
 }
 .btn-confirm-pay:hover { -fx-background-color: #278a4f; }
 .btn-confirm-pay:disabled { -fx-opacity: 0.5; }
@@ -116,22 +133,30 @@
 .done-check {
     -fx-background-color: #e5f3ea; -fx-background-radius: 40;
     -fx-min-width: 72; -fx-min-height: 72; -fx-alignment: center;
-    -fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: #2f9e5c;
+    -fx-font-size: 34px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: #2f9e5c;
 }
-.done-title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: kp-dark; }
-.done-sub { -fx-font-size: 14px; -fx-text-fill: kp-muted; -fx-text-alignment: center; }
+.done-title { -fx-font-size: 23px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.done-sub { -fx-font-size: 15px; -fx-text-fill: kp-muted; -fx-text-alignment: center; }
 .paid-receipt {
     -fx-background-color: white; -fx-background-radius: 14;
     -fx-border-color: #eadccb; -fx-border-radius: 14; -fx-border-style: segments(6, 4);
     -fx-padding: 16 20 16 20; -fx-spacing: 10; -fx-max-width: 420;
 }
-.receipt-script-fallback { -fx-font-size: 18px; -fx-font-style: italic; -fx-text-fill: kp-dark; }
-.receipt-no { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: kp-muted; }
+.receipt-script-fallback { -fx-font-size: 19px; -fx-font-style: italic; -fx-text-fill: kp-dark; }
+.receipt-no { -fx-font-size: 14px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: kp-muted; }
 .receipt-rows { -fx-spacing: 6; }
-.rr-label { -fx-font-size: 13.5px; -fx-text-fill: kp-muted; }
-.rr-value { -fx-font-size: 13.5px; -fx-text-fill: kp-ink; -fx-text-alignment: right; }
+.rr-label { -fx-font-size: 14.5px; -fx-text-fill: kp-muted; }
+.rr-value { -fx-font-size: 14.5px; -fx-text-fill: kp-ink; -fx-text-alignment: right; }
 .done-buttons { -fx-spacing: 12; -fx-padding: 8 0 0 0; }
 
-.compact .bill-title { -fx-font-size: 20px; }
+.compact .bill-title { -fx-font-size: 21px; }
 .compact .method-tile { -fx-padding: 8 4 8 4; }
 .compact .btn-confirm-pay { -fx-padding: 10 16 10 16; }
+
+/* collected-today receipts can be clicked to open the full receipt */
+.receipt-row { -fx-cursor: hand; }
+.receipt-row:hover { -fx-background-color: #f1e8de; }
+.receipt-row-view { -fx-font-size: 12px; -fx-text-fill: #8a6a4a; }

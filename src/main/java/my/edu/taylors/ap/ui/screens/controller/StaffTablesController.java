@@ -135,6 +135,9 @@ public class StaffTablesController {
         TableSession session = state.getSession(no).orElse(null);
         if (session == null) {
             content.getChildren().add(info("👥 " + table.getSeats() + " seats"));
+            if (!table.isFree()) {
+                content.getChildren().add(info("Open order from before"));
+            }
         } else {
             content.getChildren().add(info("👥 " + session.pax() + "/" + table.getSeats() + " pax"));
             content.getChildren().add(info("⏱ " + TimeAgo.since(session.seatedAt(), now)));
@@ -148,6 +151,10 @@ public class StaffTablesController {
             if (orders > 0) {
                 content.getChildren().add(info(orders + (orders == 1 ? " order" : " orders")
                         + (due > 0 ? " · Due " + Money.format(due) : " · Paid")));
+            }
+            int takeaways = state.takeawayAtTable(no).size();
+            if (takeaways > 0) {
+                content.getChildren().add(info("🥡 " + takeaways + " takeaway for this table"));
             }
         }
 

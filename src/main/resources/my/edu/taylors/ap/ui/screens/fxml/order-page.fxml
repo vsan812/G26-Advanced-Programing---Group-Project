@@ -103,6 +103,7 @@
                         </HBox>
                         <Label fx:id="ruleLabel" styleClass="rule-note" wrapText="true"
                                visible="false" managed="false"/>
+                        <VBox fx:id="promoBox"/>
                         <Button fx:id="confirmButton" styleClass="btn-confirm" text="Confirm order · RM8.00"
                                 maxWidth="Infinity" wrapText="true" onAction="#onConfirm"/>
                     </VBox>

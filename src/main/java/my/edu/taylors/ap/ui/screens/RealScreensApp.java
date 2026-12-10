@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens;
 
 import javafx.application.Application;
@@ -52,6 +52,19 @@ public class RealScreensApp extends Application {
                     JsonStore.of(menuJson, my.edu.taylors.ap.scenario.mine.MenuItem.class).findAll(),
                     rules, cfg.clock());
             Pricing.install(priceService, rules.serviceChargePercent());
+            Pricing.installTreat(rules.freeToastThresholdSen(), () -> java.time.LocalDateTime.now(cfg.clock()));
+            Pricing.installHouseRules(rules);
+            // House rule K2 (Teh Tarik cap per order in the weekday rush) is a limit per order, not stock.
+            AppState.get().installRushHourCap(rules.rushHourTehTarikCap(), rules.rushHourEndMinute(),
+                    () -> java.time.LocalDateTime.now(cfg.clock()));
+            // Real floor plan from runtime/floor-plan.json (created with a default the first time).
+            try {
+                AppState.get().installFloorPlan(my.edu.taylors.ap.ui.screens.util.FloorPlanFile
+                        .loadOrCreate(cfg.runtimeDir().resolve("floor-plan.json")));
+            } catch (Exception planError) {
+                new Alert(Alert.AlertType.WARNING, "Could not read runtime/floor-plan.json, so the default "
+                        + "tables are used. " + planError.getMessage()).showAndWait();
+            }
             // Real chat: customer messages go to the same agent as the original app (Ollama + tools + guardrails).
             AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
             // Real orders, queue, busy tables and "today's favourites" from runtime/orders.json.
@@ -61,6 +74,8 @@ public class RealScreensApp extends Application {
                             realTools,
                             JsonStore.of(cfg.runtimeDir().resolve("orders.json"),
                                     my.edu.taylors.ap.scenario.mine.OrderRecord.class),
+                            JsonStore.of(cfg.runtimeDir().resolve("quotes.json"),
+                                    my.edu.taylors.ap.scenario.mine.StoredQuote.class),
                             cfg.clock()));
                 }
             }

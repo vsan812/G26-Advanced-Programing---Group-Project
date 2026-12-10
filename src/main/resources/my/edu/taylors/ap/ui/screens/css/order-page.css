@@ -22,8 +22,9 @@
 }
 
 .sh-title {
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
+    -fx-font-size: 19px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -31,8 +32,9 @@
     -fx-background-color: #ece0d3;
     -fx-background-radius: 12;
     -fx-padding: 3 10 3 10;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #5d4d41;
 }
 
@@ -72,7 +74,7 @@
 }
 
 .line-pic-fallback {
-    -fx-font-size: 22px;
+    -fx-font-size: 23px;
 }
 
 .line-name-box {
@@ -80,13 +82,14 @@
 }
 
 .line-name {
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
 .line-unit {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-text-fill: kp-muted;
 }
 
@@ -109,7 +112,7 @@
     -fx-max-width: 26;
     -fx-max-height: 26;
     -fx-padding: 0;
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-text-fill: kp-ink;
     -fx-cursor: hand;
 }
@@ -119,16 +122,18 @@
 }
 
 .qty-value {
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
     -fx-min-width: 16;
     -fx-alignment: center;
 }
 
 .line-total {
-    -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-size: 14.5px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
     -fx-min-width: 56;
     -fx-alignment: center-right;
@@ -140,7 +145,7 @@
     -fx-border-color: #efe3d4;
     -fx-border-radius: 8;
     -fx-padding: 5 10 5 10;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 13.5px;
     -fx-text-fill: kp-ink;
     -fx-prompt-text-fill: kp-muted;
 }
@@ -153,11 +158,11 @@
 }
 
 .empty-icon {
-    -fx-font-size: 30px;
+    -fx-font-size: 31px;
 }
 
 .empty-text {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-text-fill: kp-muted-2;
     -fx-text-alignment: center;
 }
@@ -166,8 +171,9 @@
     -fx-background-color: linear-gradient(to bottom right, kp-orange-1 0%, kp-orange-2 100%);
     -fx-background-radius: 18;
     -fx-text-fill: white;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-padding: 8 14 8 14;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(168, 97, 47, 0.35), 10, 0, 0, 3);
@@ -187,8 +193,9 @@
 }
 
 .sent-head {
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -217,17 +224,18 @@
     -fx-min-width: 34;
     -fx-min-height: 34;
     -fx-alignment: center;
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
 }
 
 .mo-id {
-    -fx-font-size: 13.5px;
-    -fx-font-weight: bold;
+    -fx-font-size: 14.5px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
 .mo-sub {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 12.5px;
     -fx-text-fill: kp-muted;
 }
 
@@ -236,14 +244,14 @@
 }
 
 .mo-go {
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-text-fill: #c47a45;
 }
 
 .leave-link {
     -fx-background-color: transparent;
     -fx-padding: 2 4 2 4;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 13.5px;
     -fx-text-fill: kp-muted-2;
     -fx-cursor: hand;
 }
@@ -263,8 +271,9 @@
 }
 
 .sum-title {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-font-size: 17px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -274,7 +283,7 @@
 
 .sum-label,
 .sum-value {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-text-fill: #5d4d41;
 }
 
@@ -287,8 +296,9 @@
 
 .sum-total-label,
 .sum-total {
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
+    -fx-font-size: 19px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -296,8 +306,9 @@
     -fx-background-color: linear-gradient(to right, #5a3d2b 0%, #3d281c 100%);
     -fx-background-radius: 14;
     -fx-text-fill: white;
-    -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
+    -fx-font-size: 15.5px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-min-height: 49;
     -fx-padding: 8 14 8 14;
     -fx-alignment: center;
@@ -330,7 +341,7 @@
     -fx-background-color: #eaf5e6;
     -fx-background-radius: 10;
     -fx-padding: 8 12 8 12;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 13.5px;
     -fx-text-fill: #2f5d2a;
 }
 

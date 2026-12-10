@@ -16,7 +16,7 @@
 }
 
 .legend-item {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 12.5px;
     -fx-text-fill: kp-muted;
 }
 
@@ -78,14 +78,16 @@
 }
 
 .tile-number {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
+    -fx-font-size: 25px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
 .tile-status {
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-muted;
 }
 
@@ -95,7 +97,7 @@
 .tile-paid .tile-status { -fx-text-fill: #2f7a4b; }
 
 .tile-info {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-text-fill: #5d4d41;
 }
 
@@ -131,20 +133,21 @@
 }
 
 .drawer-title {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
+    -fx-font-size: 23px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: white;
 }
 
 .drawer-sub {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 13.5px;
     -fx-text-fill: rgba(255, 255, 255, 0.78);
 }
 
 .drawer-close {
     -fx-background-color: transparent;
     -fx-text-fill: white;
-    -fx-font-size: 16px;
+    -fx-font-size: 17px;
     -fx-cursor: hand;
 }
 
@@ -161,8 +164,9 @@
 .drawer-status {
     -fx-background-radius: 10;
     -fx-padding: 2 9 2 9;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-background-color: #f2ecea;
     -fx-text-fill: #8d7c6e;
 }
@@ -173,7 +177,7 @@
 .ds-paid { -fx-background-color: #e4f2e7; -fx-text-fill: #2f6a45; }
 
 .drawer-chip {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-text-fill: #5d4d41;
 }
 
@@ -182,7 +186,7 @@
 }
 
 .cancelled-note {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-text-fill: kp-muted;
 }
 
@@ -194,13 +198,14 @@
 }
 
 .due-label {
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-text-fill: kp-ink;
 }
 
 .due-amount {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
+    -fx-font-size: 25px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
@@ -215,7 +220,7 @@
 }
 
 .compact .tile-number {
-    -fx-font-size: 19px;
+    -fx-font-size: 20px;
 }
 
 .narrow .legend {

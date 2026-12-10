@@ -16,6 +16,9 @@ public final class Fonts {
 
     /** Files looked for in {@code fonts/}. Families used in CSS are noted. */
     public static final List<String> FILES = List.of(
+            "Fredoka-Regular.ttf",       // "Fredoka" – main text
+            "Fredoka-Bold.ttf",          // "Fredoka" bold
+            "Pacifico-Regular.ttf",      // "Pacifico" – script words ("today?", "Lee Yi San")
             "Poppins-Regular.ttf",       // "Poppins"
             "Poppins-Bold.ttf",          // "Poppins" bold
             "Calistoga-Regular.ttf",     // "Calistoga"  – header title, KOPITIAM

@@ -36,8 +36,9 @@
 }
 
 .seat-title {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
+    -fx-font-size: 23px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
 }
 
@@ -52,14 +53,16 @@
 }
 
 .step-caption {
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #5d4d41;
 }
 
 .step-hint {
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-muted;
 }
 
@@ -99,19 +102,21 @@
 }
 
 .table-number {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
+    -fx-font-size: 23px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
 .table-seats {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
     -fx-text-fill: kp-muted;
 }
 
 .table-status {
-    -fx-font-size: 10.5px;
-    -fx-font-weight: bold;
+    -fx-font-size: 11.5px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: #568568;
 }
 
@@ -144,7 +149,7 @@
     -fx-min-height: 38;
     -fx-max-width: 38;
     -fx-max-height: 38;
-    -fx-font-size: 16px;
+    -fx-font-size: 17px;
     -fx-text-fill: kp-ink;
     -fx-padding: 0;
     -fx-cursor: hand;
@@ -158,8 +163,9 @@
 .pax-field {
     -fx-background-color: transparent;
     -fx-alignment: center;
-    -fx-font-size: 17px;
-    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-ink;
     -fx-pref-width: 38;
     -fx-max-width: 42;
@@ -186,30 +192,33 @@
 }
 
 .queue-title {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
+    -fx-font-size: 25px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-text-fill: kp-dark;
 }
 
 .queue-sub {
-    -fx-font-size: 16px;
+    -fx-font-size: 17px;
     -fx-text-fill: kp-muted;
 }
 
 /* ---------- shared ---------- */
 
 .error-text {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-text-fill: kp-warn;
-    -fx-font-weight: bold;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
 }
 
 .primary-cta {
     -fx-background-color: linear-gradient(to right, #5a3d2b 0%, kp-dark 100%);
     -fx-background-radius: 10;
     -fx-text-fill: white;
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
+    -fx-font-size: 21px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
     -fx-padding: 8 16 8 16;
     -fx-min-height: 50;
     -fx-cursor: hand;
@@ -239,7 +248,7 @@
 }
 
 .compact .seat-title {
-    -fx-font-size: 18px;
+    -fx-font-size: 19px;
 }
 
 .compact .seg-btn {
@@ -263,12 +272,12 @@
 }
 
 .compact .table-number {
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
 }
 
 .compact .table-seats,
 .compact .table-status {
-    -fx-font-size: 10px;
+    -fx-font-size: 11px;
 }
 
 .compact .queue-card {
@@ -282,16 +291,16 @@
 }
 
 .compact .queue-title {
-    -fx-font-size: 20px;
+    -fx-font-size: 21px;
 }
 
 .compact .primary-cta {
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
     -fx-min-height: 42;
 }
 
 .compact .back-link {
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
 }
 
 .narrow .seat-content {
@@ -303,19 +312,19 @@
 }
 
 .narrow .seat-title {
-    -fx-font-size: 19px;
-}
-
-.narrow .queue-title {
     -fx-font-size: 20px;
 }
 
+.narrow .queue-title {
+    -fx-font-size: 21px;
+}
+
 .narrow .queue-sub {
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
 }
 
 .narrow .primary-cta {
-    -fx-font-size: 17px;
+    -fx-font-size: 18px;
 }
 
 .compact .seat-bottom-gap {
@@ -329,6 +338,6 @@
     -fx-border-color: #f0c99a;
     -fx-border-radius: 12;
     -fx-padding: 10 14 10 14;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 13.5px;
     -fx-text-fill: #6b4a2f;
 }

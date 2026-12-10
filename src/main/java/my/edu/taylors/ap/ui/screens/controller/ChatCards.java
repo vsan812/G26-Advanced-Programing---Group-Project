@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
 import java.io.IOException;
@@ -60,6 +60,13 @@ final class ChatCards {
         }
         if (entry instanceof ChatEntry.CheckOrder check) {
             return indented(checkCard(check, chat));
+        }
+        if (entry instanceof ChatEntry.HouseRules) {
+            long subtotal = 0;
+            for (CartLine line : AppState.get().cartLines()) {
+                subtotal += line.lineTotalSen();
+            }
+            return indented(my.edu.taylors.ap.ui.screens.util.PromoBar.rulesCard(subtotal));
         }
         if (entry instanceof ChatEntry.OrderSent sent) {
             return indented(sentCard(sent, chat));
@@ -185,7 +192,7 @@ final class ChatCards {
 
     private static VBox suggestions(ChatEntry.Suggestions suggestions, ChatPanelController chat) {
         AppState state = AppState.get();
-        Label head = new Label("KOPI AI SUGGESTS");
+        Label head = new Label("LYS KOPI AI SUGGESTS");
         head.getStyleClass().add("sg-head");
         VBox box = new VBox(head);
         box.getStyleClass().add("sg-list");
@@ -199,7 +206,7 @@ final class ChatCards {
 
     // ---- order pill -----------------------------------------------------------------
 
-    private static HBox orderPill(ChatEntry.OrderPill pill) {
+    private static Node orderPill(ChatEntry.OrderPill pill) {
         AppState state = AppState.get();
         Label icon = new Label("🧾");
         icon.getStyleClass().add("pill-icon");
@@ -243,6 +250,15 @@ final class ChatCards {
             view.setMinWidth(Region.USE_PREF_SIZE);
             view.setOnAction(e -> ChatPanelController.openOrderPage());
             row.getChildren().add(view);
+            long subtotal = 0;
+            for (CartLine line : lines) {
+                subtotal += line.lineTotalSen();
+            }
+            Node promo = my.edu.taylors.ap.ui.screens.util.PromoBar.build(subtotal);
+            if (promo != null) {
+                VBox withPromo = new VBox(6, row, promo);
+                return withPromo;
+            }
         }
         return row;
     }

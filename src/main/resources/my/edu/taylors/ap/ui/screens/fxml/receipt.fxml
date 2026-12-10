@@ -70,26 +70,23 @@
                         </HBox>
                     </VBox>
 
-                    <VBox fx:id="paySection" styleClass="pay-section">
-                        <Label styleClass="op-head" text="💳 How to pay"/>
-                        <HBox styleClass="pay-total" alignment="CENTER_LEFT">
-                            <Label styleClass="pay-total-label" text="Amount"/>
+                    <!-- live order status: staff press Prepare / Served in the admin and this moves on -->
+                    <VBox fx:id="statusPanel" styleClass="status-panel">
+                        <HBox styleClass="op-head-row" alignment="CENTER_LEFT">
+                            <Label styleClass="op-head" text="Order status"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="payAmountLabel" styleClass="pay-total-amount" text="RM8.00"/>
+                            <Label fx:id="livePill" styleClass="live-pill" text="● Live" minWidth="-Infinity"/>
                         </HBox>
-                        <FlowPane fx:id="payMethods" styleClass="pay-methods">
-                            <ToggleButton fx:id="cashToggle" styleClass="pay-chip" text="💵 Cash"
-                                          onAction="#onPayMethod"/>
-                            <ToggleButton fx:id="duitNowToggle" styleClass="pay-chip" text="📱 DuitNow QR"
-                                          onAction="#onPayMethod"/>
-                            <ToggleButton fx:id="touchNGoToggle" styleClass="pay-chip" text="🟦 Touch 'n Go"
-                                          onAction="#onPayMethod"/>
-                            <ToggleButton fx:id="cardToggle" styleClass="pay-chip" text="💳 Card (RM10+)"
-                                          onAction="#onPayMethod"/>
-                        </FlowPane>
-                        <Label fx:id="payNote" styleClass="pay-note"
-                               text="Pay at the counter with your order ID. Open daily 7:00 am – 10:00 pm (kitchen closes 9:30 pm)."
-                               wrapText="true" minHeight="-Infinity"/>
+                        <!-- three steps, built in the controller -->
+                        <HBox fx:id="stepper" styleClass="stepper" alignment="TOP_CENTER"/>
+                        <Label fx:id="etaLabel" styleClass="eta-banner" maxWidth="Infinity"
+                               alignment="CENTER" wrapText="true" minHeight="-Infinity"/>
+                        <VBox fx:id="cancelBox" styleClass="cancel-box">
+                            <Label fx:id="cancelText" styleClass="cancel-text" wrapText="true" minHeight="-Infinity"/>
+                            <Button fx:id="cancelOrderButton" styleClass="btn-cancel-order" text="Cancel order"
+                                    minWidth="-Infinity" onAction="#onCancelOrder"/>
+                            <Region fx:id="cancelBar" styleClass="cancel-bar"/>
+                        </VBox>
                     </VBox>
 
                     <VBox fx:id="allergyNote" styleClass="allergy-note">
@@ -142,6 +139,28 @@
                                 <Label fx:id="totalLabel" styleClass="total-line-value" text="RM8.00"/>
                             </HBox>
                         </VBox>
+                    </VBox>
+
+                    <VBox fx:id="paySection" styleClass="pay-section">
+                        <Label styleClass="op-head" text="💳 How to pay"/>
+                        <HBox styleClass="pay-total" alignment="CENTER_LEFT">
+                            <Label styleClass="pay-total-label" text="Amount"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="payAmountLabel" styleClass="pay-total-amount" text="RM8.00"/>
+                        </HBox>
+                        <FlowPane fx:id="payMethods" styleClass="pay-methods">
+                            <ToggleButton fx:id="cashToggle" styleClass="pay-chip" text="💵 Cash"
+                                          onAction="#onPayMethod"/>
+                            <ToggleButton fx:id="duitNowToggle" styleClass="pay-chip" text="📱 DuitNow QR"
+                                          onAction="#onPayMethod"/>
+                            <ToggleButton fx:id="touchNGoToggle" styleClass="pay-chip" text="🟦 Touch 'n Go"
+                                          onAction="#onPayMethod"/>
+                            <ToggleButton fx:id="cardToggle" styleClass="pay-chip" text="💳 Card (RM10+)"
+                                          onAction="#onPayMethod"/>
+                        </FlowPane>
+                        <Label fx:id="payNote" styleClass="pay-note"
+                               text="Pay at the counter with your order ID. Open daily 7:00 am – 10:00 pm (kitchen closes 9:30 pm)."
+                               wrapText="true" minHeight="-Infinity"/>
                     </VBox>
                 </VBox>
             </FlowPane>
