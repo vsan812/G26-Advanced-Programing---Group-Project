@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import javafx.animation.PauseTransition;
 import javafx.concurrent.Task;
+import my.edu.taylors.ap.scenario.common.StructuredResult;
 import my.edu.taylors.ap.ui.screens.util.AiErrors;
 import java.util.Locale;
 import javafx.application.Platform;
@@ -59,6 +60,7 @@ public class ChatPanelController {
     @FXML private Button promoButton;
     @FXML private TextField messageInput;
     @FXML private Button sendButton;
+    @FXML private Button extractButton;
 
     private final AppState state = AppState.get();
     private final KopiAssistant assistant = new KopiAssistant(state);
@@ -126,6 +128,94 @@ public class ChatPanelController {
         }
         messageInput.clear();
         sendUserMessage(text);
+    }
+
+    @FXML
+    private void onExtract(ActionEvent event) {
+        if (!state.hasStructured()) {
+            Dialogs.info("Not available", "Structured order extraction is not connected in this session.");
+            return;
+        }
+        String text = messageInput.getText() == null ? "" : messageInput.getText().trim();
+        if (text.isEmpty()) {
+            messageInput.requestFocus();
+            return;
+        }
+        if (text.length() > MAX_MESSAGE_LENGTH) {
+            Dialogs.warn("Message too long", "Please keep messages under " + MAX_MESSAGE_LENGTH + " characters.");
+            return;
+        }
+        messageInput.clear();
+        runStructuredFlow(text);
+    }
+
+    private void runStructuredFlow(String text) {
+        state.appendChat(new ChatEntry.User("[Extract order] " + text));
+        HBox typing = ChatCards.typingRow();
+        messageList.getChildren().add(typing);
+        scrollToBottom();
+        setBusy(true);
+        String customer = state.sessionId();
+
+        // The UI already knows dine-in/table from the seating screen - tell the extractor so the
+        // customer never has to repeat it.
+        String context = state.isDineIn() && state.getTableNo() > 0
+                ? text + "\n(Already seated at table " + state.getTableNo() + ", dine in.)"
+                : text + "\n(This is a takeaway order.)";
+
+        Task<StructuredResult> task = new Task<>() {
+            @Override
+            protected StructuredResult call() throws Exception {
+                return state.structured().run(customer, context);
+            }
+        };
+
+        task.setOnSucceeded(e -> {
+            messageList.getChildren().remove(typing);
+            my.edu.taylors.ap.scenario.common.StructuredResult result = task.getValue();
+            state.appendChat(new ChatEntry.Bot(result.summary()));
+            setBusy(false);
+            if (result.committable()) {
+                ButtonType ok = new ButtonType("Confirm", ButtonBar.ButtonData.OK_DONE);
+                ButtonType cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+                Optional<ButtonType> answer = Dialogs.ask("Confirm order", result.summary(), ok, cancel);
+                if (answer.isPresent() && answer.get() == ok) {
+                    runCommit(result);
+                } else {
+                    state.appendChat(new ChatEntry.Bot("Not committed."));
+                }
+            }
+        });
+        task.setOnFailed(e -> {
+            messageList.getChildren().remove(typing);
+            state.appendChat(new ChatEntry.Bot(AiErrors.forCustomer(task.getException())));
+            setBusy(false);
+        });
+        Thread worker = new Thread(task, "lys-kopi-extract");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void runCommit(my.edu.taylors.ap.scenario.common.StructuredResult result) {
+        setBusy(true);
+        Task<String> commitTask = new Task<>() {
+            @Override
+            protected String call() throws Exception {
+                return result.commit().call();
+            }
+        };
+        commitTask.setOnSucceeded(e -> {
+            state.appendChat(new ChatEntry.Bot(commitTask.getValue()));
+            state.syncPlacedOrders();
+            setBusy(false);
+        });
+        commitTask.setOnFailed(e -> {
+            state.appendChat(new ChatEntry.Bot(AiErrors.forCustomer(commitTask.getException())));
+            setBusy(false);
+        });
+        Thread worker = new Thread(commitTask, "lys-kopi-commit");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     /** Gift button: shows the promotions and house rules (K1-K5) in the chat, without asking the AI. */

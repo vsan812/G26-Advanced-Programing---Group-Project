@@ -112,6 +112,6 @@
         </VBox>
 
         <!-- Right: LYS Kopi AI chat panel -->
-        <fx:include fx:id="chatPanel" source="chat-panel.fxml"/>
+        <fx:include fx:id="chatPanel" source="chat-panel.fxml" HBox.hgrow="ALWAYS"/>
     </HBox>
 </VBox>

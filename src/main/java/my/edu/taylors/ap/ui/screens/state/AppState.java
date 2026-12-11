@@ -95,6 +95,8 @@ public final class AppState {
     private String sessionId = newSessionId();
     /** The real AI agent when installed by RealScreensApp; null in the standalone preview. */
     private AiGateway ai;
+    /** The real structured-extraction action (B3) when installed by RealScreensApp; null otherwise. */
+    private StructuredGateway structured;
     private Language language = Language.EN;
     private int takeawaySeq;
     private int receiptSeq;
@@ -310,6 +312,18 @@ public final class AppState {
         return ai;
     }
 
+    /** Connects the UI to the real structured-output extraction (B3). */
+    public void installStructured(StructuredGateway structuredGateway) {
+        this.structured = structuredGateway;
+    }
+
+    public boolean hasStructured() {
+        return structured != null;
+    }
+
+    public StructuredGateway structured() {
+        return structured;
+    }
     /** Id of this customer's chat session (the real agent's memory id and order owner). */
     public String sessionId() {
         return sessionId;

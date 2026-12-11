@@ -1,64 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.FlowPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Text?>
-<?import javafx.scene.text.TextFlow?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
 <!-- LYS Kopi AI chat panel (Figma "cp-chat", 470 x 914). Reusable on any customer screen. -->
-<VBox fx:id="chatPanel" styleClass="cp-chat"
-      stylesheets="@../css/chat-panel.css"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="my.edu.taylors.ap.ui.screens.controller.ChatPanelController">
 
-    <HBox styleClass="cp-chat-head" alignment="CENTER_LEFT">
-        <HBox fx:id="headAvatarHolder" styleClass="avatar-holder" alignment="CENTER" minWidth="-Infinity"/>
+<VBox fx:id="chatPanel" styleClass="cp-chat" stylesheets="@../css/chat-panel.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="my.edu.taylors.ap.ui.screens.controller.ChatPanelController">
+
+    <HBox alignment="CENTER_LEFT" prefWidth="830.0" styleClass="cp-chat-head">
+        <HBox fx:id="headAvatarHolder" alignment="CENTER" minWidth="-Infinity" styleClass="avatar-holder" />
         <VBox styleClass="cch-text" HBox.hgrow="ALWAYS">
-            <Label styleClass="cch-title" text="LYS Kopi AI"/>
-            <Label styleClass="cch-sub" text="Your ordering assistant · type or tap"
-                   wrapText="true" minHeight="-Infinity"/>
+            <Label styleClass="cch-title" text="LYS Kopi AI" />
+            <Label minHeight="-Infinity" styleClass="cch-sub" text="Your ordering assistant · type or tap" wrapText="true" />
         </VBox>
-        <HBox styleClass="cch-live" alignment="CENTER" minWidth="-Infinity">
-            <Region styleClass="live-dot"/>
-            <Label styleClass="live-text" text="AI"/>
+        <HBox alignment="CENTER" minWidth="-Infinity" styleClass="cch-live">
+            <Region styleClass="live-dot" />
+            <Label styleClass="live-text" text="AI" />
         </HBox>
     </HBox>
 
-    <ScrollPane fx:id="threadScroll" styleClass="thread-scroll" fitToWidth="true"
-                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+    <ScrollPane fx:id="threadScroll" fitToWidth="true" hbarPolicy="NEVER" prefHeight="148.0" prefWidth="913.0" styleClass="thread-scroll" VBox.vgrow="ALWAYS">
         <VBox fx:id="thread" styleClass="thread">
-            <VBox fx:id="heroBlock" styleClass="cp-hero" alignment="TOP_CENTER">
-                <HBox fx:id="heroAvatarHolder" styleClass="hero-av" alignment="CENTER"/>
-                <Label fx:id="heroGreeting" styleClass="cp-hero-title" text="Hi Table 6! 👋"
-                       wrapText="true" minHeight="-Infinity"/>
+            <VBox fx:id="heroBlock" alignment="TOP_CENTER" styleClass="cp-hero">
+                <HBox fx:id="heroAvatarHolder" alignment="CENTER" styleClass="hero-av" />
+                <Label fx:id="heroGreeting" minHeight="-Infinity" styleClass="cp-hero-title" text="Hi Table 6! 👋" wrapText="true" />
                 <TextFlow styleClass="cp-hero-desc" textAlignment="CENTER">
-                    <Text styleClass="cp-hero-text" text="I'm "/>
-                    <Text styleClass="cp-hero-text,cp-hero-bold" text="LYS Kopi AI"/>
-                    <Text styleClass="cp-hero-text"
-                          text=". Just tell me what you feel like and I'll order it for you. You can type or tap."/>
+                    <Text styleClass="cp-hero-text" text="I'm " />
+                    <Text styleClass="cp-hero-text,cp-hero-bold" text="LYS Kopi AI" />
+                    <Text styleClass="cp-hero-text" text=". Just tell me what you feel like and I'll order it for you. You can type or tap." />
                 </TextFlow>
                 <!-- Prompt cards are built in ChatPanelController. -->
-                <VBox fx:id="promptGrid" styleClass="prompt-grid"/>
+                <VBox fx:id="promptGrid" styleClass="prompt-grid" />
             </VBox>
             <!-- Chat bubbles are appended here. -->
-            <VBox fx:id="messageList" styleClass="message-list"/>
+            <VBox fx:id="messageList" styleClass="message-list" />
         </VBox>
     </ScrollPane>
 
     <VBox styleClass="cp-dock">
         <!-- Quick replies wrap onto a second line instead of scrolling sideways (nothing is cut off). -->
-        <FlowPane fx:id="quickReplies" styleClass="quick-row" hgap="8" vgap="6" prefWrapLength="380"/>
-        <HBox styleClass="composer" alignment="CENTER">
-            <Button fx:id="promoButton" styleClass="mic-btn" text="Promo" minWidth="-Infinity" onAction="#onPromo"/>
-            <TextField fx:id="messageInput" styleClass="composer-input" promptText="Message LYS Kopi AI…"
-                       HBox.hgrow="ALWAYS" onAction="#onSend"/>
-            <Button fx:id="sendButton" styleClass="send-btn" text="➤" minWidth="-Infinity" onAction="#onSend"/>
+        <FlowPane fx:id="quickReplies" hgap="8" prefWrapLength="380" styleClass="quick-row" vgap="6" />
+        <HBox alignment="CENTER" minWidth="-Infinity" styleClass="composer">
+            <Button fx:id="promoButton" minWidth="-Infinity" onAction="#onPromo" prefWidth="52.0" styleClass="mic-btn" text="Promo" />
+            <TextField fx:id="messageInput" depthTest="DISABLE" onAction="#onSend" promptText="Message LYS Kopi AI…" styleClass="composer-input" HBox.hgrow="ALWAYS" />
+            <Button fx:id="sendButton" minWidth="-Infinity" onAction="#onSend" prefWidth="71.0" styleClass="send-btn" text="➤" HBox.hgrow="NEVER" />
+            <Button fx:id="extractButton" onAction="#onExtract" prefWidth="99.0" styleClass="send-btn" text="Extract" HBox.hgrow="NEVER" />
         </HBox>
     </VBox>
 </VBox>

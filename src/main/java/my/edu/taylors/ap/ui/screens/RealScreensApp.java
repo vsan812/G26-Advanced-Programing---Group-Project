@@ -67,6 +67,10 @@ public class RealScreensApp extends Application {
             }
             // Real chat: customer messages go to the same agent as the original app (Ollama + tools + guardrails).
             AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
+            // Real chat: customer messages go to the same agent as the original app (Ollama + tools + guardrails).
+            AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
+            // Real structured-output order extraction (B3): same runtime, the module's extractor + house rules.
+            AppState.get().installStructured((customerId, text) -> runtime.module().runStructured(customerId, text));
             // Real orders, queue, busy tables and "today's favourites" from runtime/orders.json.
             for (Object tool : runtime.module().tools()) {
                 if (tool instanceof my.edu.taylors.ap.scenario.mine.MyKopitiamTools realTools) {

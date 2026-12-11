@@ -48,9 +48,8 @@ class JsonStoreTest {
         assertEquals(1, JsonStore.of(seed, MenuItem.class).findAll().size());
     }
 
-    // TODO [A6] add a test that YOUR scenario's data files parse into YOUR record classes.
     @Test
     void scenarioSeedDataParses() throws Exception {
-        assertEquals(18, JsonStore.of(Path.of("scenarios/s1-kopitiam/data/menu.json"), my.edu.taylors.ap.scenario.kopitiam.MenuItem.class).findAll().size());
+        assertEquals(18, JsonStore.of(Path.of("scenarios/s1-kopitiam/data/menu.json"), my.edu.taylors.ap.scenario.mine.MenuItem.class).findAll().size());
     }
 }

@@ -83,9 +83,9 @@ public class MainPageController {
     private void initialize() {
         orderTabsController.setActive(Route.MAIN_PAGE);
         chatPanel.prefWidthProperty().bind(
-                Responsive.fractionClamped(mainRoot.widthProperty(), 0.33, 330, 470));
-        chatPanel.setMinWidth(300);
-        chatPanel.setMaxWidth(470);
+                Responsive.fractionClamped(mainRoot.widthProperty(), 0.40, 360, 620));
+        chatPanel.setMinWidth(340);
+        chatPanel.setMaxWidth(620);
 
         greetChip.setText(greeting(LocalTime.now()));
         askAvatarHolder.getChildren().add(Images.viewOrText("mascot-mug.png", 38, 38, "☕", "avatar-fallback"));

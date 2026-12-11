@@ -7,6 +7,7 @@ import my.edu.taylors.ap.data.DataAccessException;
 import my.edu.taylors.ap.data.JsonStore;
 import my.edu.taylors.ap.scenario.common.Money;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
+import my.edu.taylors.ap.ui.screens.state.AppState;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -33,7 +34,6 @@ public class MyKopitiamTools {
         this.clock = clock;
     }
 
-    //TODO Yi EN SearchMenu
     @Tool("Search the kopitiam menu by keyword, exact item code, or category (DRINK, FOOD, or SNACK). "
             + "Use an empty keyword to list the entire menu. Returns each match's code, name, price, "
             + "and whether it is sold out.")
@@ -59,8 +59,6 @@ public class MyKopitiamTools {
         return sb.toString();
     }
 
-
-    //TODO YI EN getAllergens
     @Tool("Look up the allergens recorded for one specific menu item by its exact code. "
             + "Always call this tool before answering any question about allergies, ingredients, "
             + "or whether a dish is safe to eat. Never answer allergy questions from memory.")
@@ -78,7 +76,6 @@ public class MyKopitiamTools {
         return item.name() + ": allergens " + list + ". Data may be incomplete - customers must confirm with staff.";
     }
 
-    //TODO VY SAN quoteOrder
     @Tool("Calculate the total price for a set of menu items WITHOUT placing the order. "
             + "Applies all house rules automatically: the afternoon free-toast promotion, the "
             + "weekday rush-hour drink limit, dine-in service charge or takeaway container fee, "
@@ -100,6 +97,12 @@ public class MyKopitiamTools {
         quotes.append(newQuote);
 
         if (dineIn) {
+            int tableNo = AppState.get().getTableNo();
+            if (AppState.get().isDineIn() && tableNo > 0) {
+                return q.describe()
+                        + "\n[Quote only - not ordered yet. Customer is already seated at Table " + tableNo
+                        + ". Tell the customer the total price and ask if they want to confirm. Once they say yes, call placeOrder with \"" + tableNo + "\".]";
+            }
             return q.describe()
                     + "\n[Quote only - not ordered yet. Tell the customer the total price and ask for their table number to place the order.]";
         } else {
@@ -109,17 +112,24 @@ public class MyKopitiamTools {
 
     }
 
-
     @Tool("Create and place a new order after the customer agrees to the quoted price from quoteOrder. "
             + "This tool generates and returns the new order ID (e.g., KO-0001). "
             + "For dine-in, pass the customer's table number. For takeaway, pass \"TAKEAWAY\".")
     public String placeOrder(@ToolMemoryId String chatSessionId,
                              @P("table number (1 to 12, e.g. \"8\") for dine-in, or \"TAKEAWAY\" for takeaway") String tableNumber)
             throws RuleViolationException, DataAccessException {
+        boolean noTableGiven = (tableNumber == null || tableNumber.isBlank());
+        int chosenTable = AppState.get().getTableNo();
+
+        if (noTableGiven && chosenTable > 0) {
+            tableNumber = String.valueOf(chosenTable);
+        }
+
         if (tableNumber == null || tableNumber.isBlank()) {
             throw new RuleViolationException("TABLE",
                     "Please tell me your table number, or say TAKEAWAY if this is a takeaway order.");
         }
+
 
         StoredQuote stored = findLatestQuoteForSession(chatSessionId);
         if (stored == null) {

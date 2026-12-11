@@ -12,7 +12,8 @@ import java.util.List;
 public record OrderRequest(
         @Description("ordered items; use menu item codes such as D01, never item names") List<OrderLine> lines,
         @Description("true if the customer eats in the shop (dine-in / 'makan sini'), false for takeaway ('bungkus' / 'tapau')") boolean dineIn,
-        @Description("customer's first name if given, otherwise empty") String customerName) {
+        @Description("customer's first name if given, otherwise empty") String customerName,
+        @Description("table number mentioned by the customer if dine-in, e.g. '6'; empty string if takeaway or not mentioned") String tableNumber) {
 
     @Description("one line of an order")
     public record OrderLine(
