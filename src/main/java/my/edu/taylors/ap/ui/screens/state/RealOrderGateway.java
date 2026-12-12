@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
@@ -176,7 +177,7 @@ public final class RealOrderGateway implements OrderGateway {
                     }
                 }
                 result.add(new Placed(o.orderId(), o.dineIn(), table, Instant.parse(o.orderTime()),
-                        OrderRecord.STATUS_CANCELLED.equalsIgnoreCase(o.status()), lines));
+                        OrderRecord.STATUS_CANCELLED.equalsIgnoreCase(o.status()), lines, o.status()));
             }
         } catch (DataAccessException | RuntimeException e) {
             System.err.println("Could not read orders.json: " + e.getMessage());

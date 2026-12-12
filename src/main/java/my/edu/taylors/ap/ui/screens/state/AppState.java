@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-07
@@ -77,8 +78,11 @@ public final class AppState {
     /** Everything a customer has on screen for one table. */
     private record Workspace(List<ChatEntry> chat, Map<ChatEntry, Instant> times, List<String> quick,
                              Map<String, Integer> qty, Map<String, String> notes, Set<String> allergies,
-                             String sessionId, boolean awaitingAllergy) {
+                             String sessionId, boolean awaitingAllergy, boolean allergyAnswered) {
     }
+
+    /** runtime/table-sessions.json when installed by RealScreensApp; null = nothing is saved (preview, tests). */
+    private TableSessionsFile tableFile;
 
     private final List<Runnable> cartListeners = new ArrayList<>();
     private final List<Runnable> allergyListeners = new ArrayList<>();
@@ -161,7 +165,7 @@ public final class AppState {
     private Workspace snapshot() {
         return new Workspace(new ArrayList<>(chatLog), new java.util.IdentityHashMap<>(chatTimes),
                 new ArrayList<>(quickReplies), new LinkedHashMap<>(cartQty), new LinkedHashMap<>(cartNotes),
-                new LinkedHashSet<>(allergies), sessionId, awaitingAllergyCheck);
+                new LinkedHashSet<>(allergies), sessionId, awaitingAllergyCheck, allergyAnswered);
     }
 
     private void restore(Workspace w) {
@@ -179,6 +183,7 @@ public final class AppState {
         allergies.addAll(w.allergies());
         sessionId = w.sessionId();
         awaitingAllergyCheck = w.awaitingAllergy();
+        allergyAnswered = w.allergyAnswered();
         cartVersion++;
     }
 
@@ -188,18 +193,155 @@ public final class AppState {
      * starts with a fresh chat and has to choose a table.
      */
     public void customerLogout() {
-        // Park whenever this table still has a live party (chat, cart or an active order), so the
-        // customer who logged out by accident can come back with "Return to my table".
+        parkIfLive();
+        resetCustomer();
+        selectedTable = null;
+        dineIn = true;
+        saveTables();
+        fire(cartListeners);
+        fire(orderListeners);
+    }
+
+    /**
+     * Park whenever this table still has a live party (chat, cart or an active order), so the
+     * customer who logged out by accident can come back with "Return to my table".
+     */
+    private void parkIfLive() {
         if (selectedTable != null && sessions.containsKey(selectedTable.getNumber())
                 && (!workspaceEmpty() || ordersForTable(selectedTable.getNumber()).stream()
                         .anyMatch(o -> !o.isCancelled()))) {
             parked.put(selectedTable.getNumber(), snapshot());
         }
-        resetCustomer();
-        selectedTable = null;
-        dineIn = true;
-        fire(cartListeners);
-        fire(orderListeners);
+    }
+
+    /**
+     * The app is closing: park the seated customer's table (as "Log out" does) and save every table to
+     * runtime/table-sessions.json. Nothing on screen changes and no listener runs: the window is going away.
+     */
+    public void parkForShutdown() {
+        parkIfLive();
+        saveTables();
+    }
+
+    // ---- saved tables (runtime/table-sessions.json) -----------------------------------
+
+    /** Loads the saved tables (busy tables and their parked chats) and saves to this file from now on. */
+    public void installTableSessionsFile(TableSessionsFile file) {
+        this.tableFile = file;
+        if (file == null) {
+            return;
+        }
+        for (TableSessionsFile.SavedTable saved : file.load()) {
+            try {
+                restoreSaved(saved);
+            } catch (RuntimeException e) {
+                System.err.println("Skipped saved table " + saved.tableNo() + ": " + e.getMessage());
+            }
+        }
+        refreshTables();
+    }
+
+    private void saveTables() {
+        if (tableFile != null) {
+            tableFile.save(savedTables());
+        }
+    }
+
+    /** Every seated party; a parked one also keeps its chat (User, Bot, OrderSent only), cart and allergies. */
+    public List<TableSessionsFile.SavedTable> savedTables() {
+        List<TableSessionsFile.SavedTable> out = new ArrayList<>();
+        for (TableSession s : sessions.values()) {
+            Workspace w = parked.get(s.tableNo());
+            if (w == null) {
+                out.add(new TableSessionsFile.SavedTable(s.tableNo(), s.sessionNo(), s.pax(), s.seatedAt().toString(),
+                        false, null, List.of(), false, List.of(), List.of()));
+                continue;
+            }
+            List<TableSessionsFile.SavedLine> cart = new ArrayList<>();
+            for (Map.Entry<String, Integer> e : w.qty().entrySet()) {
+                cart.add(new TableSessionsFile.SavedLine(e.getKey(), e.getValue(), w.notes().getOrDefault(e.getKey(), "")));
+            }
+            List<TableSessionsFile.SavedChat> chat = new ArrayList<>();
+            for (ChatEntry entry : w.chat()) {
+                Instant at = w.times().get(entry);
+                String when = at == null ? null : at.toString();
+                if (entry instanceof ChatEntry.User u) {
+                    chat.add(new TableSessionsFile.SavedChat("User", u.text(), when));
+                } else if (entry instanceof ChatEntry.Bot b) {
+                    chat.add(new TableSessionsFile.SavedChat("Bot", b.markup(), when));
+                } else if (entry instanceof ChatEntry.OrderSent o) {
+                    chat.add(new TableSessionsFile.SavedChat("OrderSent", o.orderId(), when));
+                }   // other cards (suggestions, cart pill, check card...) are rebuilt by the app, not saved
+            }
+            out.add(new TableSessionsFile.SavedTable(s.tableNo(), s.sessionNo(), s.pax(), s.seatedAt().toString(),
+                    true, w.sessionId(), List.copyOf(w.allergies()), w.allergyAnswered(), cart, chat));
+        }
+        return out;
+    }
+
+    /** Seats one saved party again and, if it was parked, puts its chat back under "Return to my table". */
+    private void restoreSaved(TableSessionsFile.SavedTable saved) {
+        int tableNo = saved.tableNo();
+        if (findTable(tableNo).isEmpty() || sessions.containsKey(tableNo)) {
+            return;                                   // table no longer in the floor plan, or already seated
+        }
+        Instant seatedAt = parseInstant(saved.seatedAt());
+        int partySize = Math.max(MIN_PAX, saved.pax());
+        sessions.put(tableNo, new TableSession(tableNo, saved.sessionNo(), partySize,
+                seatedAt == null ? Instant.now() : seatedAt));
+        lastSessionNo.merge(tableNo, saved.sessionNo(), Math::max);
+        if (!saved.parked() || saved.sessionId() == null || saved.sessionId().isBlank()) {
+            return;
+        }
+        List<ChatEntry> chat = new ArrayList<>();
+        Map<ChatEntry, Instant> times = new java.util.IdentityHashMap<>();
+        for (TableSessionsFile.SavedChat c : saved.chat() == null ? List.<TableSessionsFile.SavedChat>of() : saved.chat()) {
+            if (c == null || c.text() == null) {
+                continue;
+            }
+            ChatEntry entry = switch (String.valueOf(c.kind())) {
+                case "User" -> new ChatEntry.User(c.text());
+                case "Bot" -> new ChatEntry.Bot(c.text());
+                case "OrderSent" -> new ChatEntry.OrderSent(c.text());
+                default -> null;
+            };
+            if (entry != null) {
+                chat.add(entry);
+                Instant at = parseInstant(c.at());
+                if (at != null) {
+                    times.put(entry, at);
+                }
+            }
+        }
+        Map<String, Integer> qty = new LinkedHashMap<>();
+        Map<String, String> notes = new LinkedHashMap<>();
+        for (TableSessionsFile.SavedLine l : saved.cart() == null ? List.<TableSessionsFile.SavedLine>of() : saved.cart()) {
+            if (l != null && l.quantity() > 0 && findById(l.itemId()).isPresent()) {   // dish no longer on the menu: skip
+                qty.merge(l.itemId(), l.quantity(), Integer::sum);
+                if (l.note() != null && !l.note().isBlank()) {
+                    notes.put(l.itemId(), l.note().trim());
+                }
+            }
+        }
+        Set<String> savedAllergies = new LinkedHashSet<>();
+        for (String a : saved.allergies() == null ? List.<String>of() : saved.allergies()) {
+            if (a != null && !a.isBlank()) {
+                savedAllergies.add(a.toLowerCase(Locale.ROOT));
+            }
+        }
+        // The allergy question and note chips are not saved, so the party is not waiting for an answer.
+        parked.put(tableNo, new Workspace(chat, times, new ArrayList<>(), qty, notes, savedAllergies,
+                saved.sessionId(), false, saved.allergyAnswered()));
+        // Their orders from orders.json, so staff see what is still to pay for this table.
+        syncOrdersOf(saved.sessionId(), partySize, savedAllergies, tableNo);
+    }
+
+    private static Instant parseInstant(String text) {
+        try {
+            return text == null ? null : Instant.parse(text);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     /** Tables whose party logged out and is waiting to come back (staff have not cleared them). */
@@ -223,6 +365,7 @@ public final class AppState {
         if (session != null) {
             pax = session.pax();
         }
+        syncPlacedOrders();          // their orders from orders.json (also after the app was restarted)
         fire(cartListeners);
         fire(orderListeners);
         return true;
@@ -333,11 +476,19 @@ public final class AppState {
 
     /** Shows orders the AI placed (or cancelled) in chat as sent orders in the UI. */
     public void syncPlacedOrders() {
+        if (syncOrdersOf(sessionId, pax, allergies, getTableNo())) {
+            fire(orderListeners);
+            fire(cartListeners);
+        }
+    }
+
+    /** Adds the saved orders of one session that the UI does not know yet; true if anything changed. */
+    private boolean syncOrdersOf(String owner, int partySize, Set<String> partyAllergies, int fallbackTable) {
         if (gateway == null) {
-            return;
+            return false;
         }
         boolean changed = false;
-        for (OrderGateway.Placed p : gateway.ordersOf(sessionId)) {
+        for (OrderGateway.Placed p : gateway.ordersOf(owner)) {
             Optional<SentOrder> known = findSentOrder(p.id());
             if (known.isPresent()) {
                 if (p.cancelled() && !known.get().isCancelled()) {
@@ -359,22 +510,24 @@ public final class AppState {
                 continue;
             }
             if (p.dineIn() && p.tableNo() > 0 && sessions.get(p.tableNo()) == null) {
-                seatTable(p.tableNo(), pax, p.time());
+                seatTable(p.tableNo(), partySize, p.time());
             }
-            OrderDraft draft = new OrderDraft(p.id(), p.dineIn(), p.dineIn() ? p.tableNo() : getTableNo(), pax, lines,
-                    Pricing.compute(lines, p.dineIn()), List.copyOf(allergies));
+            OrderDraft draft = new OrderDraft(p.id(), p.dineIn(), p.dineIn() ? p.tableNo() : fallbackTable, partySize,
+                    lines, Pricing.compute(lines, p.dineIn()), List.copyOf(partyAllergies));
             SentOrder sent = new SentOrder(draft, p.time(), CANCEL_WINDOW);
-            sent.setOwner(sessionId);
+            sent.setOwner(owner);
             if (p.cancelled()) {
                 sent.markCancelled();
+            } else if (RealOrderGateway.STATUS_COMPLETED.equalsIgnoreCase(p.status())) {
+                sent.markPaid("paid");                // staff took payment before the app restarted
+            } else if (RealOrderGateway.STATUS_READY.equalsIgnoreCase(p.status())) {
+                sent.advanceKitchenStatus();          // sent -> preparing
+                sent.advanceKitchenStatus();          // preparing -> ready
             }
             sentOrders.add(sent);
             changed = true;
         }
-        if (changed) {
-            fire(orderListeners);
-            fire(cartListeners);
-        }
+        return changed;
     }
 
     /** Replaces the sample tables with the restaurant's real floor plan ({number, seats} pairs). */
@@ -1043,8 +1196,9 @@ public final class AppState {
      * unpaid. If it is this device's table, the customer side starts fresh too.
      */
     public void clearTable(int tableNo) {
-        parked.remove(tableNo);                 // the party is gone: their chat goes with them
         if (!sessions.containsKey(tableNo)) {
+            parked.remove(tableNo);
+            saveTables();
             if (gateway != null) {          // a table kept busy by an order from another screen
                 gateway.completeTable(tableNo);
                 refreshTables();
@@ -1057,7 +1211,9 @@ public final class AppState {
             throw new IllegalStateException("Table " + tableNo + " still has RM"
                     + (due / 100) + "." + String.format("%02d", due % 100) + " unpaid");
         }
+        parked.remove(tableNo);                 // the party is gone: their chat goes with them
         sessions.remove(tableNo);
+        saveTables();                           // and out of runtime/table-sessions.json
         if (gateway != null) {
             gateway.completeTable(tableNo);
         }

@@ -89,6 +89,10 @@ public class RealScreensApp extends Application {
                             cfg.clock()));
                 }
             }
+            // Seated parties survive a restart until staff press "Clear table" (runtime/table-sessions.json).
+            // Loaded after the floor plan and the real orders, so their tables show busy with their orders.
+            AppState.get().installTableSessionsFile(new my.edu.taylors.ap.ui.screens.state.TableSessionsFile(
+                    cfg.runtimeDir().resolve("table-sessions.json")));
         } catch (Exception e) {
             Alert a = new Alert(Alert.AlertType.WARNING,
                     "Could not load menu.json / house rules, so sample data is shown. " + e.getMessage());
@@ -115,6 +119,11 @@ public class RealScreensApp extends Application {
 
     @Override
     public void stop() throws Exception {
+        try {
+            AppState.get().parkForShutdown();   // the seated customer's table waits for "Return to my table"
+        } catch (RuntimeException e) {
+            System.err.println("Could not save the seated tables: " + e.getMessage());
+        }
         if (runtime != null) {
             runtime.close();
         }

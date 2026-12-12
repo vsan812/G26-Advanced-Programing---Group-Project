@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-07
@@ -30,9 +31,12 @@ public interface OrderGateway {
     record Line(String code, int quantity, String note) {
     }
 
-    /** A saved order that belongs to one customer session (also orders the AI placed in chat). */
+    /**
+     * A saved order that belongs to one customer session (also orders the AI placed in chat).
+     * {@code status} is its orders.json status (RECEIVED, READY, COMPLETED = paid, CANCELLED).
+     */
     record Placed(String id, boolean dineIn, int tableNo, java.time.Instant time, boolean cancelled,
-                  List<Line> lines) {
+                  List<Line> lines, String status) {
     }
 
     /** Saved orders of this customer session, from runtime/orders.json. */
