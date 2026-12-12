@@ -14,6 +14,7 @@
             <Label styleClass="cch-title" text="LYS Kopi AI" />
             <Label minHeight="-Infinity" styleClass="cch-sub" text="Your ordering assistant · type or tap" wrapText="true" />
         </VBox>
+        <Button fx:id="traceButton" minWidth="-Infinity" onAction="#onTrace" styleClass="cch-trace" text="Trace" />
         <HBox alignment="CENTER" minWidth="-Infinity" styleClass="cch-live">
             <Region styleClass="live-dot" />
             <Label styleClass="live-text" text="AI" />

@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.state;
 
@@ -8,6 +9,7 @@ import my.edu.taylors.ap.scenario.mine.MyKopitiamTools;
 import my.edu.taylors.ap.scenario.mine.OrderRecord;
 import my.edu.taylors.ap.scenario.mine.OrderRequest;
 import my.edu.taylors.ap.ui.screens.model.CartLine;
+import my.edu.taylors.ap.ui.screens.util.TraceWindow;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -64,12 +66,17 @@ public final class RealOrderGateway implements OrderGateway {
         String result = tools.placeOrder(sessionId, dineIn ? String.valueOf(tableNo) : "TAKEAWAY");
         Matcher m = PLACED.matcher(result);
         if (m.find()) {
+            TraceWindow.note("app.order.placed", "orderId", m.group(1), "items", items.toString(),
+                    "where", dineIn ? "table " + tableNo : "takeaway");
             return m.group(1);
         }
         if (result.contains("away from a free Kaya Toast")) {
             // The core placeOrder answers the K1 "almost a free toast" reminder instead of placing the order.
             // The app already told the customer about the treat, so the order is saved from the quote just made.
-            return placeFromLatestQuote(sessionId, dineIn ? String.valueOf(tableNo) : "TAKEAWAY");
+            String placedId = placeFromLatestQuote(sessionId, dineIn ? String.valueOf(tableNo) : "TAKEAWAY");
+            TraceWindow.note("app.order.placed", "orderId", placedId, "items", items.toString(),
+                    "where", dineIn ? "table " + tableNo : "takeaway");
+            return placedId;
         }
         throw new IllegalStateException(result);
     }
@@ -128,6 +135,7 @@ public final class RealOrderGateway implements OrderGateway {
     @Override
     public void cancel(String sessionId, String orderId) throws Exception {
         tools.cancelOrder(sessionId, orderId);
+        TraceWindow.note("app.order.cancelled", "orderId", orderId);
     }
 
     @Override

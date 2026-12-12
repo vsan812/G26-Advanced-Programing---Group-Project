@@ -111,5 +111,13 @@ class MyGuardrailTest {
 
         // a normal question: must pass
         assertTrue(g.validate(AiMessage.from("Would you like me to send it to the kitchen?")).isSuccess());
+
+        // honest "not found" reply (the bug from the 12 Dec trace): must pass
+        assertTrue(g.validate(AiMessage.from("The order with ID KO-1099 could not be found. Please double-check the order ID.")).isSuccess());
+
+        // invented ID with no "not found" wording: must still be reprompted (not success)
+        assertFalse(g.validate(AiMessage.from("Your order KO-1099 is ready for pickup.")).isSuccess());
+
+
     }
 }

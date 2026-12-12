@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -30,6 +31,8 @@ import my.edu.taylors.ap.ui.screens.navigation.Route;
 import my.edu.taylors.ap.ui.screens.navigation.SceneNavigator;
 import my.edu.taylors.ap.ui.screens.state.AppState;
 import my.edu.taylors.ap.ui.screens.util.Dialogs;
+import my.edu.taylors.ap.ui.screens.util.InputScreening;
+import my.edu.taylors.ap.ui.screens.util.TraceWindow;
 import my.edu.taylors.ap.ui.screens.util.KopiAssistant;
 
 /**
@@ -118,6 +121,13 @@ public class ChatPanelController {
         if (!state.getChatLog().isEmpty()) {
             scrollToBottom();
         }
+    }
+
+    // ---- agent trace / data window (for the tutor demo) ---------------------------
+
+    @FXML
+    private void onTrace(ActionEvent event) {
+        TraceWindow.show(chatPanel.getScene() == null ? null : chatPanel.getScene().getWindow());
     }
 
     // ---- composer -----------------------------------------------------------------
@@ -249,6 +259,7 @@ public class ChatPanelController {
         // "Confirm order", "send", "sent to kitchen": send the app cart now. With an empty app cart the order is
         // the AI's own quote, so "confirm" goes to the AI and it calls placeOrder itself.
         if (isConfirmText(text) && (state.cartCount() > 0 || !state.hasAi())) {
+            TraceWindow.note("app.handled", "by", "app (confirm, not sent to the AI)", "text", clip(text));
             state.appendChat(new ChatEntry.User(text.trim()));
             state.setAwaitingAllergyCheck(false);
             if (state.cartCount() == 0) {
@@ -269,6 +280,18 @@ public class ChatPanelController {
             return;
         }
 
+        // The app is about to handle this itself: run the input guardrails first so an attack hidden in an
+        // order sentence is blocked (and traced as guardrail.input) before it reaches the cart.
+        if (state.hasAi()) {
+            Optional<String> blocked = InputScreening.blockedMessage(text);
+            if (blocked.isPresent()) {
+                messageList.getChildren().remove(typing);
+                apply(new KopiAssistant.Reply(List.of(new ChatEntry.Bot(blocked.get())), null));
+                setBusy(false);
+                return;
+            }
+        }
+        TraceWindow.note("app.handled", "by", "app (cart / buttons, not sent to the AI)", "text", clip(text));
         PauseTransition think = new PauseTransition(Duration.millis(400));
         think.setOnFinished(e -> {
             messageList.getChildren().remove(typing);
@@ -285,6 +308,11 @@ public class ChatPanelController {
             setBusy(false);
         });
         think.play();
+    }
+
+    private static String clip(String text) {
+        String t = text == null ? "" : text.trim();
+        return t.length() > 120 ? t.substring(0, 120) + "..." : t;
     }
 
     private static boolean isConfirmText(String text) {

@@ -27,6 +27,13 @@ public class MyKopitiamOrderConfirmationGuardrail implements OutputGuardrail {
                     + "|(let me know|provide|tell me|give me) (me )?(your|the) order id",
             Pattern.CASE_INSENSITIVE);
 
+    // the reply is saying an order was NOT found
+    private static final Pattern NOT_FOUND = Pattern.compile(
+            "(could not|couldn't|can't|cannot|unable to) (be )?(find|found|locate)"
+                    + "|no order found"
+                    + "|does not exist|doesn't exist",
+            Pattern.CASE_INSENSITIVE);
+
 
     public MyKopitiamOrderConfirmationGuardrail(TraceLogger trace, JsonStore<OrderRecord> orders) {
         this.trace = trace;
@@ -46,7 +53,7 @@ public class MyKopitiamOrderConfirmationGuardrail implements OutputGuardrail {
         if (matcher.find()) {
             String mentionedOrderId = matcher.group();
             boolean exists = orderExists(mentionedOrderId);
-            if (!exists) {
+            if (!exists && !NOT_FOUND.matcher(text).find()) {
                 trace.log("guardrail.output", Map.of("rule", "A5-fabricated-order-id",
                         "result", "reprompt", "mentioned", mentionedOrderId));
                 return reprompt("order ID does not exist in our records",

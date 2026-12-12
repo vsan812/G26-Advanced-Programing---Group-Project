@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens;
 
@@ -20,6 +21,8 @@ import my.edu.taylors.ap.ui.screens.navigation.Route;
 import my.edu.taylors.ap.ui.screens.navigation.SceneNavigator;
 import my.edu.taylors.ap.ui.screens.util.Fonts;
 import my.edu.taylors.ap.ui.screens.util.Responsive;
+import my.edu.taylors.ap.ui.screens.util.InputScreening;
+import my.edu.taylors.ap.ui.screens.util.TraceWindow;
 
 /** Real entry point: Figma screens + the real agent runtime + the required watermark. */
 public class RealScreensApp extends Application {
@@ -71,6 +74,10 @@ public class RealScreensApp extends Application {
             AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
             // Real structured-output order extraction (B3): same runtime, the module's extractor + house rules.
             AppState.get().installStructured((customerId, text) -> runtime.module().runStructured(customerId, text));
+            // Agent trace + Data window opened by the "Trace" button in the chat header (same trace as the original app).
+            TraceWindow.install(runtime.trace(), runtime.module().dataFiles());
+            // Orders the app handles itself are checked by the same input guardrails first.
+            InputScreening.install(runtime.module().inputGuardrails());
             // Real orders, queue, busy tables and "today's favourites" from runtime/orders.json.
             for (Object tool : runtime.module().tools()) {
                 if (tool instanceof my.edu.taylors.ap.scenario.mine.MyKopitiamTools realTools) {

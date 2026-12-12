@@ -49,6 +49,23 @@
     -fx-background-radius: 4;
 }
 
+.cch-trace {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cfd8d2;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 12.5px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
+    -fx-text-fill: #2f6a45;
+    -fx-cursor: hand;
+}
+
+.cch-trace:hover {
+    -fx-background-color: #e4f2e7;
+}
+
 .live-text {
     -fx-font-size: 12.5px;
     -fx-font-family: "Fredoka Bold";
