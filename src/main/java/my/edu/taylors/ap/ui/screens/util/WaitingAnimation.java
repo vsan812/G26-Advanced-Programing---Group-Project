@@ -1,4 +1,4 @@
-// AI-ASSISTED: Claude, 2026-12-07
+// AI-ASSISTED: Claude, 2026-12-12
 package my.edu.taylors.ap.ui.screens.util;
 
 import javafx.animation.Animation;
@@ -273,6 +273,8 @@ public final class WaitingAnimation {
         Circle handIdle = new Circle(18, 77, 3.8, Color.web("#ffd7b5"));
         handIdle.setStroke(Color.web("#f0c3a0"));
         handIdle.setStrokeWidth(1);
+        armIdle.setId("idleArm");       // scenes that use both hands hide it (see hideIdleArm)
+        handIdle.setId("idleHand");
         cook.getChildren().addAll(legL, legR, shoeL, shoeR, armIdle, handIdle, body, apron, pocket);
         if (girl) {
             Polygon skirt = new Polygon(22, 64, 50, 64, 55, 78, 17, 78);
@@ -434,12 +436,23 @@ public final class WaitingAnimation {
         return new Act("Flipping a roti canai", stage, List.of(toss));
     }
 
+    /** Hides the relaxed side arm for scenes where the cook works with both hands. */
+    private static void hideIdleArm(Pane stage) {
+        for (String id : new String[] {"#idleArm", "#idleHand"}) {
+            Node part = stage.lookup(id);
+            if (part != null) {
+                part.setVisible(false);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- 2. teh tarik
 
     /** Two cups trade places while the tea is pulled between them. */
     private static Act tehTarik() {
         Pane stage = newStage();
         addCook(stage);
+        hideIdleArm(stage);             // both hands hold a cup here, so no third resting arm
         double ax = 82;
         double ay = 10;
         double bx = 122;
