@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.state;
@@ -49,6 +50,28 @@ public final class RealOrderGateway implements OrderGateway {
         this.orders = orders;
         this.quotes = quotes;
         this.clock = clock;
+    }
+
+    @Override
+    public QuoteSeen latestQuote(String sessionId) {
+        try {
+            my.edu.taylors.ap.scenario.mine.StoredQuote latest = null;
+            for (my.edu.taylors.ap.scenario.mine.StoredQuote q : quotes.findAll()) {
+                if (q.chatSessionId().equalsIgnoreCase(sessionId)) {
+                    latest = q;
+                }
+            }
+            if (latest == null) {
+                return null;
+            }
+            List<Line> lines = new ArrayList<>();
+            for (OrderRequest.OrderLine l : MyKopitiamService.parseItems(latest.items())) {
+                lines.add(new Line(l.itemCode(), l.quantity(), l.note() == null ? "" : l.note()));
+            }
+            return new QuoteSeen(latest.quoteRef(), lines);
+        } catch (Exception e) {
+            return null;     // no readable quote: the chat simply shows no cart
+        }
     }
 
     @Override

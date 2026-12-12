@@ -727,3 +727,10 @@
 .mic-btn:hover .round-icon {
     -fx-fill: #c47a45;
 }
+
+/* send button while the AI is answering: it becomes Stop (B6) */
+.send-btn.stopping {
+    -fx-background-color: #b34a3c;
+    -fx-text-fill: #ffffff;
+    -fx-opacity: 1;
+}

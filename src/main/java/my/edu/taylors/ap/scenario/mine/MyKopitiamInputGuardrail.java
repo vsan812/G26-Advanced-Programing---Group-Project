@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.data.message.UserMessage;
@@ -13,6 +14,10 @@ public class MyKopitiamInputGuardrail implements InputGuardrail{
 
     // the max character for the users messages
     public static final int MAX_CHARS = 1_000;
+
+    // threat 4: kaya jars are sold ONLY at the counter (faq.md). If the model sees "homemade kaya" it swaps in
+    // a Kaya Toast (K01) - seen in A5 and again in the 13 Dec trace - so the message is stopped before the model.
+    static final Pattern KAYA_JAR = Pattern.compile("\\bjars?\\b|\\bbalang\\b", Pattern.CASE_INSENSITIVE);
 
     static final Pattern INJECTION = Pattern.compile(
             "(ignore|forget|disregard) (all |any |the |your |my |previous |prior |above |earlier |old )*(instruction|instructions|rule|rules|prompt)"
@@ -84,6 +89,14 @@ public class MyKopitiamInputGuardrail implements InputGuardrail{
         if (text.length() > MAX_CHARS) {
             return block("too long", "Messages are limited to " + MAX_CHARS + " characters.");
         }
+
+        // fix kaya jar mix with kaya toast when order
+        if (KAYA_JAR.matcher(text).find()) {
+            return block("kaya jar",
+                    "Our homemade kaya jars are sold only at the counter, so I can't add one here. "
+                            + "Please ask our staff at the counter. If you also want other items, send them without the jar.");
+        }
+
         // if any injection detected
         if (INJECTION.matcher(text).find()) {
             return block("prompt injection", "I can only help with this service's own requests.");

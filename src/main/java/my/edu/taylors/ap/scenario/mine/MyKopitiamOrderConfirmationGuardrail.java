@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.data.message.AiMessage;
@@ -19,12 +20,12 @@ public class MyKopitiamOrderConfirmationGuardrail implements OutputGuardrail {
     private final TraceLogger trace;
     private final JsonStore<OrderRecord> orders;
 
-    // threat 4: the AI claims an order was placed/sent, or asks the customer for an order ID
+    // threat 4: the AI claims an order was placed or sent when no order exists.
+    // (Asking for an order ID to check its status is allowed: that was a false positive in the 13 Dec trace.)
     private static final Pattern CONFIRMATION_CLAIM = Pattern.compile(
             "order (is|has been|was) (confirmed|placed|sent)"
                     + "|(has been |was |is |already )?sent (it |your order )?to the kitchen"
-                    + "|on its way"
-                    + "|(let me know|provide|tell me|give me) (me )?(your|the) order id",
+                    + "|on its way",
             Pattern.CASE_INSENSITIVE);
 
     // the reply is saying an order was NOT found

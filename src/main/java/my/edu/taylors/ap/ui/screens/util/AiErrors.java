@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.util;
 
@@ -18,6 +19,12 @@ public final class AiErrors {
 
     public static String forCustomer(Throwable error) {
         if (error instanceof InputGuardrailException) {
+            // show the guardrail's own friendly text (e.g. the kaya jar or fake-authority message)
+            String m = error.getMessage() == null ? "" : error.getMessage();
+            int i = m.indexOf("with this message:");
+            if (i >= 0 && !m.substring(i + "with this message:".length()).isBlank()) {
+                return m.substring(i + "with this message:".length()).trim();
+            }
             return "Sorry, I can't help with that message. Please rephrase it.";
         }
         if (error instanceof OutputGuardrailException) {

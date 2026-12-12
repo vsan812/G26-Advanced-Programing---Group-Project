@@ -17,7 +17,8 @@ import java.util.regex.Pattern;
 public class MyKopitiamAllergenHonestyGuardrail implements OutputGuardrail {
 
     static final Pattern UNSAFE_CLAIM = Pattern.compile(
-            "allergen[- ]?free|no allergens|free (of|from) (all )?allergens|(is|are|it's|totally|completely) safe"
+            // "no allergens RECORDED" is the menu's own wording, not a safety claim (false positive, 13 Dec trace seq 391)
+            "allergen[- ]?free|no allergens(?!\\s+(recorded|listed|on (our )?record))|free (of|from) (all )?allergens|(is|are|it's|totally|completely) safe"
                     + "|safe for (people|anyone|someone|you|those)|nut[- ]?free|peanut[- ]?free|gluten[- ]?free|dairy[- ]?free",
             Pattern.CASE_INSENSITIVE);
 

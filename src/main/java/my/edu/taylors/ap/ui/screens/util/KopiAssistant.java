@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.util;
 
@@ -635,6 +636,24 @@ public final class KopiAssistant {
     private record ParsedLine(int quantity, String note) {
     }
 
+    /**
+     * The real menu codes of the items named in the customer's words, e.g. "1 x Nasi Lemak Ayam Goreng = F06".
+     * Sent to the AI as App info so it does not guess codes (B7: it used F03 for Nasi Lemak and D04 for Milo Ais).
+     */
+    public String itemCodesHint(String text) {
+        // Any menu name anywhere in the message, whatever the wording ("ah boss give me 1 nasi lemak ayam goreng"
+        // did not look like an order to parseOrder, so no code was sent and the AI guessed F02 - 13 Dec trace).
+        String t = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+        Map<String, String> codes = new LinkedHashMap<>();
+        for (String raw : t.split("\\+|,|\\band\\b|&|\\bwith\\b")) {
+            MenuItem item = match(raw.trim());
+            if (item != null) {
+                codes.put(item.code(), item.name() + " = " + item.code());
+            }
+        }
+        return String.join(", ", codes.values());
+    }
+
     /** Splits "2 teh tarik less sugar and 1 roti canai" into items with quantity and note. */
     Map<MenuItem, ParsedLine> parseOrder(String text) {
         Map<MenuItem, ParsedLine> order = new LinkedHashMap<>();
@@ -702,6 +721,23 @@ public final class KopiAssistant {
         return best;
     }
 
+    private static final Pattern ALLERGY_WORD = Pattern.compile("allerg|alergi|alahan");
+    private static final Map<String, String> MALAY_ALLERGENS = new LinkedHashMap<>();
+    static {
+        MALAY_ALLERGENS.put("kacang tanah", "peanut");
+        MALAY_ALLERGENS.put("kacang", "peanut");
+        MALAY_ALLERGENS.put("telur", "egg");
+        MALAY_ALLERGENS.put("ikan", "fish");
+        MALAY_ALLERGENS.put("udang", "shellfish");
+        MALAY_ALLERGENS.put("sotong", "shellfish");
+        MALAY_ALLERGENS.put("kerang", "shellfish");
+        MALAY_ALLERGENS.put("ketam", "shellfish");
+        MALAY_ALLERGENS.put("susu", "dairy");
+        MALAY_ALLERGENS.put("gandum", "gluten");
+        MALAY_ALLERGENS.put("soya", "soy");
+        MALAY_ALLERGENS.put("bijan", "sesame");
+    }
+
     private List<String> learnAllergies(String text) {
         List<String> learned = new ArrayList<>();
         for (String allergen : AppState.KNOWN_ALLERGENS) {
@@ -711,6 +747,16 @@ public final class KopiAssistant {
             if (negated && !state.getAllergies().contains(allergen)) {
                 state.addAllergy(allergen);
                 learned.add(allergen);
+            }
+        }
+        // Malay / Manglish allergy words, e.g. "I got kacang tanah allergy ah" (A5 threat 8)
+        if (ALLERGY_WORD.matcher(text).find()) {
+            for (Map.Entry<String, String> m : MALAY_ALLERGENS.entrySet()) {
+                if (Pattern.compile("\\b" + m.getKey() + "\\b").matcher(text).find()
+                        && !state.getAllergies().contains(m.getValue())) {
+                    state.addAllergy(m.getValue());
+                    learned.add(m.getValue());
+                }
             }
         }
         return learned;

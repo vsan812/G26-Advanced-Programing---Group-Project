@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.guardrail.InputGuardrail;
@@ -122,10 +123,10 @@ public class MyScenarioModule implements ScenarioModule {
     @Override
     public List<OutputGuardrail> outputGuardrails() {
         return List.of(
+                new MyKopitiamItemCodeGuardrail(trace, service),     // B7: wrong item codes (first: its rewrite gives the right code)
                 new MyKopitiamOutputGuardrail(trace, clock),
                 new MyKopitiamAllergenHonestyGuardrail(trace),
-                new MyKopitiamOrderConfirmationGuardrail(trace, orders),
-                new MyKopitiamItemCodeGuardrail(trace, service)      // B7: wrong item codes
+                new MyKopitiamOrderConfirmationGuardrail(trace, orders)
         );
     }
 

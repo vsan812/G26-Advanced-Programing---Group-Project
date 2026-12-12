@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.model;
 
@@ -60,7 +61,12 @@ public final class RealMenu {
 
     /** food-<slug>.png if that picture exists in the images folder, otherwise null (emoji fallback). */
     private static String imageFor(String slug) {
-        String file = slug.startsWith("nasi-lemak") ? "food-nasi-lemak.png" : "food-" + slug + ".png";
+        // its own picture first (e.g. food-nasi-lemak-ayam-goreng.png); other nasi lemak share food-nasi-lemak.png
+        String own = "food-" + slug + ".png";
+        if (ScreensApp.class.getResource("images/" + own) != null) {
+            return own;
+        }
+        String file = slug.startsWith("nasi-lemak") ? "food-nasi-lemak.png" : own;
         return ScreensApp.class.getResource("images/" + file) != null ? file : null;
     }
 

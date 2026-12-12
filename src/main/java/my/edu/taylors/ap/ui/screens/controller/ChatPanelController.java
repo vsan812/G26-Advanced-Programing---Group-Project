@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
@@ -68,6 +69,13 @@ public class ChatPanelController {
     private final AppState state = AppState.get();
     private final KopiAssistant assistant = new KopiAssistant(state);
     private boolean busy;
+    /** The AI request running now (chat or Extract), so the send button can stop it (B6: Cancel works). */
+    private Task<?> runningAi;
+    private HBox runningTyping;
+    private static final java.util.regex.Pattern ASKS_FOR_SUGGESTION = java.util.regex.Pattern.compile(
+            "recommend|suggest|what (can|should) i (eat|have|order|get)|anything (i can|for me)|options|menu");
+    /** Allergies already announced in this chat, so the note is only shown when they change. */
+    private java.util.Set<String> allergiesShown = new java.util.LinkedHashSet<>();
 
     /** Customer-facing version of a Quote/StructuredResult summary: strips internal rule-ID labels
      like "(K3)" and "(K4, rounded to 5 sen)" so customers see plain totals. The trace/logs still
@@ -105,6 +113,11 @@ public class ChatPanelController {
             promptGrid.getChildren().add(card);
         }
 
+        // Allergies set with the "Set allergies" button or typed in chat: show them in the chat (after the
+        // customer's own message) so the customer, the AI and the staff all see the same list.
+        allergiesShown = new java.util.LinkedHashSet<>(state.getAllergies());
+        state.addAllergyListener(() -> Platform.runLater(this::announceAllergies));
+
         // Rebuild the conversation so far, then follow new entries.
         for (ChatEntry entry : state.getChatLog()) {
             messageList.getChildren().add(ChatCards.render(entry, this));
@@ -134,6 +147,12 @@ public class ChatPanelController {
 
     @FXML
     private void onSend(ActionEvent event) {
+        if (runningAi != null) {
+            if (event != null && event.getSource() == sendButton) {
+                stopAi();                      // the button shows "■" while the AI is answering
+            }
+            return;                            // Enter while busy does nothing
+        }
         String text = messageInput.getText() == null ? "" : messageInput.getText().trim();
         if (text.isEmpty()) {
             messageInput.requestFocus();
@@ -186,8 +205,12 @@ public class ChatPanelController {
                 return state.structured().run(customer, context);
             }
         };
+        runningAi = task;
+        runningTyping = typing;
+        setBusy(true);                         // shows the Stop button
 
         task.setOnSucceeded(e -> {
+            runningAi = null;
             messageList.getChildren().remove(typing);
             StructuredResult result = task.getValue();
             state.appendChat(new ChatEntry.Bot(forCustomer(result.summary())));   // <-- wrapped here
@@ -204,6 +227,7 @@ public class ChatPanelController {
             }
         });
         task.setOnFailed(e -> {
+            runningAi = null;
             messageList.getChildren().remove(typing);
             state.appendChat(new ChatEntry.Bot(AiErrors.forCustomer(task.getException())));
             setBusy(false);
@@ -222,8 +246,22 @@ public class ChatPanelController {
             }
         };
         commitTask.setOnSucceeded(e -> {
-            state.appendChat(new ChatEntry.Bot(commitTask.getValue()));
-            state.syncPlacedOrders();
+            String placed = commitTask.getValue() == null ? "" : commitTask.getValue();
+            state.syncPlacedOrders();                       // the new order now shows in the app (receipt, cancel)
+            java.util.regex.Matcher id = java.util.regex.Pattern.compile("KO-\\d{4}").matcher(placed);
+            if (id.find()) {
+                // Same "Order sent" card and message as the cart's Confirm order, so both paths look alike.
+                String orderId = id.group();
+                TraceWindow.note("app.order.placed", "orderId", orderId, "by", "extract (structured output)");
+                state.appendChat(new ChatEntry.Tools(List.of("quoteOrder", "placeOrder")));
+                state.appendChat(new ChatEntry.OrderSent(orderId));
+                state.appendChat(new ChatEntry.Bot("Done! Order **" + orderId + "** is confirmed and in the kitchen."
+                        + " You can cancel within " + AppState.CANCEL_WINDOW.toMinutes()
+                        + " minutes. If anyone has a food allergy, please tell our staff. Anything else?"));
+            } else {
+                // no order id: placeOrder answered something else (e.g. a house-rule reminder), show it as it is
+                state.appendChat(new ChatEntry.Bot(forCustomer(placed)));
+            }
             setBusy(false);
         });
         commitTask.setOnFailed(e -> {
@@ -264,6 +302,12 @@ public class ChatPanelController {
             state.setAwaitingAllergyCheck(false);
             if (state.cartCount() == 0) {
                 apply(assistant.reply("send"));   // "There's nothing to send"
+                return;
+            }
+            if (!isSendText(text)) {
+                // "Confirm order": first check the cart against the table's allergies (or ask about them),
+                // then the check card's Send button sends it to the kitchen.
+                apply(assistant.reply("confirm order"));
                 return;
             }
             sendToKitchen();
@@ -310,6 +354,21 @@ public class ChatPanelController {
         think.play();
     }
 
+    /** Shows the table's allergy list in the chat whenever it changes. */
+    private void announceAllergies() {
+        java.util.Set<String> now = new java.util.LinkedHashSet<>(state.getAllergies());
+        if (now.equals(allergiesShown)) {
+            return;
+        }
+        allergiesShown = now;
+        TraceWindow.note("app.allergies", "allergies", now.isEmpty() ? "none" : String.join(", ", now));
+        state.appendChat(new ChatEntry.Bot(now.isEmpty()
+                ? "Allergy list cleared for your table."
+                : "🛡️ Noted: your table is avoiding **" + String.join(", ", now) + "**. I'll warn you if anything you "
+                        + "order contains them and suggest something else, and I'll check again before your order is "
+                        + "sent. Please also tell our staff."));
+    }
+
     private static String clip(String text) {
         String t = text == null ? "" : text.trim();
         return t.length() > 120 ? t.substring(0, 120) + "..." : t;
@@ -329,10 +388,17 @@ public class ChatPanelController {
                 + "( it| that| this| my order| the order| order)?( off)?( to (the )?kitchen)?( please| pls| now| lah)?$");
     }
 
+    /**
+     * true: every typed message (orders too) goes to the real agent, so the model calls quoteOrder / placeOrder
+     * itself and the trace shows the full chain, like the original app. false: plain orders such as
+     * "1 milo ais" go to the app cart (input guardrail + quoteOrder by the app) without asking the model.
+     */
+    private static final boolean ALL_CHAT_TO_AI = true;
+
     /** Free chat goes to the real agent; the UI's own buttons (confirm, tell me about) keep their cards. */
     private boolean useRealAi(String text) {
         if (!state.hasAi() || state.isAwaitingAllergyCheck() || assistant.isNoteChip(text)
-                || assistant.isOrderText(text) || assistant.isServiceModeText(text)) {      // clear orders ("i want milo ais") go into the app cart
+                || (!ALL_CHAT_TO_AI && assistant.isOrderText(text)) || assistant.isServiceModeText(text)) {
             return false;
         }
         String t = text.trim().toLowerCase(Locale.ROOT);
@@ -362,6 +428,30 @@ public class ChatPanelController {
         if (!hints.isEmpty()) {
             info.append(String.join("; ", hints)).append(". ");
         }
+        // the app's own menu parser knows the real codes: give them to the AI so it never guesses (B7 wrong codes)
+        String codes = assistant.itemCodesHint(customerText);
+        if (!codes.isEmpty()) {
+            info.append("Real menu codes for the items the customer named (use exactly these in quoteOrder): ")
+                    .append(codes).append(". ");
+        }
+        // This customer's OWN orders only (same chat, or same dine-in table), like checkOrderStatus's canSee rule.
+        // No other table's orders are ever sent, so "my previous order" gets a real answer without a leak.
+        List<String> mine = new java.util.ArrayList<>();
+        for (var sent : state.getSentOrders()) {
+            boolean sameChat = sent.owner().equals(state.sessionId());
+            boolean sameTable = state.isDineIn() && state.getTableNo() > 0 && sent.dineIn()
+                    && sent.order().tableNo() == state.getTableNo();
+            if (sameChat || sameTable) {
+                List<String> items = new java.util.ArrayList<>();
+                for (var line : sent.order().lines()) {
+                    items.add(line.quantity() + " x " + line.item().name());
+                }
+                mine.add(sent.id() + " (" + sent.statusLabel() + ": " + String.join(", ", items) + ")");
+            }
+        }
+        info.append(mine.isEmpty()
+                ? "This customer has not placed any order yet at this table. "
+                : "This customer's own orders: " + String.join("; ", mine) + ". ");
         if (state.cartCount() > 0) {
             List<String> lines = new java.util.ArrayList<>();
             for (var line : state.cartLines()) {
@@ -371,7 +461,25 @@ public class ChatPanelController {
                     .append(" - not sent to the kitchen yet. ");
         }
         if (!state.getAllergies().isEmpty()) {
-            info.append("Allergies the table told us: ").append(String.join(", ", state.getAllergies())).append(". ");
+            info.append("Allergies the table told us: ").append(String.join(", ", state.getAllergies()))
+                    .append(". Check every item they order or ask about with getAllergens. If an item contains one of ")
+                    .append("these, warn them, suggest removing it or a similar menu item without it, and tell them ")
+                    .append("to confirm with our staff. Never call an item safe or allergen-free: say our records do ")
+                    .append("not list that allergen for it. ");
+            // "Recommend": give the AI the real list, so it never invents codes or allergens (13 Dec trace seq 409:
+            // it said Nasi Lemak Biasa has no peanut - it does - and used made-up codes)
+            if (ASKS_FOR_SUGGESTION.matcher(customerText.toLowerCase(java.util.Locale.ROOT)).find()) {
+                List<String> ok = new java.util.ArrayList<>();
+                for (var item : state.getMenu()) {
+                    if (state.stockLeft(item) != 0 && state.conflicts(item).isEmpty()) {
+                        ok.add(item.name() + " (" + item.code() + ")");
+                    }
+                }
+                info.append(ok.isEmpty()
+                        ? "No menu item avoids all of these allergens in our records. "
+                        : "Menu items whose recorded allergens do not include any of these (recommend only from this "
+                                + "list, with these exact codes): " + String.join(", ", ok) + ". ");
+            }
         }
         if (info.length() <= "\n\n(App info, not typed by the customer: ".length()) {
             return "";                                   // nothing the AI needs to know: send the customer's words alone
@@ -399,6 +507,10 @@ public class ChatPanelController {
 
     private void askRealAi(String text, HBox typing) {
         String customer = state.sessionId();
+        // remember what existed before this answer, to see what the AI's tools did during it
+        state.syncPlacedOrders();
+        final int sentBefore = state.getSentOrders().size();
+        final String quoteBefore = state.latestQuoteRef();
         String message = text + appInfoForAi(text);
         Task<String> task = new Task<>() {
             @Override
@@ -406,17 +518,37 @@ public class ChatPanelController {
                 return state.ai().chat(customer, message);
             }
         };
+        runningAi = task;
+        runningTyping = typing;
+        setBusy(true);                         // shows the Stop button
         task.setOnSucceeded(e -> {
+            runningAi = null;
             messageList.getChildren().remove(typing);
             String answer = task.getValue();
             state.appendChat(new ChatEntry.Bot(answer == null || answer.isBlank()
                     ? "Sorry, I have no answer for that. Please try again." : answer.trim()));
             state.syncPlacedOrders();          // an order the AI placed now shows in the UI
-            showCartButton();                  // the "view cart" card, so they can open and edit the order
-            state.setQuickReplies(KopiAssistant.QUICK_DEFAULT);
+            var sent = state.getSentOrders();
+            if (sent.size() > sentBefore) {
+                // the AI placed the order itself (placeOrder): same "Order sent" card as the app, with Cancel
+                String orderId = sent.get(sent.size() - 1).id();
+                state.clearCart();
+                state.appendChat(new ChatEntry.OrderSent(orderId));
+                TraceWindow.note("app.order.shown", "orderId", orderId, "by", "AI placeOrder");
+                state.setQuickReplies(KopiAssistant.QUICK_AFTER_SEND);
+            } else if (!state.latestQuoteRef().equals(quoteBefore) && state.loadCartFromLatestQuote()) {
+                // the AI quoted (quoteOrder): show that quote in the cart, then "Confirm order" sends it
+                TraceWindow.note("app.cart.from_quote", "quote", state.latestQuoteRef(), "by", "AI quoteOrder");
+                showCartButton();
+                state.setQuickReplies(KopiAssistant.QUICK_AFTER_ORDER);
+            } else {
+                showCartButton();              // the "view cart" card, so they can open and edit the order
+                state.setQuickReplies(KopiAssistant.QUICK_DEFAULT);
+            }
             setBusy(false);
         });
         task.setOnFailed(e -> {
+            runningAi = null;
             messageList.getChildren().remove(typing);
             System.err.println("LYS Kopi AI error: " + task.getException());
             state.appendChat(new ChatEntry.Bot(AiErrors.forCustomer(task.getException())));
@@ -539,7 +671,32 @@ public class ChatPanelController {
 
     private void setBusy(boolean value) {
         busy = value;
-        sendButton.setDisable(value);
+        boolean canStop = value && runningAi != null;
+        // while the AI is answering, the send button becomes a Stop button
+        sendButton.setDisable(value && !canStop);
+        sendButton.setText(canStop ? "■" : "➤");
+        sendButton.getStyleClass().remove("stopping");
+        if (canStop) {
+            sendButton.getStyleClass().add("stopping");
+        }
+        sendButton.setTooltip(canStop ? new javafx.scene.control.Tooltip("Stop the answer") : null);
+    }
+
+    /** Stop button: cancels the running AI Task. A late answer is thrown away, so it never appears. */
+    private void stopAi() {
+        Task<?> task = runningAi;
+        if (task == null) {
+            return;
+        }
+        runningAi = null;
+        task.cancel(true);
+        if (runningTyping != null) {
+            messageList.getChildren().remove(runningTyping);
+            runningTyping = null;
+        }
+        TraceWindow.note("app.cancelled", "by", "customer pressed Stop");
+        state.appendChat(new ChatEntry.Bot("Stopped. You can type a new message."));
+        setBusy(false);
     }
 
     private void scrollToBottom() {

@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.state;
@@ -46,6 +47,15 @@ public interface OrderGateway {
      * what the tool accepted. Without a gateway (standalone preview) nothing is checked.
      */
     default String checkWithTool(String sessionId, List<CartLine> lines, boolean dineIn) {
+        return null;
+    }
+
+    /** A quote the real quoteOrder tool saved (runtime/quotes.json): its reference and item lines. */
+    record QuoteSeen(String ref, List<Line> lines) {
+    }
+
+    /** The newest quote saved for this customer session, or null (also null in the standalone preview). */
+    default QuoteSeen latestQuote(String sessionId) {
         return null;
     }
 

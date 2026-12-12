@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.state;
@@ -737,6 +738,35 @@ public final class AppState {
             }
             cartChanged();
         }
+    }
+
+    /** Reference of the newest quote the real tool saved for this customer ("" if none). */
+    public String latestQuoteRef() {
+        OrderGateway.QuoteSeen q = gateway == null ? null : gateway.latestQuote(sessionId);
+        return q == null ? "" : q.ref();
+    }
+
+    /**
+     * Shows the AI's newest quote in the app cart (the cart only DISPLAYS what the quoteOrder tool worked out),
+     * so the customer can check it, edit it and press Confirm order. Returns true if the cart has items.
+     */
+    public boolean loadCartFromLatestQuote() {
+        OrderGateway.QuoteSeen q = gateway == null ? null : gateway.latestQuote(sessionId);
+        if (q == null || q.lines().isEmpty()) {
+            return false;
+        }
+        clearCart();
+        for (OrderGateway.Line line : q.lines()) {
+            for (MenuItem item : getMenu()) {
+                if (item.code().equalsIgnoreCase(line.code())) {
+                    if (addToCart(item, line.quantity()) && !line.note().isBlank()) {
+                        setNote(item, line.note());
+                    }
+                    break;
+                }
+            }
+        }
+        return cartCount() > 0;
     }
 
     public void clearCart() {
