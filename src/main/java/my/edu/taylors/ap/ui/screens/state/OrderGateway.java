@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.state;
 
@@ -38,6 +39,15 @@ public interface OrderGateway {
 
     /** Saves the order through the real tools and returns the real order id, e.g. KO-0007. */
     String place(String sessionId, List<CartLine> lines, boolean dineIn, int tableNo) throws Exception;
+
+    /**
+     * Tool first: runs the real quoteOrder tool for these lines (same rules as the agent). Returns null when the
+     * tool accepts them, or the customer-facing reason when a house rule refuses. The cart only displays
+     * what the tool accepted. Without a gateway (standalone preview) nothing is checked.
+     */
+    default String checkWithTool(String sessionId, List<CartLine> lines, boolean dineIn) {
+        return null;
+    }
 
     /** Cancels an order through the real tool (only the session that placed it, within its time limit). */
     void cancel(String sessionId, String orderId) throws Exception;

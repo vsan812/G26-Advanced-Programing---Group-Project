@@ -124,7 +124,8 @@ public class MyScenarioModule implements ScenarioModule {
         return List.of(
                 new MyKopitiamOutputGuardrail(trace, clock),
                 new MyKopitiamAllergenHonestyGuardrail(trace),
-                new MyKopitiamOrderConfirmationGuardrail(trace, orders)
+                new MyKopitiamOrderConfirmationGuardrail(trace, orders),
+                new MyKopitiamItemCodeGuardrail(trace, service)      // B7: wrong item codes
         );
     }
 

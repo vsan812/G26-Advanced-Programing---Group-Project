@@ -119,5 +119,6 @@ class MyGuardrailTest {
         assertFalse(g.validate(AiMessage.from("Your order KO-1099 is ready for pickup.")).isSuccess());
 
 
+
     }
 }

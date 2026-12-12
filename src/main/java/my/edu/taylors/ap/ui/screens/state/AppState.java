@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.state;
 
@@ -641,6 +642,14 @@ public final class AppState {
      * Adds {@code quantity} portions. Returns {@code false} (and changes nothing) when there
      * is not enough stock left.
      */
+    /**
+     * Tool first: asks the real quoteOrder tool whether these cart lines are allowed. Null = fine (or no real
+     * tools installed); otherwise the house-rule message to show the customer.
+     */
+    public String toolRefusal(List<CartLine> lines) {
+        return gateway == null ? null : gateway.checkWithTool(sessionId, lines, isDineIn());
+    }
+
     public boolean addToCart(MenuItem item, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("quantity must be positive: " + quantity);

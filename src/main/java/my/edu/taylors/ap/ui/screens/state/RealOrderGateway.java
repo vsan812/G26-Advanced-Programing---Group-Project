@@ -9,6 +9,8 @@ import my.edu.taylors.ap.scenario.mine.MyKopitiamTools;
 import my.edu.taylors.ap.scenario.mine.OrderRecord;
 import my.edu.taylors.ap.scenario.mine.OrderRequest;
 import my.edu.taylors.ap.ui.screens.model.CartLine;
+import my.edu.taylors.ap.scenario.common.RuleViolationException;
+import my.edu.taylors.ap.ui.screens.util.AiErrors;
 import my.edu.taylors.ap.ui.screens.util.TraceWindow;
 
 import java.time.Clock;
@@ -47,6 +49,33 @@ public final class RealOrderGateway implements OrderGateway {
         this.orders = orders;
         this.quotes = quotes;
         this.clock = clock;
+    }
+
+    @Override
+    public String checkWithTool(String sessionId, List<CartLine> lines, boolean dineIn) {
+        StringBuilder items = new StringBuilder();
+        for (CartLine line : lines) {
+            if (items.length() > 0) {
+                items.append(',');
+            }
+            items.append(line.item().code()).append('x').append(line.quantity());
+        }
+        TraceWindow.note("tool.call", "tool", "quoteOrder", "by", "app", "items", items.toString(),
+                "dineIn", String.valueOf(dineIn));
+        try {
+            String result = tools.quoteOrder(sessionId, items.toString(), dineIn);
+            TraceWindow.note("tool.result", "tool", "quoteOrder", "by", "app", "failed", "false",
+                    "result", result == null ? "" : result.replaceAll("\\s+", " "));
+            return null;
+        } catch (RuleViolationException e) {
+            TraceWindow.note("rule.violation", "tool", "quoteOrder", "by", "app",
+                    "error", e.getClass().getSimpleName(), "message", String.valueOf(e.getMessage()));
+            return AiErrors.forCustomer(e);
+        } catch (Exception e) {
+            // a system problem (not a house rule) must not stop the customer's order
+            TraceWindow.note("error", "tool", "quoteOrder", "by", "app", "message", String.valueOf(e.getMessage()));
+            return null;
+        }
     }
 
     @Override
