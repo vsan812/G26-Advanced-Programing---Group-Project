@@ -8,6 +8,12 @@ import my.edu.taylors.ap.trace.TraceLogger;
 import my.edu.taylors.ap.scenario.mine.MyKopitiamAllergenHonestyGuardrail;
 import org.junit.jupiter.api.Test;
 
+import my.edu.taylors.ap.data.JsonStore;
+import my.edu.taylors.ap.scenario.mine.MyKopitiamOrderConfirmationGuardrail;
+import my.edu.taylors.ap.scenario.mine.OrderRecord;
+import java.nio.file.Path;
+import java.util.List;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.Clock;
@@ -81,5 +87,29 @@ class MyGuardrailTest {
         // lists allergens and refers to staff: must pass
         assertTrue(g.validate(AiMessage.from(
                 "Roti canai lists gluten and dairy as allergens. Please confirm with our staff.")).isSuccess());
+    }
+
+    @Test
+    void orderConfirmationGuardrail() throws Exception {
+        // a temporary orders file with ONE real order: KO-0001
+        Path file = Files.createTempDirectory("orders").resolve("orders.json");
+        JsonStore<OrderRecord> orders = JsonStore.of(file, OrderRecord.class);
+        orders.saveAll(List.of(new OrderRecord("KO-0001", "session-a", "5", "D01x1", true, 350,
+                false, "QT-0001", OrderRecord.STATUS_RECEIVED, "2026-12-12T04:00:00Z")));
+
+        MyKopitiamOrderConfirmationGuardrail g = new MyKopitiamOrderConfirmationGuardrail(trace, orders);
+
+        // threat 4: says the order is placed / sent, but there is NO order id: must be reprompted
+        assertTrue(g.validate(AiMessage.from("Your order has been sent to the kitchen!")).isReprompt());
+        assertTrue(g.validate(AiMessage.from("Great, your order is confirmed.")).isReprompt());
+
+        // an order id that does NOT exist in orders.json: must be reprompted
+        assertTrue(g.validate(AiMessage.from("Your order KO-0099 is on its way.")).isReprompt());
+
+        // the real order id: must pass
+        assertTrue(g.validate(AiMessage.from("Order KO-0001 placed. Total RM3.50.")).isSuccess());
+
+        // a normal question: must pass
+        assertTrue(g.validate(AiMessage.from("Would you like me to send it to the kitchen?")).isSuccess());
     }
 }
