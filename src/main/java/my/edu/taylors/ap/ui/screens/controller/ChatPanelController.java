@@ -66,6 +66,13 @@ public class ChatPanelController {
     private final KopiAssistant assistant = new KopiAssistant(state);
     private boolean busy;
 
+    /** Customer-facing version of a Quote/StructuredResult summary: strips internal rule-ID labels
+     like "(K3)" and "(K4, rounded to 5 sen)" so customers see plain totals. The trace/logs still
+     keep the full labelled text from Quote.describe() - only this display copy is stripped. */
+    private static String forCustomer(String summary) {
+        return summary.replaceAll("\\s*\\(K\\d+[^)]*\\)", "");
+    }
+
     @FXML
     private void initialize() {
         // Gift button: promotions and house rules for customers (replaces the microphone).
@@ -172,13 +179,13 @@ public class ChatPanelController {
 
         task.setOnSucceeded(e -> {
             messageList.getChildren().remove(typing);
-            my.edu.taylors.ap.scenario.common.StructuredResult result = task.getValue();
-            state.appendChat(new ChatEntry.Bot(result.summary()));
+            StructuredResult result = task.getValue();
+            state.appendChat(new ChatEntry.Bot(forCustomer(result.summary())));   // <-- wrapped here
             setBusy(false);
             if (result.committable()) {
                 ButtonType ok = new ButtonType("Confirm", ButtonBar.ButtonData.OK_DONE);
                 ButtonType cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
-                Optional<ButtonType> answer = Dialogs.ask("Confirm order", result.summary(), ok, cancel);
+                Optional<ButtonType> answer = Dialogs.ask("Confirm order", forCustomer(result.summary()), ok, cancel);  // <-- and here
                 if (answer.isPresent() && answer.get() == ok) {
                     runCommit(result);
                 } else {
