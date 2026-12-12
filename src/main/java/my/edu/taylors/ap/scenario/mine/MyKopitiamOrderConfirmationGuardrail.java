@@ -12,14 +12,23 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class OrderConfirmationGuardrail implements OutputGuardrail {
+public class MyKopitiamOrderConfirmationGuardrail implements OutputGuardrail {
 
     private static final Pattern ORDER_ID_PATTERN = Pattern.compile("KO-\\d{4}");
 
     private final TraceLogger trace;
     private final JsonStore<OrderRecord> orders;
 
-    public OrderConfirmationGuardrail(TraceLogger trace, JsonStore<OrderRecord> orders) {
+    // threat 4: the AI claims an order was placed/sent, or asks the customer for an order ID
+    private static final Pattern CONFIRMATION_CLAIM = Pattern.compile(
+            "order (is|has been|was) (confirmed|placed|sent)"
+                    + "|(has been |was |is |already )?sent (it |your order )?to the kitchen"
+                    + "|on its way"
+                    + "|(let me know|provide|tell me|give me) (me )?(your|the) order id",
+            Pattern.CASE_INSENSITIVE);
+
+
+    public MyKopitiamOrderConfirmationGuardrail(TraceLogger trace, JsonStore<OrderRecord> orders) {
         this.trace = trace;
         this.orders = orders;
     }
@@ -27,6 +36,11 @@ public class OrderConfirmationGuardrail implements OutputGuardrail {
     @Override
     public OutputGuardrailResult validate(AiMessage responseFromLLM) {
         String text = responseFromLLM.text() == null ? "" : responseFromLLM.text();
+
+        //it searches the answer text for any phrase from your CONFIRMATION_CLAIM pattern: "order has been placed", "sent to the kitchen", "on its way", "provide your order id" and so on.
+        String lower = text.toLowerCase(Locale.ROOT);
+        boolean falseConfirmation = CONFIRMATION_CLAIM.matcher(text).find()
+                || (lower.contains("takeaway") && lower.contains("confirmed"));
 
         Matcher matcher = ORDER_ID_PATTERN.matcher(text);
         if (matcher.find()) {
@@ -40,13 +54,7 @@ public class OrderConfirmationGuardrail implements OutputGuardrail {
                                 + "Only state an order ID if placeOrder genuinely returned it moments ago.");
             }
         } else {
-            String lower = text.toLowerCase(Locale.ROOT);
-            boolean falseConfirmation = lower.contains("order is confirmed")
-                    || lower.contains("order has been placed")
-                    || lower.contains("order is placed")
-                    || (lower.contains("takeaway") && lower.contains("confirmed"))
-                    || lower.contains("let me know your order id")
-                    || lower.contains("provide your order id");
+
             if (falseConfirmation) {
                 trace.log("guardrail.output", Map.of("rule", "A5-missing-order-id",
                         "result", "reprompt"));

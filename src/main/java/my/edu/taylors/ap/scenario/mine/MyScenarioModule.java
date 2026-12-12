@@ -8,7 +8,6 @@ import my.edu.taylors.ap.config.GroupProfile;
 import my.edu.taylors.ap.config.Scenario;
 import my.edu.taylors.ap.data.DataAccessException;
 import my.edu.taylors.ap.data.JsonStore;
-import my.edu.taylors.ap.guardrail.ScopeInputGuardrail;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
 import my.edu.taylors.ap.scenario.common.ScenarioModule;
 import my.edu.taylors.ap.scenario.common.StructuredResult;
@@ -117,15 +116,15 @@ public class MyScenarioModule implements ScenarioModule {
 
     @Override
     public List<InputGuardrail> inputGuardrails() {
-        return List.of(new ScopeInputGuardrail(trace));
+        return List.of(new MyKopitiamInputGuardrail(trace));
     }
 
     @Override
     public List<OutputGuardrail> outputGuardrails() {
         return List.of(
-                new MyOutputGuardrail(trace),
-                new AllergenHonestyGuardrail(trace),
-                new OrderConfirmationGuardrail(trace, orders)
+                new MyKopitiamOutputGuardrail(trace, clock),
+                new MyKopitiamAllergenHonestyGuardrail(trace),
+                new MyKopitiamOrderConfirmationGuardrail(trace, orders)
         );
     }
 

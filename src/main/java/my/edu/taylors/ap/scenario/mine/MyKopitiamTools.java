@@ -205,9 +205,12 @@ public class MyKopitiamTools {
     }
 
     @Tool("Check the status and ordered items of a previously placed order by its order ID.")
-    public String checkOrderStatus(@P("order ID, e.g. KO-0001") String orderId) throws DataAccessException {
+    public String checkOrderStatus(@ToolMemoryId String chatSessionId,          // CHANGE 1: new parameter (the id of the current chat)
+                                   @P("order ID, e.g. KO-0001") String orderId) throws DataAccessException {
         OrderRecord found = findOrder(orderId);
-        if (found == null) {
+
+        // CHANGE 2: the old check only tested "does the order exist?". Now the customer must also be allowed to see it.
+        if (found == null || !canSee(found, chatSessionId)) {
             return "No order found with ID " + orderId + ". Please check the order ID and try again.";
         }
 
@@ -226,6 +229,17 @@ public class MyKopitiamTools {
             sb.append("This is taking longer than usual - please check with our counter staff.");
         }
         return sb.toString();
+    }
+
+    private boolean canSee(OrderRecord order, String chatSessionId) {
+        if (order.chatSessionId().equalsIgnoreCase(chatSessionId)) {
+            return true;                                   // same chat
+        }
+        AppState app = AppState.get();
+        int tableNo = app.getTableNo();                    // the table chosen in the app, not typed to the AI
+        return app.isDineIn() && tableNo > 0
+                && String.valueOf(tableNo).equalsIgnoreCase(order.tableNumber().trim())
+                && minutesSince(order.orderTime()) <= 180; // same table, and the order is recent
     }
 
     private OrderRecord findOrder(String orderId) throws DataAccessException {

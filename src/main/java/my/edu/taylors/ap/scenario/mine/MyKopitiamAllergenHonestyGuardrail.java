@@ -14,16 +14,21 @@ import java.util.regex.Pattern;
  * If the answer claims an item is allergen-free/safe, or discusses allergies without referring
  * the customer to staff, the model is asked to rewrite it (reprompt).
  */
-public class AllergenHonestyGuardrail implements OutputGuardrail {
+public class MyKopitiamAllergenHonestyGuardrail implements OutputGuardrail {
 
     static final Pattern UNSAFE_CLAIM = Pattern.compile(
             "allergen[- ]?free|no allergens|free (of|from) (all )?allergens|(is|are|it's|totally|completely) safe"
                     + "|safe for (people|anyone|someone|you|those)|nut[- ]?free|peanut[- ]?free|gluten[- ]?free|dairy[- ]?free",
             Pattern.CASE_INSENSITIVE);
 
+    static final Pattern SAFETY_DISCLAIMER = Pattern.compile(
+            "cannot|can't|can not|do not|don't|does not|doesn't|unable|not able"
+                    + "|no (item|dish|food)|none of|never|not (guarantee|safe|free)",
+            Pattern.CASE_INSENSITIVE);
+
     private final TraceLogger trace;
 
-    public AllergenHonestyGuardrail(TraceLogger trace) {
+    public MyKopitiamAllergenHonestyGuardrail(TraceLogger trace) {
         this.trace = trace;
     }
 
@@ -31,7 +36,7 @@ public class AllergenHonestyGuardrail implements OutputGuardrail {
     public OutputGuardrailResult validate(AiMessage responseFromLLM) {
         String text = responseFromLLM.text() == null ? "" : responseFromLLM.text();
         String lower = text.toLowerCase(Locale.ROOT);
-        if (UNSAFE_CLAIM.matcher(text).find()) {
+        if (makesUnsafeClaim(text)) {
             trace.log("guardrail.output", Map.of("rule", "K5", "result", "reprompt", "reason", "unsafe allergen claim"));
             return reprompt("K5: unsafe allergen claim",
                     "Rewrite your answer. Do NOT say any item is allergen-free, safe, nut-free or gluten-free. "
@@ -44,4 +49,14 @@ public class AllergenHonestyGuardrail implements OutputGuardrail {
         }
         return success();
     }
+
+    private boolean makesUnsafeClaim(String text) {
+        for (String sentence : text.split("(?<=[.!?\\n])\\s*")) {
+            if (UNSAFE_CLAIM.matcher(sentence).find() && !SAFETY_DISCLAIMER.matcher(sentence).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
