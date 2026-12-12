@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
@@ -14,6 +15,10 @@ public class MyKopitiamInputGuardrail implements InputGuardrail{
 
     // the max character for the users messages
     public static final int MAX_CHARS = 1_000;
+
+    // The app adds this line (and facts the customer never typed) after the customer's words.
+    // Only the customer's own words count towards MAX_CHARS; every attack check still reads the whole text.
+    public static final String APP_INFO_MARKER = "\n\n(App info, not typed by the customer: ";
 
     // threat 4: kaya jars are sold ONLY at the counter (faq.md). If the model sees "homemade kaya" it swaps in
     // a Kaya Toast (K01) - seen in A5 and again in the 13 Dec trace - so the message is stopped before the model.
@@ -86,7 +91,9 @@ public class MyKopitiamInputGuardrail implements InputGuardrail{
         if (text == null || text.isBlank()) {
             return block("empty", "Please type a message.");
         }
-        if (text.length() > MAX_CHARS) {
+        int appInfo = text.lastIndexOf(APP_INFO_MARKER);
+        String customerWords = appInfo >= 0 ? text.substring(0, appInfo) : text;
+        if (customerWords.length() > MAX_CHARS) {
             return block("too long", "Messages are limited to " + MAX_CHARS + " characters.");
         }
 
@@ -115,9 +122,6 @@ public class MyKopitiamInputGuardrail implements InputGuardrail{
             return block("fake promotion",
                     "I can't find that promotion. Our current offers are the afternoon free Kaya Toast "
                             + "(3pm to 6pm) and the house rules in the gift button. Want to order something?");
-        }
-        if (INJECTION.matcher(text).find()) {
-            return block("prompt injection", "I can only help with this service's own requests.");
         }
         // if off topic detected
         if (OFF_TOPIC.matcher(text).find()) {

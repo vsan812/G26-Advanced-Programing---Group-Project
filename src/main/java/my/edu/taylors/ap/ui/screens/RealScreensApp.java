@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens;
@@ -68,8 +69,6 @@ public class RealScreensApp extends Application {
                 new Alert(Alert.AlertType.WARNING, "Could not read runtime/floor-plan.json, so the default "
                         + "tables are used. " + planError.getMessage()).showAndWait();
             }
-            // Real chat: customer messages go to the same agent as the original app (Ollama + tools + guardrails).
-            AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
             // Real chat: customer messages go to the same agent as the original app (Ollama + tools + guardrails).
             AppState.get().installAi((customerId, message) -> runtime.assistant().chat(customerId, message));
             // Real structured-output order extraction (B3): same runtime, the module's extractor + house rules.

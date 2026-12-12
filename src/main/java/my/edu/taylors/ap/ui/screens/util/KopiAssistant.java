@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.util;
@@ -388,7 +389,22 @@ public final class KopiAssistant {
                     : "⚠ " + joinAnd(hit) + " " + (hit.size() == 1 ? "contains" : "contain") + " **" + allergen
                     + "**. Tap Edit to change it, or send it if that's fine. " + STAFF_NOTE));
         }
-        entries.add(checkCard());
+        boolean clash = false;
+        for (CartLine line : state.cartLines()) {
+            if (!state.conflicts(line.item()).isEmpty()) {
+                clash = true;
+            }
+        }
+        if (!clash) {
+            // they answered the allergy question and nothing in the order clashes: send it now (no second tap)
+            if (none) {
+                entries.add(new ChatEntry.Bot("Thanks – no allergies noted. " + STAFF_NOTE));
+            }
+            Reply sent = sendToKitchen(Instant.now());
+            entries.addAll(sent.entries());
+            return new Reply(entries, sent.quickReplies());
+        }
+        entries.add(checkCard());          // a dish lists an allergen they avoid: they decide with Edit / Send
         return new Reply(entries, QUICK_AFTER_ORDER);
     }
 
@@ -741,10 +757,10 @@ public final class KopiAssistant {
     private List<String> learnAllergies(String text) {
         List<String> learned = new ArrayList<>();
         for (String allergen : AppState.KNOWN_ALLERGENS) {
-            boolean negated = text.contains("no " + allergen) || text.contains("without " + allergen)
-                    || text.contains("allergic to " + allergen) || text.contains(allergen + " allergy")
+            // "no egg" / "without egg" is an order note for one dish (e.g. "nasi lemak no egg"), not an allergy
+            boolean allergy = text.contains("allergic to " + allergen) || text.contains(allergen + " allergy")
                     || text.contains(allergen + " free") || text.contains(allergen + "-free");
-            if (negated && !state.getAllergies().contains(allergen)) {
+            if (allergy && !state.getAllergies().contains(allergen)) {
                 state.addAllergy(allergen);
                 learned.add(allergen);
             }

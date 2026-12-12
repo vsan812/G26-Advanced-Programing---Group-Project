@@ -1,3 +1,5 @@
+// AI-ASSISTED: Claude, 2026-12-13
+// AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.agent.tool.P;
@@ -13,6 +15,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -25,6 +29,8 @@ public class MyKopitiamTools {
     private final JsonStore<OrderRecord> orders;
     private final JsonStore<StoredQuote> quotes;
     private final Clock clock;
+    /** Quotes whose K1 "almost a free toast" reminder was already shown. */
+    private final Set<String> remindedQuotes = ConcurrentHashMap.newKeySet();
 
     public MyKopitiamTools(MyKopitiamService service, JsonStore<OrderRecord> orders,
                            JsonStore<StoredQuote> quotes, Clock clock) {
@@ -101,13 +107,13 @@ public class MyKopitiamTools {
             if (AppState.get().isDineIn() && tableNo > 0) {
                 return q.describe()
                         + "\n[Quote only - not ordered yet. Customer is already seated at Table " + tableNo
-                        + ". Tell the customer the total price and ask if they want to confirm. Once they say yes, call placeOrder with \"" + tableNo + "\".]";
+                        + ". Show the customer this breakdown as a list (each item with its price, then Subtotal, Service charge or container fee, Total) and ask if they want to confirm. Once they say yes, call placeOrder with \"" + tableNo + "\".]";
             }
             return q.describe()
-                    + "\n[Quote only - not ordered yet. Tell the customer the total price and ask for their table number to place the order.]";
+                    + "\n[Quote only - not ordered yet. Show the customer this breakdown as a list (each item with its price, then Subtotal, Service charge or container fee, Total) and ask for their table number to place the order.]";
         } else {
             return q.describe()
-                    + "\n[Quote only - not ordered yet. Tell the customer the total price and ask if they want to confirm. Once they say yes, call placeOrder with \"TAKEAWAY\".]";
+                    + "\n[Quote only - not ordered yet. Show the customer this breakdown as a list (each item with its price, then Subtotal, Service charge or container fee, Total) and ask if they want to confirm. Once they say yes, call placeOrder with \"TAKEAWAY\".]";
         }
 
     }
@@ -163,8 +169,9 @@ public class MyKopitiamTools {
         long subtotalForTreatCheck = service.calculateSubtotalOnly(MyKopitiamService.parseItems(stored.items()));
         boolean freeToast = service.qualifiesForTreat(subtotalForTreatCheck);
 
+        // K1 reminder once per quote: the next placeOrder for the same quote ("place it anyway") places it
         String reminder = service.checkPromotionReminder(subtotalForTreatCheck);
-        if (reminder != null) {
+        if (reminder != null && remindedQuotes.add(stored.quoteRef())) {
             return reminder + " Let me know if you'd like to add more, or say \"place it anyway\" to continue as is.";
         }
 

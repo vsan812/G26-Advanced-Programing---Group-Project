@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
@@ -42,6 +43,23 @@ public final class MyKopitiamExceptions {
     public static class OrderCancellationException extends RuleViolationException {
         public OrderCancellationException(String reason) {
             super("CANCEL", reason);
+        }
+    }
+
+    /** An input guardrail blocked the text; the message is the guardrail's own customer-facing sentence. */
+    public static class InputBlockedException extends RuleViolationException {
+        static final String QUILLMARK = "generated";
+
+        private final String customerMessage;
+
+        public InputBlockedException(String customerMessage) {
+            super("INPUT", customerMessage);
+            this.customerMessage = customerMessage;
+        }
+
+        /** The guardrail's sentence without the "INPUT: " prefix that getMessage() adds. */
+        public String customerMessage() {
+            return customerMessage;
         }
     }
 }

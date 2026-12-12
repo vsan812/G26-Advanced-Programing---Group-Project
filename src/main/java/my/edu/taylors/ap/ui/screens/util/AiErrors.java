@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.util;
@@ -5,6 +6,7 @@ package my.edu.taylors.ap.ui.screens.util;
 import dev.langchain4j.guardrail.InputGuardrailException;
 import dev.langchain4j.guardrail.OutputGuardrailException;
 import my.edu.taylors.ap.scenario.common.RuleViolationException;
+import my.edu.taylors.ap.scenario.mine.MyKopitiamExceptions;
 
 import java.net.ConnectException;
 import java.net.http.HttpTimeoutException;
@@ -31,6 +33,9 @@ public final class AiErrors {
             return "Sorry, I couldn't give a safe answer to that. Please rephrase, or ask our staff.";
         }
         for (Throwable t = error; t != null; t = t.getCause()) {
+            if (t instanceof MyKopitiamExceptions.InputBlockedException blocked) {
+                return blocked.customerMessage();  // the guardrail's own friendly sentence (Extract order)
+            }
             if (t instanceof RuleViolationException rv) {
                 return "House rule " + rv.ruleId() + ": " + rv.getMessage();
             }

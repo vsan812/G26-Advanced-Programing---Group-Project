@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -163,7 +164,18 @@ public class MainPageController {
         VBox boxes = new VBox(8);
         boxes.setPadding(new Insets(4, 8, 4, 8));
         List<CheckBox> checks = new ArrayList<>();
-        for (String allergen : AppState.KNOWN_ALLERGENS) {
+        // only the allergens our kitchen's menu records (menu.json), plus any the table already chose
+        Set<String> inMenu = new LinkedHashSet<>();
+        for (String known : AppState.KNOWN_ALLERGENS) {
+            boolean listed = state.getAllergies().contains(known);
+            for (MenuItem m : state.getMenu()) {
+                listed |= m.allergens().contains(known);
+            }
+            if (listed) {
+                inMenu.add(known);
+            }
+        }
+        for (String allergen : inMenu) {
             CheckBox check = new CheckBox(allergen);
             check.setSelected(state.getAllergies().contains(allergen));
             checks.add(check);

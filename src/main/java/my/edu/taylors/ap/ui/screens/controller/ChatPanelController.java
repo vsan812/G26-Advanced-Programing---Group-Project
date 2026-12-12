@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
@@ -10,6 +11,7 @@ import java.util.Optional;
 import javafx.animation.PauseTransition;
 import javafx.concurrent.Task;
 import my.edu.taylors.ap.scenario.common.StructuredResult;
+import my.edu.taylors.ap.scenario.mine.MyKopitiamInputGuardrail;
 import my.edu.taylors.ap.ui.screens.util.AiErrors;
 import java.util.Locale;
 import javafx.application.Platform;
@@ -305,10 +307,25 @@ public class ChatPanelController {
                 return;
             }
             if (!isSendText(text)) {
-                // "Confirm order": first check the cart against the table's allergies (or ask about them),
-                // then the check card's Send button sends it to the kitchen.
-                apply(assistant.reply("confirm order"));
-                return;
+                // "Confirm order": check the cart against the table's allergies first.
+                boolean conflict = false;
+                for (var line : state.cartLines()) {
+                    if (!state.conflicts(line.item()).isEmpty()) {
+                        conflict = true;
+                    }
+                }
+                if (conflict || !state.allergiesKnown()) {
+                    // a dish lists an allergen they avoid (or we don't know yet): show the warning / question and
+                    // the check card; the card's "Send to kitchen" button sends it
+                    apply(assistant.reply("confirm order"));
+                    return;
+                }
+                // allergies known and nothing conflicts: say so and send at once (one tap, no extra card)
+                state.appendChat(new ChatEntry.Bot(state.getAllergies().isEmpty()
+                        ? "No allergies noted for your table, so I'm sending your order now. Please tell our staff "
+                                + "if anyone has a food allergy."
+                        : "Checked your order against your table's allergies (**" + String.join(", ", state.getAllergies())
+                                + "**): none of these dishes lists them. Sending it now; please still confirm with our staff."));
             }
             sendToKitchen();
             return;
@@ -398,7 +415,7 @@ public class ChatPanelController {
     /** Free chat goes to the real agent; the UI's own buttons (confirm, tell me about) keep their cards. */
     private boolean useRealAi(String text) {
         if (!state.hasAi() || state.isAwaitingAllergyCheck() || assistant.isNoteChip(text)
-                || (!ALL_CHAT_TO_AI && assistant.isOrderText(text)) || assistant.isServiceModeText(text)) {
+                || (!ALL_CHAT_TO_AI && (assistant.isOrderText(text) || assistant.isServiceModeText(text)))) {
             return false;
         }
         String t = text.trim().toLowerCase(Locale.ROOT);
@@ -415,8 +432,12 @@ public class ChatPanelController {
      */
     private String appInfoForAi(String customerText) {
         List<String> hints = state.drainAiHints();
-        boolean ordering = looksLikeOrder(customerText);
-        StringBuilder info = new StringBuilder("\n\n(App info, not typed by the customer: ");
+        // also for short follow-ups ("continue", "yes", "ok") and while something is in the cart, so the AI never
+        // asks "dine-in or takeaway?" when the customer already chose a table (13 Dec: "continue" after Stop)
+        boolean shortFollowUp = customerText != null && customerText.trim().split("\\s+").length <= 4
+                && !ASKS_FOR_SUGGESTION.matcher(customerText.toLowerCase(java.util.Locale.ROOT)).find();
+        boolean ordering = looksLikeOrder(customerText) || shortFollowUp || state.cartCount() > 0;
+        StringBuilder info = new StringBuilder(MyKopitiamInputGuardrail.APP_INFO_MARKER);
         // The table/takeaway line is only added when the customer is ordering: on a plain question such as
         // "Recommend" it made the knowledge search pick table/reservation text instead of dishes.
         if (ordering && state.isDineIn() && state.getTableNo() > 0) {
@@ -481,7 +502,7 @@ public class ChatPanelController {
                                 + "list, with these exact codes): " + String.join(", ", ok) + ". ");
             }
         }
-        if (info.length() <= "\n\n(App info, not typed by the customer: ".length()) {
+        if (info.length() <= MyKopitiamInputGuardrail.APP_INFO_MARKER.length()) {
             return "";                                   // nothing the AI needs to know: send the customer's words alone
         }
         return info.append("Do not add these again unless the customer asks.)").toString();

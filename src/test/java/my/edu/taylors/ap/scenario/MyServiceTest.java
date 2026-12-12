@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.scenario;
 
 import my.edu.taylors.ap.scenario.common.Money;
@@ -253,6 +254,26 @@ class MyServiceTest {
 
         // 4. Malformed order text ("two teh tarik" is not CODExQTY format) -> throws OrderFormatException
         assertThrows(OrderFormatException.class, () -> MyKopitiamService.parseItems("two teh tarik"));
+    }
+
+    // Bug 1: within RM5 of the free toast, the K1 reminder is shown ONCE per quote; "place it anyway" places it.
+    @Test
+    void k1_reminderShownOncePerQuote_thenPlaceOrderPlacesIt() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("tools");
+        MyKopitiamTools tools = new MyKopitiamTools(serviceAt("2026-12-14T15:30"),   // Monday 15:30
+                my.edu.taylors.ap.data.JsonStore.of(dir.resolve("orders.json"), OrderRecord.class),
+                my.edu.taylors.ap.data.JsonStore.of(dir.resolve("quotes.json"), StoredQuote.class),
+                at("2026-12-14T15:30"));
+        String items = "F01x5,D01x1,F03x1";            // 2750 + 280 + 180 = 3210 sen, RM2.20 under RM34.30
+
+        tools.quoteOrder("chat-1", items, false);
+        assertTrue(tools.placeOrder("chat-1", "TAKEAWAY").contains("away from a free Kaya Toast"));
+        assertTrue(tools.placeOrder("chat-1", "TAKEAWAY").startsWith("Order KO-0001 placed"));   // "place it anyway"
+
+        // a new quote gets its own reminder once, then places
+        tools.quoteOrder("chat-1", items, false);
+        assertTrue(tools.placeOrder("chat-1", "TAKEAWAY").contains("away from a free Kaya Toast"));
+        assertTrue(tools.placeOrder("chat-1", "TAKEAWAY").startsWith("Order KO-0002 placed"));
     }
 
 }

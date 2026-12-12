@@ -1,7 +1,10 @@
+// AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
+import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.guardrail.InputGuardrail;
+import dev.langchain4j.guardrail.InputGuardrailResult;
 import dev.langchain4j.guardrail.OutputGuardrail;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.service.AiServices;
@@ -164,6 +167,15 @@ public class MyScenarioModule implements ScenarioModule {
      */
     @Override
     public StructuredResult runStructured(String userId, String userText) throws RuleViolationException {
+        // The extractor bypasses the agent, so run the same input guardrails here first (they log guardrail.input).
+        for (InputGuardrail guard : inputGuardrails()) {
+            InputGuardrailResult checked = guard.validate(UserMessage.from(userText == null ? "" : userText));
+            if (!checked.isSuccess()) {
+                String why = checked.failures().isEmpty() ? null : checked.failures().get(0).message();
+                throw new MyKopitiamExceptions.InputBlockedException(why == null || why.isBlank()
+                        ? "Sorry, I can't help with that message. Please rephrase it." : why);
+            }
+        }
         OrderRequest request = extractor.extract(menuListing(), userText);
 
         trace.log("structured.extract", Map.of(
