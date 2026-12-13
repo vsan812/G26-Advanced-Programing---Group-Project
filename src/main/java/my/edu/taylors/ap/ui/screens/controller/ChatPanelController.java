@@ -238,6 +238,16 @@ public class ChatPanelController {
         Thread worker = new Thread(task, "lys-kopi-extract");
         worker.setDaemon(true);
         worker.start();
+
+        task.setOnFailed(e -> {
+            messageList.getChildren().remove(typing);
+            Throwable error = task.getException();
+            if (state.hasTrace()) {
+                state.trace().log("error", java.util.Map.of("where", "structured", "error", String.valueOf(error)));
+            }
+            state.appendChat(new ChatEntry.Bot(AiErrors.forCustomer(error)));
+            setBusy(false);
+        });
     }
 
     private void runCommit(my.edu.taylors.ap.scenario.common.StructuredResult result) {
@@ -274,6 +284,15 @@ public class ChatPanelController {
         Thread worker = new Thread(commitTask, "lys-kopi-commit");
         worker.setDaemon(true);
         worker.start();
+
+        commitTask.setOnFailed(e -> {
+            Throwable error = commitTask.getException();
+            if (state.hasTrace()) {
+                state.trace().log("error", java.util.Map.of("where", "structured.commit", "error", String.valueOf(error)));
+            }
+            state.appendChat(new ChatEntry.Bot(AiErrors.forCustomer(error)));
+            setBusy(false);
+        });
     }
 
     /** Gift button: shows the promotions and house rules (K1-K5) in the chat, without asking the AI. */
