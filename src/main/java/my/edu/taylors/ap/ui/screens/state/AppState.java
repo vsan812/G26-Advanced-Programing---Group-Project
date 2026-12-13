@@ -1495,4 +1495,18 @@ public final class AppState {
             r.run();
         }
     }
+
+    private my.edu.taylors.ap.trace.TraceLogger trace;
+
+    public void installTrace(my.edu.taylors.ap.trace.TraceLogger traceLogger) {
+        this.trace = traceLogger;
+    }
+
+    public boolean hasTrace() {
+        return trace != null;
+    }
+
+    public my.edu.taylors.ap.trace.TraceLogger trace() {
+        return trace;
+    }
 }
