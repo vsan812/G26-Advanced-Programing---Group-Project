@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import my.edu.taylors.ap.config.HouseRules;
@@ -85,6 +86,11 @@ public class MyKopitiamService {
             if (colonIndex >= 0) {
                 note = part.substring(colonIndex + 1).trim();
                 part = part.substring(0, colonIndex).trim();
+                // 13 Dec trace: the AI sent "D01x2:F03x1", so Roti Canai became a "note" and was dropped
+                if (note.matches("(?i).*\\b[A-Z]\\d{2}\\s*x\\s*\\d+.*")) {
+                    throw new OrderFormatException(part + ":" + note
+                            + "' (an item code after ':' - separate items with commas, e.g. D01x2:less sweet,F03x1");
+                }
             }
 
             String[] codeQty = part.split("(?i)\\s*x\\s*");

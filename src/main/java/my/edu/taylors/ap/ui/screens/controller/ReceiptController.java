@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -413,7 +414,7 @@ public class ReceiptController {
         }
     }
 
-    /** "2 × Teh Tarik / D01 · RM2.80 each / ✏️ less sugar ....... RM5.60" */
+    /** "2 × Teh Tarik / D01 · RM2.80 each / ✏ less sugar ....... RM5.60" */
     private HBox lineRow(CartLine line) {
         MenuItem item = line.item();
         Node pic = Images.viewOrText(item.imageFile(), 44, 38, item.fallbackIcon(), "line-pic-fallback");
@@ -431,7 +432,7 @@ public class ReceiptController {
         VBox info = new VBox(name, detail);
         info.getStyleClass().add("rc-info");
         if (line.hasNote()) {
-            Label note = new Label("✏️ " + line.note());
+            Label note = new Label("✏ " + line.note());
             note.getStyleClass().add("rc-note");
             info.getChildren().add(note);
         }

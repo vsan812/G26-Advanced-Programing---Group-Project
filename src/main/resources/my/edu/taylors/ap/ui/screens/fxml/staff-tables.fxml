@@ -35,7 +35,7 @@
 
                         <VBox fx:id="tablesCard" styleClass="staff-card">
                             <HBox styleClass="card-head" alignment="CENTER_LEFT">
-                                <Label styleClass="staff-card-title" text="🪑 Tables" minWidth="-Infinity"/>
+                                <Label styleClass="staff-card-title" text="🍴 Tables" minWidth="-Infinity"/>
                                 <Region HBox.hgrow="ALWAYS"/>
                                 <HBox fx:id="legend" styleClass="legend" alignment="CENTER_RIGHT"/>
                             </HBox>

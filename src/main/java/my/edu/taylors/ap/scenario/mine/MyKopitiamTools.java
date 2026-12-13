@@ -82,6 +82,11 @@ public class MyKopitiamTools {
         return item.name() + ": allergens " + list + ". Data may be incomplete - customers must confirm with staff.";
     }
 
+    /** How the AI must show a quote in the chat: items first, then the money lines, with Subtotal and Total in bold. */
+    static final String BREAKDOWN = "Show the customer the quote like this: each item on its own line with its price "
+            + "(no dashes or bullets), then an empty line, then **Subtotal: RMx.xx**, then the service charge or "
+            + "container fee line, then **Total: RMx.xx**. Do not show 'Before rounding' or rule codes like K3 or K4.";
+
     @Tool("Calculate the total price for a set of menu items WITHOUT placing the order. "
             + "Applies all house rules automatically: the afternoon free-toast promotion, the "
             + "weekday rush-hour drink limit, dine-in service charge or takeaway container fee, "
@@ -107,13 +112,13 @@ public class MyKopitiamTools {
             if (AppState.get().isDineIn() && tableNo > 0) {
                 return q.describe()
                         + "\n[Quote only - not ordered yet. Customer is already seated at Table " + tableNo
-                        + ". Show the customer this breakdown as a list (each item with its price, then Subtotal, Service charge or container fee, Total) and ask if they want to confirm. Once they say yes, call placeOrder with \"" + tableNo + "\".]";
+                        + ". " + BREAKDOWN + " Then ask if they want to confirm. Once they say yes, call placeOrder with \"" + tableNo + "\".]";
             }
             return q.describe()
-                    + "\n[Quote only - not ordered yet. Show the customer this breakdown as a list (each item with its price, then Subtotal, Service charge or container fee, Total) and ask for their table number to place the order.]";
+                    + "\n[Quote only - not ordered yet. " + BREAKDOWN + " Then ask for their table number to place the order.]";
         } else {
             return q.describe()
-                    + "\n[Quote only - not ordered yet. Show the customer this breakdown as a list (each item with its price, then Subtotal, Service charge or container fee, Total) and ask if they want to confirm. Once they say yes, call placeOrder with \"TAKEAWAY\".]";
+                    + "\n[Quote only - not ordered yet. " + BREAKDOWN + " Then ask if they want to confirm. Once they say yes, call placeOrder with \"TAKEAWAY\".]";
         }
 
     }

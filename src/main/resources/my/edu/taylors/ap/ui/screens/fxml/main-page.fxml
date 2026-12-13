@@ -63,7 +63,7 @@
                             <!-- Mood chips are built in the controller. -->
                             <FlowPane fx:id="moodChips" styleClass="mh-moods"/>
                             <HBox styleClass="allergy-row" alignment="CENTER_LEFT">
-                                <Button fx:id="setAllergiesButton" styleClass="mh-allergy" text="🛡️ Set allergies"
+                                <Button fx:id="setAllergiesButton" styleClass="mh-allergy" text="⚠ Set allergies"
                                         minWidth="-Infinity" onAction="#onSetAllergies"/>
                                 <Label fx:id="allergySummary" styleClass="allergy-summary"
                                        wrapText="true" minHeight="-Infinity" HBox.hgrow="ALWAYS"/>

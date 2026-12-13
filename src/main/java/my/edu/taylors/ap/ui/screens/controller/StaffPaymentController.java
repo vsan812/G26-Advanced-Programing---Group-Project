@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -108,6 +109,8 @@ public class StaffPaymentController {
     private Bill bill;
     private Payment lastPayment;
     private int lastPaidTable;
+    /** The bill that was just paid, so the receipt can list its items. */
+    private Bill lastPaidBill;
 
     @FXML
     private void initialize() {
@@ -185,9 +188,14 @@ public class StaffPaymentController {
                 return;
             }
         }
+        // Remember the bill BEFORE paying: payBill fires the order listeners, and onOrdersChanged then moves
+        // "bill" on to the next table, which made the button say "Clear Table 9" after paying Table 5.
+        Bill paid = bill;
+        int paidTable = paid.dineIn() ? paid.tableNo() : 0;
         try {
-            lastPayment = state.payBill(bill.key(), method, cash, Instant.now());
-            lastPaidTable = bill.dineIn() ? bill.tableNo() : 0;
+            lastPayment = state.payBill(paid.key(), method, cash, Instant.now());
+            lastPaidBill = paid;
+            lastPaidTable = paidTable;
             state.setSelectedBillKey(null);
             showDone();
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -267,7 +275,7 @@ public class StaffPaymentController {
     }
 
     private Button billButton(Bill b, Instant now) {
-        Label icon = new Label(b.dineIn() ? "🪑" : "🥡");
+        Label icon = new Label(b.dineIn() ? "🍴" : "🥡");
         icon.getStyleClass().add("bill-icon");
         icon.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         Label title = new Label(b.title());
@@ -379,7 +387,7 @@ public class StaffPaymentController {
             return;
         }
         billKind.setText(bill.dineIn() ? "Dine-in bill" : "Takeaway bill");
-        billTitle.setText(bill.dineIn() ? "🪑 Table " + bill.tableNo() : "🥡 " + bill.title());
+        billTitle.setText(bill.dineIn() ? "🍴 Table " + bill.tableNo() : "🥡 " + bill.title());
         billPax.setText(bill.dineIn() ? " · " + bill.pax() + " pax" : "");
         billOrderIds.setText(String.join(", ", bill.orderIds()));
         show(kitchenWarning, bill.anyInKitchen());
@@ -461,6 +469,22 @@ public class StaffPaymentController {
         receiptNoLabel.setText("Receipt " + p.receiptNo());
         receiptRows.getChildren().clear();
         receiptRows.getChildren().add(receiptLine("Orders", String.join(", ", p.orderIds())));
+        if (lastPaidBill != null) {
+            // the items, then the money lines, like the order summary
+            for (CartLine line : lastPaidBill.lines()) {
+                receiptRows.getChildren().add(receiptLine(line.quantity() + "× " + line.item().name()
+                        + (line.hasNote() ? " (" + line.note() + ")" : ""), Money.format(line.lineTotalSen())));
+            }
+            PriceBreakdown price = lastPaidBill.price();
+            receiptRows.getChildren().add(receiptLine("Subtotal", Money.format(price.subtotalSen())));
+            if (price.serviceChargeSen() != 0) {
+                receiptRows.getChildren().add(receiptLine(lastPaidBill.dineIn() ? "Service charge (8%)" : "Container fee",
+                        Money.format(price.serviceChargeSen())));
+            }
+            if (price.roundingSen() != 0) {
+                receiptRows.getChildren().add(receiptLine("Rounding", Money.format(price.roundingSen())));
+            }
+        }
         receiptRows.getChildren().add(receiptLine("Paid by", p.method().icon() + " " + p.method().label()));
         if (p.method() == PaymentMethod.CASH) {
             receiptRows.getChildren().add(receiptLine("Cash received", Money.format(p.cashReceivedSen())));
@@ -469,7 +493,7 @@ public class StaffPaymentController {
         paidTotalLabel.setText(Money.format(p.amountSen()));
         boolean dine = lastPaidTable > 0;
         clearTableButton.setDisable(false);
-        clearTableButton.setText("🧹 Clear Table " + lastPaidTable);
+        clearTableButton.setText("✓ Clear Table " + lastPaidTable);
         show(clearTableButton, dine);
         nextBillButton.setDisable(state.billsToCollect().isEmpty());
         refreshLeft();

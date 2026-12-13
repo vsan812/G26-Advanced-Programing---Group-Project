@@ -37,7 +37,7 @@
                     </VBox>
                 </HBox>
                 <HBox styleClass="ss-feature">
-                    <Label styleClass="ss-feature-icon" text="🛡️" minWidth="-Infinity"/>
+                    <Label styleClass="ss-feature-icon" text="⚠" minWidth="-Infinity"/>
                     <VBox styleClass="ss-feature-text" HBox.hgrow="ALWAYS">
                         <Label styleClass="ss-feature-title" text="Allergy-safe picks"
                                wrapText="true" minHeight="-Infinity"/>

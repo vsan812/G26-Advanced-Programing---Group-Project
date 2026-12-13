@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -176,7 +177,7 @@ final class ChatCards {
 
     private static Node toolChip(ChatEntry.Tools tools) {
         int n = tools.toolNames().size();
-        Button chip = new Button("⚙️ LYS Kopi AI used " + n + (n == 1 ? " tool" : " tools"));
+        Button chip = new Button("⚙ LYS Kopi AI used " + n + (n == 1 ? " tool" : " tools"));
         chip.getStyleClass().add("tool-chip");
         chip.setTooltip(new Tooltip(String.join(", ", tools.toolNames())));
         chip.setOnAction(e -> Dialogs.info("Tools LYS Kopi AI used",
@@ -208,7 +209,7 @@ final class ChatCards {
 
     private static Node orderPill(ChatEntry.OrderPill pill) {
         AppState state = AppState.get();
-        Label icon = new Label("🧾");
+        Label icon = new Label("📋");
         icon.getStyleClass().add("pill-icon");
         icon.setMinWidth(Region.USE_PREF_SIZE);
 

@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -210,9 +211,9 @@ public class OrderPageController {
 
         boolean locked = state.isTableLocked();
         changeTableButton.setText(locked
-                ? "🪑 Table " + state.getTableNo() + " (can't change after ordering)"
+                ? "🍴 Table " + state.getTableNo() + " (can't change after ordering)"
                 : state.isDineIn() && state.getTableNo() > 0
-                        ? "🪑 Change table (now " + state.getTableNo() + ")" : "🪑 Change table");
+                        ? "🍴 Change table (now " + state.getTableNo() + ")" : "🍴 Change table");
         changeTableButton.setDisable(locked);
         boolean hasTable = state.getSelectedTable().isPresent();
         takeawayToTableButton.setVisible(hasTable);
@@ -220,7 +221,7 @@ public class OrderPageController {
         takeawayToTableButton.setDisable(false);
         takeawayToTableButton.setText(state.isDineIn()
                 ? "🥡 Also want takeaway? Add a takeaway order for Table " + state.getTableNo()
-                : "🍽️ Back to dine in at Table " + state.getTableNo());
+                : "🍽 Back to dine in at Table " + state.getTableNo());
         showOrderType();
         relayout();
     }
@@ -268,7 +269,7 @@ public class OrderPageController {
         top.setAlignment(Pos.CENTER_LEFT);
 
         TextField note = new TextField(line.note());
-        note.setPromptText("✏️ Note");
+        note.setPromptText("✏ Note");
         note.getStyleClass().add("line-note");
         note.setOnAction(e -> saveNote(item, note));
         note.focusedProperty().addListener((obs, was, is) -> {
@@ -310,9 +311,9 @@ public class OrderPageController {
         }
     }
 
-    /** "🧾 T6-0001-001 / 3 · RM8.00 · Sent to kitchen ›" – opens the receipt. */
+    /** "📋 T6-0001-001 / 3 · RM8.00 · Sent to kitchen ›" – opens the receipt. */
     private Button sentRow(SentOrder sent) {
-        Label icon = new Label("🧾");
+        Label icon = new Label("📋");
         icon.getStyleClass().add("mo-ic");
         icon.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         Label id = new Label(sent.id());

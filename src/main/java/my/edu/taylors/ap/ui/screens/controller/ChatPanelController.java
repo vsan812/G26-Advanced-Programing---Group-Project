@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
@@ -46,7 +47,7 @@ public class ChatPanelController {
 
     /** Prompt cards in the welcome block (frame 4); hidden once the conversation starts. */
     private static final List<String> PROMPTS = List.of(
-            "🍽️ Recommend me something",
+            "🍽 Recommend me something",
             "🥜 I have a food allergy",
             "🧋 2 teh tarik + 1 roti canai",
             "🎁 Any promotions?");
@@ -294,6 +295,9 @@ public class ChatPanelController {
         boolean noteChip = assistant.isNoteChip(text);
         assistant.noteAllergiesFrom(text);        // remember allergies said in free chat
         if (!noteChip) {
+            assistant.applyTypedNotes(text);      // "teh tarik i want less sweet" -> note on that cart line
+        }
+        if (!noteChip) {
             state.setPendingNoteItem(null);       // the "any request?" moment has passed
         }
         // "Confirm order", "send", "sent to kitchen": send the app cart now. With an empty app cart the order is
@@ -381,9 +385,20 @@ public class ChatPanelController {
         TraceWindow.note("app.allergies", "allergies", now.isEmpty() ? "none" : String.join(", ", now));
         state.appendChat(new ChatEntry.Bot(now.isEmpty()
                 ? "Allergy list cleared for your table."
-                : "🛡️ Noted: your table is avoiding **" + String.join(", ", now) + "**. I'll warn you if anything you "
+                : "⚠ Noted: your table is avoiding **" + String.join(", ", now) + "**. I'll warn you if anything you "
                         + "order contains them and suggest something else, and I'll check again before your order is "
                         + "sent. Please also tell our staff."));
+    }
+
+    private static final java.util.regex.Pattern MONEY_LINE = java.util.regex.Pattern.compile(
+            "(?im)^[ \\t*\\-]*(?:subtotal|total)\\b.*$");
+
+    /** Makes the "Subtotal: RM.." and "Total: RM.." lines bold, whatever the AI wrote (no dashes or bullets). */
+    static String boldTotals(String text) {
+        return MONEY_LINE.matcher(text).replaceAll(m -> {
+            String line = m.group().replace("*", "").replaceFirst("^[ \\t\\-]+", "").trim();
+            return java.util.regex.Matcher.quoteReplacement("**" + line + "**");
+        });
     }
 
     private static String clip(String text) {
@@ -414,7 +429,7 @@ public class ChatPanelController {
 
     /** Free chat goes to the real agent; the UI's own buttons (confirm, tell me about) keep their cards. */
     private boolean useRealAi(String text) {
-        if (!state.hasAi() || state.isAwaitingAllergyCheck() || assistant.isNoteChip(text)
+        if (!state.hasAi() || state.isAwaitingAllergyCheck() || assistant.isNoteChip(text) || assistant.isClosingText(text)
                 || (!ALL_CHAT_TO_AI && (assistant.isOrderText(text) || assistant.isServiceModeText(text)))) {
             return false;
         }
@@ -547,7 +562,7 @@ public class ChatPanelController {
             messageList.getChildren().remove(typing);
             String answer = task.getValue();
             state.appendChat(new ChatEntry.Bot(answer == null || answer.isBlank()
-                    ? "Sorry, I have no answer for that. Please try again." : answer.trim()));
+                    ? "Sorry, I have no answer for that. Please try again." : boldTotals(answer.trim())));
             state.syncPlacedOrders();          // an order the AI placed now shows in the UI
             var sent = state.getSentOrders();
             if (sent.size() > sentBefore) {
@@ -619,7 +634,6 @@ public class ChatPanelController {
         state.setPendingNoteItem(null);           // adjustments are optional
         try {
             apply(assistant.sendToKitchen(Instant.now()));
-            my.edu.taylors.ap.ui.screens.util.Fireworks.play(chatPanel);
         } catch (IllegalStateException e) {
             Dialogs.warn("Can't send yet", e.getMessage());
         }
@@ -727,7 +741,7 @@ public class ChatPanelController {
         });
     }
 
-    /** "🍽️ Recommend me something" → "Recommend me something". */
+    /** "🍽 Recommend me something" → "Recommend me something". */
     static String stripIcon(String label) {
         int space = label.indexOf(' ');
         if (space > 0 && !Character.isLetterOrDigit(label.codePointAt(0))) {

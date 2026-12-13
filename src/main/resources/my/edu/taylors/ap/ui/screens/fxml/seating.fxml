@@ -36,7 +36,7 @@
                                wrapText="true" minHeight="-Infinity"/>
 
                         <HBox fx:id="orderTypeSeg" styleClass="seg">
-                            <ToggleButton fx:id="dineInToggle" styleClass="seg-btn" text="🍽️ Dine in"
+                            <ToggleButton fx:id="dineInToggle" styleClass="seg-btn" text="🍽 Dine in"
                                           maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onDineInSelected"/>
                             <ToggleButton fx:id="takeawayToggle" styleClass="seg-btn" text="🥡 Takeaway"
                                           maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onTakeawaySelected"/>

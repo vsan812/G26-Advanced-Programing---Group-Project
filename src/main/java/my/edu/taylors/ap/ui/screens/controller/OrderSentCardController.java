@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -89,7 +90,7 @@ public class OrderSentCardController {
         long left = order.secondsLeftToCancel(Instant.now());
         boolean cancelled = order.status() == SentOrder.Status.CANCELLED;
         headlineLabel.setText(cancelled ? "Order cancelled" : "Order sent! 🎉");
-        statusLabel.setText(cancelled ? "✖ Cancelled" : "🧾 " + order.statusLabel());
+        statusLabel.setText(cancelled ? "✖ Cancelled" : "📋 " + order.statusLabel());
         cancelButton.setText("Cancel (" + left + "s)");
         cancelButton.setVisible(left > 0);
         cancelButton.setManaged(left > 0);

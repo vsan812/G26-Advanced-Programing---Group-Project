@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
@@ -65,7 +66,7 @@ public final class KopiAssistant {
 
     /** Quick replies from Figma, per stage of the conversation. */
     public static final List<String> QUICK_DEFAULT =
-            List.of("🍽️ Recommend", "🧋 Teh tarik + roti", "🥜 Allergy");
+            List.of("🍽 Recommend", "🧋 Teh tarik + roti", "🥜 Allergy");
     public static final List<String> QUICK_AFTER_RECOMMEND =
             List.of("Something cold", "Something filling", "Not too sweet");
     public static final List<String> QUICK_AFTER_ORDER =
@@ -97,7 +98,7 @@ public final class KopiAssistant {
             Pattern.compile("^(\\d{1,2}|one|two|three|four|five)\\s*(x\\s*)?(.*)$");
     /** Order notes recognised after a dish name. */
     private static final List<String> MODIFIERS = List.of(
-            "less sugar", "no sugar", "kurang manis", "extra sugar", "less ice", "no ice",
+            "less sugar", "less sweet", "no sugar", "kurang manis", "extra sugar", "less ice", "no ice",
             "more ice", "extra hot", "less spicy", "extra spicy", "no egg", "kosong");
     private static final Map<String, String> ALIASES = new LinkedHashMap<>();
 
@@ -160,9 +161,14 @@ public final class KopiAssistant {
             return bot("There are no promotions loaded in this preview yet. They will come from "
                     + "the menu data in the full app.", null);
         }
-        if (text.equals("that's all") || text.equals("thats all") || text.equals("nothing else")) {
-            return bot("Thank you! Enjoy your meal ☕ Call me any time if you want something else.",
-                    QUICK_DEFAULT);
+        if (isClosingText(text)) {
+            String where = state.isDineIn() && state.getTableNo() > 0
+                    ? "We'll bring it to **Table " + state.getTableNo() + "** as soon as it's ready."
+                    : "We'll call your order number when it's ready for pickup.";
+            return bot(state.sentCount() > 0
+                    ? "Thank you for ordering with **Lee Yi San Kopitiam**! ☕ " + where
+                            + " Just message me if you'd like anything else. Enjoy your meal!"
+                    : "No problem! Just tell me when you'd like to order something. ☕", QUICK_DEFAULT);
         }
         if ((text.contains("dhal") || text.contains("kari")) && state.cartQuantity(roti()) > 0) {
             String curry = text.contains("dhal") ? "dhal" : "kari";
@@ -338,6 +344,13 @@ public final class KopiAssistant {
     }
 
     /** True when the typed text is a plain order ("i want 5 milo ais and 2 kaya") that the app can add itself. */
+    /** "That's all", "nothing else": the app thanks the customer itself (the AI used to re-list the order wrongly). */
+    public boolean isClosingText(String text) {
+        String t = text == null ? "" : text.trim().toLowerCase(Locale.ROOT).replaceAll("^[^a-z]+", "")
+                .replaceAll("[.!]+$", "").replace("’", "'");
+        return t.equals("that's all") || t.equals("thats all") || t.equals("nothing else");
+    }
+
     public boolean isOrderText(String text) {
         String t = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
         return !t.isEmpty() && !t.contains("?") && !parseOrder(t).isEmpty();
@@ -414,7 +427,7 @@ public final class KopiAssistant {
             return bot("There's nothing to send – your order is empty.", QUICK_DEFAULT);
         }
         if (state.isDineIn() && state.getSelectedTable().isEmpty()) {
-            return bot("Please choose your table first (🪑 Change table on the Order page).", null);
+            return bot("Please choose your table first (🍴 Change table on the Order page).", null);
         }
         if (state.previewOrder().price().violatesRule()) {
             return bot(state.previewOrder().price().violation() + " Please change your order.", null);
@@ -668,6 +681,38 @@ public final class KopiAssistant {
             }
         }
         return String.join(", ", codes.values());
+    }
+
+    /**
+     * "teh tarik i want less sweet": puts the note on that item in the cart, like typing it in the Note box.
+     * If the item is not named and the cart has one line, that line gets it. Returns what was noted.
+     */
+    public List<String> applyTypedNotes(String message) {
+        String t = message == null ? "" : message.trim().toLowerCase(Locale.ROOT);
+        List<String> done = new ArrayList<>();
+        for (String raw : t.split("\\+|,|\\band\\b|&")) {
+            String part = raw.trim();
+            String note = null;
+            for (String modifier : MODIFIERS) {
+                if (part.contains(modifier)) {
+                    note = modifier;
+                }
+            }
+            if (note == null) {
+                continue;
+            }
+            MenuItem item = match(part);
+            if (item == null && state.cartLines().size() == 1) {
+                item = state.cartLines().get(0).item();
+            }
+            if (item == null || state.cartQuantity(item) == 0) {
+                continue;
+            }
+            state.setNote(item, note);
+            state.addAiHint("the app noted \"" + note + "\" for " + item.name() + " in the cart");
+            done.add(item.name() + ": " + note);
+        }
+        return done;
     }
 
     /** Splits "2 teh tarik less sugar and 1 roti canai" into items with quantity and note. */

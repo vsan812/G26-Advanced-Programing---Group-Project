@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -28,12 +29,12 @@ final class StaffCards {
     private StaffCards() {
     }
 
-    /** "🧾 Sent to kitchen", "🧑‍🍳 Preparing", "🥡 Ready for pickup", "✖ Cancelled". */
+    /** "📋 Sent to kitchen", "🧑‍🍳 Preparing", "🥡 Ready for pickup", "✖ Cancelled". */
     static Label statusChip(SentOrder order) {
         String icon = switch (order.status()) {
-            case SENT_TO_KITCHEN -> "🧾 ";
+            case SENT_TO_KITCHEN -> "📋 ";
             case PREPARING -> "🧑‍🍳 ";
-            case READY -> order.dineIn() ? "🍽️ " : "🥡 ";
+            case READY -> order.dineIn() ? "🍽 " : "🥡 ";
             case CANCELLED -> "✖ ";
         };
         Label chip = new Label(icon + order.statusLabel());
@@ -49,10 +50,10 @@ final class StaffCards {
         return chip;
     }
 
-    /** "⚠️ Allergy: peanut" or "⚠️ Allergy: no allergy" (frames 15–16). */
+    /** "⚠ Allergy: peanut" or "⚠ Allergy: no allergy" (frames 15–16). */
     static Label allergyBox(SentOrder order) {
         String text = order.order().allergies().isEmpty() ? "no allergy" : String.join(", ", order.order().allergies());
-        Label box = new Label("⚠️ Allergy: " + text);
+        Label box = new Label("⚠ Allergy: " + text);
         box.getStyleClass().add("allergy-box");
         box.setWrapText(true);
         box.setMinHeight(Region.USE_PREF_SIZE);
@@ -67,7 +68,7 @@ final class StaffCards {
         }
         boolean sent = order.status() == SentOrder.Status.SENT_TO_KITCHEN;
         String text = sent ? (longLabel ? "🧑‍🍳 Start preparing" : "🧑‍🍳 Prepare")
-                : (order.dineIn() ? "🍽️ Served" : "🥡 Ready");
+                : (order.dineIn() ? "🍽 Served" : "🥡 Ready");
         Button button = new Button(text);
         button.getStyleClass().add("btn-dark-sm");
         button.setMinWidth(Region.USE_PREF_SIZE);
@@ -137,7 +138,7 @@ final class StaffCards {
 
         String time = Receipts.time(order) + " · " + TimeAgo.since(order.sentAt(), now);
         String meta = order.dineIn()
-                ? "🪑 Table " + order.order().tableNo() + " · " + order.order().pax() + " pax · " + time
+                ? "🍴 Table " + order.order().tableNo() + " · " + order.order().pax() + " pax · " + time
                 : "Takeaway" + (order.order().tableNo() > 0 ? " · Seated at Table " + order.order().tableNo() : "")
                 + " · " + time;
         TextFlow metaFlow = new TextFlow();
