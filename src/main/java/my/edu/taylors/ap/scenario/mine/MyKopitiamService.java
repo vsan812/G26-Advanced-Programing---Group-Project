@@ -1,4 +1,3 @@
-// AI-ASSISTED: Claude, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import my.edu.taylors.ap.config.HouseRules;

@@ -1,5 +1,3 @@
-// AI-ASSISTED: Claude, 2026-12-13
-// AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.scenario;
 
 import my.edu.taylors.ap.scenario.common.Money;

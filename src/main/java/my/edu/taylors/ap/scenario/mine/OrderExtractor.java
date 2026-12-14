@@ -1,4 +1,3 @@
-// AI-ASSISTED: Claude, 2026-12-11
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.service.UserMessage;

@@ -1,5 +1,3 @@
-// AI-ASSISTED: Claude, 2026-12-13
-// AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.scenario.mine;
 
 import dev.langchain4j.agent.tool.P;
@@ -100,9 +98,7 @@ public class MyKopitiamTools {
             throws RuleViolationException, DataAccessException {
         Quote q = service.quote(MyKopitiamService.parseItems(items), dineIn);
 
-        List<StoredQuote> existing = quotes.findAll();
-        int nextNumber = existing.size() + 1;
-        String quoteRef = String.format("QT-%04d", nextNumber);
+        String quoteRef = nextQuoteRef();
 
         StoredQuote newQuote = new StoredQuote(quoteRef, chatSessionId, items, dineIn, q.totalSen(), Instant.now(clock).toString());
         quotes.append(newQuote);
@@ -120,7 +116,42 @@ public class MyKopitiamTools {
             return q.describe()
                     + "\n[Quote only - not ordered yet. " + BREAKDOWN + " Then ask if they want to confirm. Once they say yes, call placeOrder with \"TAKEAWAY\".]";
         }
+    }
 
+    private final Object idLock = new Object();
+    private int quoteCounter = -1;   // -1 = not yet initialised
+    private int orderCounter = -1;
+
+    private String nextQuoteRef() throws DataAccessException {
+        synchronized (idLock) {
+            if (quoteCounter < 0) {
+                quoteCounter = highestSuffix(quotes.findAll().stream().map(StoredQuote::quoteRef).toList(), "QT-");
+            }
+            quoteCounter++;
+            return String.format("QT-%04d", quoteCounter);
+        }
+    }
+
+    private String nextOrderId() throws DataAccessException {
+        synchronized (idLock) {
+            if (orderCounter < 0) {
+                orderCounter = highestSuffix(orders.findAll().stream().map(OrderRecord::orderId).toList(), "KO-");
+            }
+            orderCounter++;
+            return String.format("KO-%04d", orderCounter);
+        }
+    }
+
+    private static int highestSuffix(List<String> ids, String prefix) {
+        int max = 0;
+        for (String id : ids) {
+            if (id != null && id.startsWith(prefix)) {
+                try {
+                    max = Math.max(max, Integer.parseInt(id.substring(prefix.length())));
+                } catch (NumberFormatException ignored) { }
+            }
+        }
+        return max;
     }
 
     @Tool("Create and place a new order after the customer agrees to the quoted price from quoteOrder. "
@@ -180,9 +211,7 @@ public class MyKopitiamTools {
             return reminder + " Let me know if you'd like to add more, or say \"place it anyway\" to continue as is.";
         }
 
-        List<OrderRecord> existingOrders = orders.findAll();
-        int nextOrderNumber = existingOrders.size() + 1;
-        String orderId = String.format("KO-%04d", nextOrderNumber);
+        String orderId = nextOrderId();
 
         OrderRecord record = new OrderRecord(orderId, chatSessionId, normalizedTable, stored.items(), stored.dineIn(),
                 stored.totalSen(), freeToast, stored.quoteRef(), OrderRecord.STATUS_RECEIVED,
