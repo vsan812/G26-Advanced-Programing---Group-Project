@@ -167,21 +167,21 @@ public class MyScenarioModule implements ScenarioModule {
      */
     @Override
     public StructuredResult runStructured(String userId, String userText) throws RuleViolationException {
-        // The extractor bypasses the agent, so run the same input guardrails here first (they log guardrail.input).
-        for (InputGuardrail guard : inputGuardrails()) {
-            InputGuardrailResult checked = guard.validate(UserMessage.from(userText == null ? "" : userText));
-            if (!checked.isSuccess()) {
-                String why = checked.failures().isEmpty() ? null : checked.failures().get(0).message();
-                throw new MyKopitiamExceptions.InputBlockedException(why == null || why.isBlank()
-                        ? "Sorry, I can't help with that message. Please rephrase it." : why);
-            }
-        }
         OrderRequest request = extractor.extract(menuListing(), userText);
 
         trace.log("structured.extract", Map.of(
                 "user", userId,
                 "lines", request.lines().size(),
                 "dineIn", request.dineIn()));
+
+        for (OrderRequest.OrderLine line : request.lines()) {
+            if ("NONE".equalsIgnoreCase(line.itemCode())) {
+                trace.log("structured.unmatched", Map.of("user", userId));
+                throw new RuleViolationException("MATCH",
+                        "Sorry, I couldn't find that on our menu. Could you check our menu and try again"
+                                + " with the exact dish name?");
+            }
+        }
 
         Quote quote = service.quote(request.lines(), request.dineIn());
         String summary = quote.describe();

@@ -21,6 +21,10 @@ public interface OrderExtractor {
 
             Match each item the customer mentions to the closest menu item by NAME, then use
             that item's code. Never invent a code that is not in the menu above.
+
+            If an item the customer asks for does NOT clearly match any menu item above (for
+            example, a dish that sounds different from everything on the menu), use the exact
+            code "NONE" for that line instead of guessing a different real item.
             """)
     OrderRequest extract(@V("menu") String menu, @V("text") String text);
 }

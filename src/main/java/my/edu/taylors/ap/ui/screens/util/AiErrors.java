@@ -37,7 +37,7 @@ public final class AiErrors {
                 return blocked.customerMessage();  // the guardrail's own friendly sentence (Extract order)
             }
             if (t instanceof RuleViolationException rv) {
-                return "House rule " + rv.ruleId() + ": " + rv.getMessage();
+                return rv.getMessage();
             }
             if (t instanceof ConnectException) {
                 return "I can't reach my AI brain right now (is Ollama running?). Please ask our staff, or try again.";
