@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.model;
 
@@ -18,7 +19,7 @@ public sealed interface ChatEntry {
     record Bot(String markup) implements ChatEntry {
     }
 
-    /** "⚙️ LYS Kopi AI used 3 tools" chip; click shows the tool names. */
+    /** "⚙ LYS Kopi AI used 3 tools" chip; click shows the tool names. */
     record Tools(List<String> toolNames) implements ChatEntry {
         public Tools {
             toolNames = List.copyOf(toolNames);
@@ -32,7 +33,7 @@ public sealed interface ChatEntry {
         }
     }
 
-    /** "🧾 2× Teh Tarik (less sugar), 1× Roti Canai RM8.00 [View]" pill (frame 6). */
+    /** "📋 2× Teh Tarik (less sugar), 1× Roti Canai RM8.00 [View]" pill (frame 6). */
     record OrderPill(List<CartLine> lines, long totalSen, int sentCountWhenShown) implements ChatEntry {
         public OrderPill {
             lines = List.copyOf(lines);

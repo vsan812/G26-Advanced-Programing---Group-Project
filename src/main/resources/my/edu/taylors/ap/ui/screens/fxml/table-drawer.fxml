@@ -46,7 +46,7 @@
             <HBox styleClass="drawer-buttons">
                 <Button fx:id="takePaymentButton" styleClass="btn-soft-lg" text="💳 Take payment"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onTakePayment"/>
-                <Button fx:id="clearTableButton" styleClass="btn-dark-lg" text="🧹 Clear table"
+                <Button fx:id="clearTableButton" styleClass="btn-dark-lg" text="✓ Clear table"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onClearTable"/>
             </HBox>
         </VBox>

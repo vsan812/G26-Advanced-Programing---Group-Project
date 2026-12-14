@@ -19,7 +19,7 @@
     </VBox>
 
     <HBox styleClass="sent-body" alignment="CENTER_LEFT">
-        <Label fx:id="statusLabel" styleClass="sent-status" text="🧾 Sent to kitchen"
+        <Label fx:id="statusLabel" styleClass="sent-status" text="📋 Sent to kitchen"
                wrapText="true" minHeight="-Infinity"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="cancelButton" styleClass="sent-cancel" text="Cancel (30s)"

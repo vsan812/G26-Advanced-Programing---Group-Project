@@ -33,7 +33,7 @@
                         hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
                 <VBox fx:id="ordersCard" styleClass="staff-card">
                     <HBox styleClass="card-head" alignment="CENTER_LEFT">
-                        <Label styleClass="staff-card-title" text="🧾 All orders"/>
+                        <Label styleClass="staff-card-title" text="📋 All orders"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Label fx:id="summaryLabel" styleClass="orders-summary" text="3 orders · RM10.50"/>
                     </HBox>
@@ -46,7 +46,7 @@
                         </HBox>
                         <HBox styleClass="type-seg" alignment="CENTER_LEFT" minWidth="-Infinity">
                             <ToggleButton fx:id="typeAllToggle" styleClass="type-btn" text="All" onAction="#onTypeFilter"/>
-                            <ToggleButton fx:id="typeDineToggle" styleClass="type-btn" text="🪑 Dine-in" onAction="#onTypeFilter"/>
+                            <ToggleButton fx:id="typeDineToggle" styleClass="type-btn" text="🍴 Dine-in" onAction="#onTypeFilter"/>
                             <ToggleButton fx:id="typeTakeawayToggle" styleClass="type-btn" text="🥡 Takeaway" onAction="#onTypeFilter"/>
                         </HBox>
                     </HBox>

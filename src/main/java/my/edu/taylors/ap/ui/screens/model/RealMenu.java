@@ -75,7 +75,7 @@ public final class RealMenu {
             case "DRINK" -> "🥤";
             case "FOOD" -> "🍛";
             case "SNACK" -> "🥐";
-            default -> "🍽️";
+            default -> "🍽";
         };
     }
 

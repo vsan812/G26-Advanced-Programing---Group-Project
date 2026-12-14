@@ -62,7 +62,7 @@
                         <VBox fx:id="billPane" styleClass="bill-pane">
                             <Label fx:id="billKind" styleClass="bill-kind" text="Dine-in bill"/>
                             <HBox styleClass="bill-title-row" alignment="BASELINE_LEFT">
-                                <Label fx:id="billTitle" styleClass="bill-title" text="🪑 Table 6"/>
+                                <Label fx:id="billTitle" styleClass="bill-title" text="🍴 Table 6"/>
                                 <Label fx:id="billPax" styleClass="bill-pax" text=" · 3 pax"/>
                             </HBox>
                             <Label fx:id="billOrderIds" styleClass="bill-ids" text="T6-0001-001" wrapText="true"
@@ -148,7 +148,7 @@
                                 </HBox>
                             </VBox>
                             <HBox styleClass="done-buttons" alignment="CENTER">
-                                <Button fx:id="clearTableButton" styleClass="btn-soft-lg" text="🧹 Clear Table 6"
+                                <Button fx:id="clearTableButton" styleClass="btn-soft-lg" text="✓ Clear Table 6"
                                         onAction="#onClearTable"/>
                                 <Button fx:id="nextBillButton" styleClass="btn-dark-lg" text="Next bill ›"
                                         onAction="#onNextBill"/>

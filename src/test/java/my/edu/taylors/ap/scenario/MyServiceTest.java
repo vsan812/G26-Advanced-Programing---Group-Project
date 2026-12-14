@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.scenario;
 
@@ -274,6 +275,16 @@ class MyServiceTest {
         tools.quoteOrder("chat-1", items, false);
         assertTrue(tools.placeOrder("chat-1", "TAKEAWAY").contains("away from a free Kaya Toast"));
         assertTrue(tools.placeOrder("chat-1", "TAKEAWAY").startsWith("Order KO-0002 placed"));
+    }
+
+    @Test
+    void itemCodeAfterColonIsAFormatErrorNotANote() throws Exception {
+        // 13 Dec trace: the AI sent "D01x2:F03x1" and Roti Canai was silently dropped as a "note"
+        assertThrows(OrderFormatException.class, () -> MyKopitiamService.parseItems("D01x2:F03x1"));
+        // a real note still works
+        List<OrderRequest.OrderLine> ok = MyKopitiamService.parseItems("D01x2:less sweet,F03x1");
+        assertEquals(2, ok.size());
+        assertEquals("less sweet", ok.get(0).note());
     }
 
 }

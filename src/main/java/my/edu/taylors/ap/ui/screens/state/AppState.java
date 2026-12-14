@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
@@ -908,12 +909,14 @@ public final class AppState {
         if (q == null || q.lines().isEmpty()) {
             return false;
         }
+        Map<String, String> notesBefore = new LinkedHashMap<>(cartNotes);   // keep notes the quote left out
         clearCart();
         for (OrderGateway.Line line : q.lines()) {
             for (MenuItem item : getMenu()) {
                 if (item.code().equalsIgnoreCase(line.code())) {
-                    if (addToCart(item, line.quantity()) && !line.note().isBlank()) {
-                        setNote(item, line.note());
+                    String note = !line.note().isBlank() ? line.note() : notesBefore.getOrDefault(item.id(), "");
+                    if (addToCart(item, line.quantity()) && !note.isBlank()) {
+                        setNote(item, note);
                     }
                     break;
                 }

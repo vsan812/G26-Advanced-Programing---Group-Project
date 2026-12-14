@@ -11,7 +11,7 @@
       fx:controller="my.edu.taylors.ap.ui.screens.controller.StaffStatsController">
 
     <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
-        <HBox styleClass="stat-head"><Label styleClass="stat-caption" text="Tables in use" wrapText="true" minHeight="-Infinity"/><Region HBox.hgrow="ALWAYS"/><Label styleClass="stat-icon" text="🪑" minWidth="-Infinity"/></HBox>
+        <HBox styleClass="stat-head"><Label styleClass="stat-caption" text="Tables in use" wrapText="true" minHeight="-Infinity"/><Region HBox.hgrow="ALWAYS"/><Label styleClass="stat-icon" text="🍴" minWidth="-Infinity"/></HBox>
         <Label fx:id="tablesValue" styleClass="stat-value" text="1/12"/>
     </VBox>
     <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
@@ -27,7 +27,7 @@
         <Label fx:id="takeawayValue" styleClass="stat-value" text="1"/>
     </VBox>
     <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
-        <HBox styleClass="stat-head"><Label styleClass="stat-caption" text="Unpaid" wrapText="true" minHeight="-Infinity"/><Region HBox.hgrow="ALWAYS"/><Label styleClass="stat-icon" text="🧾" minWidth="-Infinity"/></HBox>
+        <HBox styleClass="stat-head"><Label styleClass="stat-caption" text="Unpaid" wrapText="true" minHeight="-Infinity"/><Region HBox.hgrow="ALWAYS"/><Label styleClass="stat-icon" text="📋" minWidth="-Infinity"/></HBox>
         <Label fx:id="unpaidValue" styleClass="stat-value" text="RM10.50"/>
     </VBox>
     <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">

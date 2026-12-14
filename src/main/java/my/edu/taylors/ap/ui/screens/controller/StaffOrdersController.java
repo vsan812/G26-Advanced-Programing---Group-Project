@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -83,7 +84,7 @@ public class StaffOrdersController {
 
         statusFilters.put("🔥 Ongoing", o -> !o.isCancelled() && (o.isInKitchen() || !o.isPaid()));
         statusFilters.put("🧑‍🍳 In kitchen", SentOrder::isInKitchen);
-        statusFilters.put("🧾 Unpaid", o -> !o.isCancelled() && !o.isPaid());
+        statusFilters.put("📋 Unpaid", o -> !o.isCancelled() && !o.isPaid());
         statusFilters.put("💰 Paid", SentOrder::isPaid);
         statusFilters.put("✖ Cancelled", SentOrder::isCancelled);
         statusFilters.put("All", o -> true);
@@ -232,7 +233,7 @@ public class StaffOrdersController {
         id.getStyleClass().add("cell-id");
 
         Label where = new Label(o.dineIn()
-                ? "🪑 Table " + o.order().tableNo() + " · " + o.order().pax() + " pax" : "🥡 Takeaway");
+                ? "🍴 Table " + o.order().tableNo() + " · " + o.order().pax() + " pax" : "🥡 Takeaway");
         where.getStyleClass().add("cell-text");
         where.setWrapText(true);
         where.setMinHeight(Region.USE_PREF_SIZE);
@@ -248,7 +249,7 @@ public class StaffOrdersController {
             items.getChildren().add(lineRow);
         }
         if (!o.order().allergies().isEmpty()) {
-            Label allergy = new Label("⚠️ " + String.join(", ", o.order().allergies()));
+            Label allergy = new Label("⚠ " + String.join(", ", o.order().allergies()));
             allergy.getStyleClass().add("cell-allergy");
             allergy.setMinWidth(Region.USE_PREF_SIZE);
             HBox allergyBox = new HBox(allergy);

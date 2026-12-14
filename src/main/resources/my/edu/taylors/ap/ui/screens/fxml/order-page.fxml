@@ -29,17 +29,17 @@
             <ScrollPane fx:id="orderScroll" styleClass="order-scroll" fitToWidth="true"
                         hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
                 <!-- "Your order" and "Order summary" side by side when wide, stacked when narrow. -->
-                <FlowPane fx:id="orderContent" styleClass="order-content">
+                <FlowPane fx:id="orderContent" styleClass="order-content" rowValignment="TOP">
 
                     <VBox fx:id="yourOrderBox" styleClass="your-order">
                         <HBox styleClass="sh-head" alignment="CENTER_LEFT">
-                            <Label styleClass="sh-title" text="🧾 Your order"/>
+                            <Label styleClass="sh-title" text="📋 Your order"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Label fx:id="countPill" styleClass="count-pill" text="3 items" minWidth="-Infinity"/>
                         </HBox>
 
                         <HBox fx:id="orderTypeSeg" styleClass="seg">
-                            <ToggleButton fx:id="dineInToggle" styleClass="seg-btn" text="🍽️ Dine in"
+                            <ToggleButton fx:id="dineInToggle" styleClass="seg-btn" text="🍽 Dine in"
                                           maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onDineInSelected"/>
                             <ToggleButton fx:id="takeawayToggle" styleClass="seg-btn" text="🥡 Takeaway"
                                           maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onTakeawaySelected"/>
@@ -67,7 +67,7 @@
                         </VBox>
 
                         <HBox alignment="CENTER">
-                            <Button fx:id="changeTableButton" styleClass="leave-link" text="🪑 Change table"
+                            <Button fx:id="changeTableButton" styleClass="leave-link" text="🍴 Change table"
                                     onAction="#onChangeTable"/>
                         </HBox>
                         <HBox alignment="CENTER">
@@ -76,7 +76,7 @@
                         </HBox>
                     </VBox>
 
-                    <VBox fx:id="summaryCard" styleClass="sum-card">
+                    <VBox fx:id="summaryCard" styleClass="sum-card" maxHeight="-Infinity">
                         <Label styleClass="sum-title" text="Order summary"/>
                         <VBox styleClass="sum-rows">
                             <HBox styleClass="sum-row">

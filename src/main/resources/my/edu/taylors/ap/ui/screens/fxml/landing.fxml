@@ -33,7 +33,7 @@
                     <VBox fx:id="customerCard" styleClass="role-card,customer-card" HBox.hgrow="ALWAYS"
                           onMouseClicked="#onCustomerCardClicked">
                         <HBox styleClass="role-icon-box" alignment="CENTER">
-                            <Label styleClass="role-icon" text="🍽️"/>
+                            <Label styleClass="role-icon" text="🍽"/>
                         </HBox>
                         <Label styleClass="role-title" text="I'm a customer" wrapText="true" minHeight="-Infinity"/>
                         <Label styleClass="role-desc"
