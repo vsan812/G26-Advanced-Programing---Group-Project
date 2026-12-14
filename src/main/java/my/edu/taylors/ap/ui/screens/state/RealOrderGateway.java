@@ -102,6 +102,26 @@ public final class RealOrderGateway implements OrderGateway {
         }
     }
 
+    //tool and trace information
+    @FunctionalInterface
+    private interface ToolCall {
+        String run() throws Exception;
+    }
+
+    private String traced(String tool, String args, ToolCall call) throws Exception {
+        TraceWindow.note("tool.call", "tool", tool, "by", "app", "args", args);
+        try {
+            String result = call.run();
+            TraceWindow.note("tool.result", "tool", tool, "by", "app", "failed", "false",
+                    "result", result == null ? "" : result.replaceAll("\\s+", " "));
+            return result;
+        } catch (RuleViolationException e) {
+            TraceWindow.note("rule.violation", "tool", tool, "by", "app",
+                    "error", e.getClass().getSimpleName(), "message", String.valueOf(e.getMessage()));
+            throw e;
+        }
+    }
+
     @Override
     public String place(String sessionId, List<CartLine> lines, boolean dineIn, int tableNo) throws Exception {
         StringBuilder items = new StringBuilder();
@@ -115,8 +135,14 @@ public final class RealOrderGateway implements OrderGateway {
                 items.append(':').append(note);
             }
         }
-        tools.quoteOrder(sessionId, items.toString(), dineIn);
-        String result = tools.placeOrder(sessionId, dineIn ? String.valueOf(tableNo) : "TAKEAWAY");
+
+        String itemText = items.toString();
+        String table = dineIn ? String.valueOf(tableNo) : "TAKEAWAY";
+        traced("quoteOrder", "{\"dineIn\":" + dineIn + ",\"items\":\"" + itemText + "\"}",
+                () -> tools.quoteOrder(sessionId, itemText, dineIn));
+        String result = traced("placeOrder", "{\"tableNumber\":\"" + table + "\"}",
+                () -> tools.placeOrder(sessionId, table));
+
         Matcher m = PLACED.matcher(result);
         if (m.find()) {
             TraceWindow.note("app.order.placed", "orderId", m.group(1), "items", items.toString(),
@@ -187,7 +213,8 @@ public final class RealOrderGateway implements OrderGateway {
 
     @Override
     public void cancel(String sessionId, String orderId) throws Exception {
-        tools.cancelOrder(sessionId, orderId);
+        traced("cancelOrder", "{\"orderId\":\"" + orderId + "\"}",
+                () -> tools.cancelOrder(sessionId, orderId));
         TraceWindow.note("app.order.cancelled", "orderId", orderId);
     }
 
