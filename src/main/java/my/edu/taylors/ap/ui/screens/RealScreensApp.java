@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-15
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-12
 // AI-ASSISTED: Claude, 2026-12-08
@@ -123,7 +124,7 @@ public class RealScreensApp extends Application {
     @Override
     public void stop() throws Exception {
         try {
-            AppState.get().parkForShutdown();   // the seated customer's table waits for "Return to my table"
+            AppState.get().parkForShutdown();   // the seated table waits until its customer types the same phone again
         } catch (RuntimeException e) {
             System.err.println("Could not save the seated tables: " + e.getMessage());
         }

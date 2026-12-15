@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-15
 // AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.ui.screens;
 
@@ -10,6 +11,7 @@ import my.edu.taylors.ap.ui.screens.state.TableSessionsFile;
 import my.edu.taylors.ap.ui.screens.state.TableSessionsFile.SavedChat;
 import my.edu.taylors.ap.ui.screens.state.TableSessionsFile.SavedLine;
 import my.edu.taylors.ap.ui.screens.state.TableSessionsFile.SavedTable;
+import my.edu.taylors.ap.ui.screens.util.PhoneId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,10 @@ class TableSessionsTest {
     static final String QUILLMARK = "generated";
 
     private final AppState state = AppState.get();   // the app's single shared state
+    /** Made-up demo numbers (never a real one). */
+    private static final String RAW_PHONE = "012-345 6789";
+    private static final String PHONE = PhoneId.hash(RAW_PHONE);
+    private static final String OTHER_PHONE = PhoneId.hash("019-876 5432");
     private Path dir;
 
     @BeforeEach
@@ -45,7 +51,7 @@ class TableSessionsTest {
             state.payBill(bill.key(), my.edu.taylors.ap.ui.screens.model.PaymentMethod.CASH,
                     bill.price().totalSen(), Instant.now());
         }
-        for (int t : new int[] {3, 6}) {
+        for (int t : new int[] {2, 3, 6}) {
             if (state.getSession(t).isPresent() || state.hasParkedChat(t)) {
                 state.clearTable(t);
             }
@@ -63,7 +69,7 @@ class TableSessionsTest {
                 List.of("peanut"), true, List.of(new SavedLine("teh-tarik", 2, "Less sugar")),
                 List.of(new SavedChat("User", "2 teh tarik", "2026-12-13T07:11:00Z"),
                         new SavedChat("Bot", "Done! Order **KO-0012**", "2026-12-13T07:11:04Z"),
-                        new SavedChat("OrderSent", "KO-0012", "2026-12-13T07:11:04Z")));
+                        new SavedChat("OrderSent", "KO-0012", "2026-12-13T07:11:04Z")), PHONE);
         file.save(List.of(t));
         assertEquals(List.of(t), file.load());
     }
@@ -83,12 +89,13 @@ class TableSessionsTest {
 
     // ---- through the app's own AppState code ----------------------------------------
 
-    /** Table 6: chat, cart with a note and an allergy; table 3: seated, nothing typed yet. */
+    /** Table 6 (linked to PHONE): chat, cart with a note and an allergy; table 3: seated, no phone, nothing typed. */
     private String seatTable6WithChatAndCart() {
         state.seatTable(3, 2, Instant.now().minus(Duration.ofMinutes(40)));
         state.setDineIn(true);
         state.setSelectedTable(state.findTable(6).orElseThrow());
-        state.seatTable(6, 3, Instant.now().minus(Duration.ofMinutes(30)));
+        assertEquals(AppState.TableEntry.NEW,
+                state.enterTable(6, 3, PHONE, Instant.now().minus(Duration.ofMinutes(30))));
         MenuItem tehTarik = state.findById("teh-tarik").orElseThrow();
         state.appendChat(new ChatEntry.User("2 teh tarik less sugar"));
         state.appendChat(new ChatEntry.Tools(List.of("quoteOrder")));                 // not saved: rebuilt
@@ -128,14 +135,15 @@ class TableSessionsTest {
 
         restart(file);
 
-        // the table is busy and waits for "Return to my table"
+        // the table is busy and waits for the same phone number
         assertEquals(3, state.getSession(6).orElseThrow().pax());
         assertFalse(state.findTable(6).orElseThrow().isFree());
         assertTrue(state.hasParkedChat(6));
         assertTrue(state.getSession(3).isPresent());                 // seated party without a chat: still busy
         assertFalse(state.hasParkedChat(3));
+        assertTrue(state.hasPhone(6), "the phone link survives the restart");
 
-        assertTrue(state.resumeParkedTable(6));
+        assertEquals(AppState.TableEntry.RESUMED, state.enterTable(6, 3, PHONE, Instant.now()));
         assertEquals(sessionId, state.sessionId(), "same session id: AI chat memory and orders come back");
         List<ChatEntry> chat = state.getChatLog();
         assertEquals(List.of(new ChatEntry.User("2 teh tarik less sugar"),
@@ -187,6 +195,122 @@ class TableSessionsTest {
         assertEquals(state.findSentOrder("KO-0012").orElseThrow().order().price().totalSen(), state.tableDueSen(6));
         assertThrows(IllegalStateException.class, () -> state.clearTable(6));   // KO-0012 is still unpaid
         assertTrue(state.hasParkedChat(6), "a refused Clear table keeps the parked chat");
+        assertTrue(state.hasPhone(6), "and the phone link, so the customer can still get back in");
+    }
+
+    // ---- phone number per table -----------------------------------------------------
+
+    @Test
+    void wrongPhoneIsRefusedAndTheTableWaitsAfterThreeTries() {
+        seatTable6WithChatAndCart();
+        state.customerLogout();
+        Instant now = Instant.now();
+
+        assertEquals(AppState.TableEntry.WRONG, state.enterTable(6, 3, OTHER_PHONE, now));
+        assertEquals(AppState.MAX_WRONG_TRIES - 1, state.wrongTriesLeft(6));
+        assertEquals(AppState.TableEntry.WRONG, state.enterTable(6, 3, OTHER_PHONE, now));
+        assertEquals(AppState.TableEntry.LOCKED, state.enterTable(6, 3, OTHER_PHONE, now));
+        assertTrue(state.getChatLog().isEmpty(), "a wrong number never shows the table's chat");
+        // even the right number waits during the cooldown
+        assertEquals(AppState.TableEntry.LOCKED, state.enterTable(6, 3, PHONE, now.plusSeconds(10)));
+
+        Instant later = now.plus(AppState.WRONG_TRY_COOLDOWN).plusSeconds(1);
+        assertEquals(AppState.TableEntry.RESUMED, state.enterTable(6, 3, PHONE, later));
+        assertEquals(new ChatEntry.User("2 teh tarik less sugar"), state.getChatLog().get(0));
+        assertEquals(AppState.MAX_WRONG_TRIES, state.wrongTriesLeft(6), "a right number resets the count");
+    }
+
+    @Test
+    void tappingAParkedTableNoLongerOpensItsChat() {
+        seatTable6WithChatAndCart();
+        state.customerLogout();
+
+        state.setSelectedTable(state.findTable(6).orElseThrow());   // the next customer taps table 6
+
+        assertTrue(state.getChatLog().isEmpty());
+        assertEquals(0, state.cartCount());
+        assertTrue(state.getAllergies().isEmpty());
+        assertTrue(state.hasParkedChat(6), "the chat still waits for its own customer");
+    }
+
+    @Test
+    void samePhoneCannotTakeASecondTable() {
+        seatTable6WithChatAndCart();
+        state.customerLogout();
+
+        assertEquals(AppState.TableEntry.PHONE_IN_USE, state.enterTable(2, 2, PHONE, Instant.now()));
+        assertTrue(state.getSession(2).isEmpty());
+    }
+
+    @Test
+    void changingTableBeforeOrderingMovesThePhone() {
+        // seated just now, so no order from another test in this shared state counts as "already ordered here"
+        state.setDineIn(true);
+        assertEquals(AppState.TableEntry.NEW, state.enterTable(6, 3, PHONE, Instant.now()));
+        state.appendChat(new ChatEntry.User("hello"));
+        assertFalse(state.isTableLocked());
+
+        assertEquals(AppState.TableEntry.NEW, state.enterTable(2, 2, PHONE, Instant.now()));
+
+        assertTrue(state.hasPhone(2));
+        assertFalse(state.hasPhone(6));
+        assertTrue(state.getSession(6).isEmpty(), "the old table is free again");
+        assertEquals(2, state.getTableNo());
+        assertFalse(state.getChatLog().isEmpty(), "the customer keeps their chat");
+    }
+
+    @Test
+    void anotherCustomerOnTheSameDeviceCanUseAnotherTable() {
+        seatTable6WithChatAndCart();
+        state.customerLogout();
+
+        assertEquals(AppState.TableEntry.NEW, state.enterTable(2, 2, OTHER_PHONE, Instant.now()));
+        assertTrue(state.getChatLog().isEmpty());
+        assertTrue(state.hasParkedChat(6));
+        assertTrue(state.hasPhone(6));
+    }
+
+    @Test
+    void clearTableForgetsThePhone() {
+        seatTable6WithChatAndCart();
+        state.customerLogout();
+
+        state.clearTable(6);
+
+        assertFalse(state.hasPhone(6));
+        assertFalse(state.hasParkedChat(6));
+        // the next party can link their own number
+        assertEquals(AppState.TableEntry.NEW, state.enterTable(6, 2, OTHER_PHONE, Instant.now()));
+    }
+
+    @Test
+    void savedFileHoldsOnlyTheHashNeverTheNumber() throws Exception {
+        TableSessionsFile file = new TableSessionsFile(dir.resolve("table-sessions.json"));
+        state.installTableSessionsFile(file);
+        seatTable6WithChatAndCart();
+        state.parkForShutdown();
+
+        String json = Files.readString(file.file());
+        assertTrue(PHONE.matches("ph-[0-9a-f]{12}"));
+        assertTrue(json.contains(PHONE));
+        assertFalse(json.contains("3456789"), json);
+        assertFalse(json.contains(RAW_PHONE), json);
+    }
+
+    @Test
+    void oldFileWithoutPhoneNeedsStaff() throws Exception {
+        Path old = dir.resolve("old.json");
+        Files.writeString(old, "[{\"tableNo\":6,\"sessionNo\":1,\"pax\":3,\"seatedAt\":\"2026-12-13T07:10:02Z\","
+                + "\"parked\":true,\"sessionId\":\"customer-0ld0ld00\",\"allergies\":[],\"allergyAnswered\":false,"
+                + "\"cart\":[],\"chat\":[{\"kind\":\"User\",\"text\":\"hello\",\"at\":null}]}]");
+
+        state.installTableSessionsFile(new TableSessionsFile(old));
+
+        assertTrue(state.getSession(6).isPresent());
+        assertTrue(state.hasParkedChat(6));
+        assertFalse(state.hasPhone(6));
+        assertEquals(AppState.TableEntry.NEEDS_STAFF, state.enterTable(6, 3, PHONE, Instant.now()));
+        assertTrue(state.getChatLog().isEmpty());
     }
 
     /** orders.json stand-in: the given orders belong to one session. */

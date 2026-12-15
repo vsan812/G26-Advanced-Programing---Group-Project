@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-15
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
@@ -75,6 +76,33 @@ public final class AppState {
     private final Map<ChatEntry, Instant> chatTimes = new java.util.IdentityHashMap<>();
     /** Chats of tables whose customer logged out; they stay until staff press "Clear table". */
     private final Map<Integer, Workspace> parked = new LinkedHashMap<>();
+    /** Phone id ("ph-..." hash, never the number) linked to each seated table; only it can get back in. */
+    private final Map<Integer, String> tablePhone = new LinkedHashMap<>();
+    /** Wrong phone numbers typed per table since the last right one. */
+    private final Map<Integer, Integer> wrongTries = new LinkedHashMap<>();
+    /** A table that had {@link #MAX_WRONG_TRIES} wrong numbers refuses every number until this time. */
+    private final Map<Integer, Instant> lockedUntil = new LinkedHashMap<>();
+    /** Phone id of the customer using the app right now (null: nobody has entered a table). */
+    private String activePhone;
+
+    public static final int MAX_WRONG_TRIES = 3;
+    public static final Duration WRONG_TRY_COOLDOWN = Duration.ofSeconds(60);
+
+    /** What happened when a customer typed their phone number for a dine-in table. */
+    public enum TableEntry {
+        /** Free table: it is now linked to this phone. */
+        NEW,
+        /** Same phone as the table's: the customer is back with their chat, cart and orders. */
+        RESUMED,
+        /** Not the table's phone. */
+        WRONG,
+        /** Too many wrong numbers: wait {@link #WRONG_TRY_COOLDOWN} (or ask staff). */
+        LOCKED,
+        /** The table is busy but has no phone (saved before phones were used, or an order from elsewhere). */
+        NEEDS_STAFF,
+        /** This phone is already linked to another table. */
+        PHONE_IN_USE
+    }
 
     /** Everything a customer has on screen for one table. */
     private record Workspace(List<ChatEntry> chat, Map<ChatEntry, Instant> times, List<String> quick,
@@ -148,15 +176,141 @@ public final class AppState {
         return Optional.ofNullable(selectedTable);
     }
 
+    /**
+     * Only marks the table chosen on the seating screen. A parked chat is NOT restored here: that happens in
+     * {@link #enterTable} after the right phone number, so nobody can open another party's chat with one tap.
+     */
     public void setSelectedTable(DiningTable table) {
         this.selectedTable = table;
-        // Sitting down at a table whose party logged out earlier: their chat and cart come back.
-        if (table != null && workspaceEmpty()) {
-            Workspace saved = parked.remove(table.getNumber());
-            if (saved != null) {
-                restore(saved);
+    }
+
+    // ---- phone number per table ---------------------------------------------------------
+
+    /** True when the customer using the app now is the one linked to this table (no phone needed again). */
+    public boolean isActiveCustomerTable(int tableNo) {
+        return activePhone != null && activePhone.equals(tablePhone.get(tableNo));
+    }
+
+    /** Phone id of the customer using the app now, or null. */
+    public String activePhoneId() {
+        return activePhone;
+    }
+
+    /** True when a phone is linked to this table, so its customer can get back in with that number. */
+    public boolean hasPhone(int tableNo) {
+        return tablePhone.containsKey(tableNo);
+    }
+
+    /**
+     * "Start ordering" for dine in, after the customer typed their phone ({@code phoneId} from PhoneId.hash).
+     * A free table is linked to the phone; a seated table opens only for the same phone, with its chat, cart
+     * and orders. After {@link #MAX_WRONG_TRIES} wrong numbers the table refuses for {@link #WRONG_TRY_COOLDOWN}.
+     */
+    public TableEntry enterTable(int tableNo, int partySize, String phoneId, Instant now) {
+        DiningTable table = findTable(tableNo)
+                .orElseThrow(() -> new IllegalArgumentException("No table " + tableNo));
+        if (phoneId == null || phoneId.isBlank()) {
+            throw new IllegalArgumentException("phone id is required");
+        }
+        boolean busy = sessions.containsKey(tableNo) || !table.isFree();
+
+        if (phoneId.equals(activePhone)) {
+            Integer current = tableOfPhone(phoneId);
+            if (current != null && current == tableNo) {      // back on the seating screen, same table
+                selectedTable = table;
+                dineIn = true;
+                seatTable(tableNo, partySize, now);           // only the party size can change
+                saveTables();
+                return TableEntry.RESUMED;
+            }
+            if (current != null && !busy && !hasActiveOrders(current)) {
+                // "Change table" before ordering: the old table is freed and the phone moves with the customer
+                sessions.remove(current);
+                tablePhone.remove(current);
+                refreshTables();
             }
         }
+
+        if (!busy) {
+            if (tablePhone.containsValue(phoneId)) {
+                return TableEntry.PHONE_IN_USE;
+            }
+            selectedTable = table;
+            dineIn = true;
+            tablePhone.put(tableNo, phoneId);
+            activePhone = phoneId;
+            seatTable(tableNo, partySize, now);
+            saveTables();
+            return TableEntry.NEW;
+        }
+
+        String owner = tablePhone.get(tableNo);
+        if (owner == null) {
+            return TableEntry.NEEDS_STAFF;
+        }
+        Instant until = lockedUntil.get(tableNo);
+        if (until != null && now.isBefore(until)) {
+            return TableEntry.LOCKED;
+        }
+        lockedUntil.remove(tableNo);
+        if (!owner.equals(phoneId)) {
+            int tries = wrongTries.merge(tableNo, 1, Integer::sum);
+            if (tries >= MAX_WRONG_TRIES) {
+                wrongTries.remove(tableNo);
+                lockedUntil.put(tableNo, now.plus(WRONG_TRY_COOLDOWN));
+                return TableEntry.LOCKED;
+            }
+            return TableEntry.WRONG;
+        }
+        wrongTries.remove(tableNo);
+        if (!phoneId.equals(activePhone)) {
+            // another customer was on screen: their table waits for them, then this customer's things come back
+            Integer theirs = activePhone == null ? null : tableOfPhone(activePhone);
+            if (theirs != null && sessions.containsKey(theirs) && (!workspaceEmpty() || hasActiveOrders(theirs))) {
+                parked.put(theirs, snapshot());
+            }
+            resetCustomer();
+        }
+        Workspace saved = parked.remove(tableNo);
+        if (saved != null) {
+            restore(saved);
+        }
+        selectedTable = table;
+        dineIn = true;
+        activePhone = phoneId;
+        TableSession session = sessions.get(tableNo);
+        if (session != null) {
+            pax = session.pax();
+        }
+        syncPlacedOrders();          // their orders from orders.json (also after the app was restarted)
+        saveTables();
+        fire(cartListeners);
+        fire(orderListeners);
+        return TableEntry.RESUMED;
+    }
+
+    /** Wrong numbers left before the table waits (for the customer message). */
+    public int wrongTriesLeft(int tableNo) {
+        return MAX_WRONG_TRIES - wrongTries.getOrDefault(tableNo, 0);
+    }
+
+    private Integer tableOfPhone(String phoneId) {
+        for (Map.Entry<Integer, String> e : tablePhone.entrySet()) {
+            if (e.getValue().equals(phoneId)) {
+                return e.getKey();
+            }
+        }
+        return null;
+    }
+
+    private boolean hasActiveOrders(int tableNo) {
+        return ordersForTable(tableNo).stream().anyMatch(o -> !o.isCancelled());
+    }
+
+    private void forgetPhone(int tableNo) {
+        tablePhone.remove(tableNo);
+        wrongTries.remove(tableNo);
+        lockedUntil.remove(tableNo);
     }
 
     private boolean workspaceEmpty() {
@@ -205,7 +359,7 @@ public final class AppState {
 
     /**
      * Park whenever this table still has a live party (chat, cart or an active order), so the
-     * customer who logged out by accident can come back with "Return to my table".
+     * customer who logged out by accident can come back by typing the same phone number.
      */
     private void parkIfLive() {
         if (selectedTable != null && sessions.containsKey(selectedTable.getNumber())
@@ -253,9 +407,10 @@ public final class AppState {
         List<TableSessionsFile.SavedTable> out = new ArrayList<>();
         for (TableSession s : sessions.values()) {
             Workspace w = parked.get(s.tableNo());
+            String phone = tablePhone.get(s.tableNo());          // the hash only, never the number
             if (w == null) {
                 out.add(new TableSessionsFile.SavedTable(s.tableNo(), s.sessionNo(), s.pax(), s.seatedAt().toString(),
-                        false, null, List.of(), false, List.of(), List.of()));
+                        false, null, List.of(), false, List.of(), List.of(), phone));
                 continue;
             }
             List<TableSessionsFile.SavedLine> cart = new ArrayList<>();
@@ -275,12 +430,12 @@ public final class AppState {
                 }   // other cards (suggestions, cart pill, check card...) are rebuilt by the app, not saved
             }
             out.add(new TableSessionsFile.SavedTable(s.tableNo(), s.sessionNo(), s.pax(), s.seatedAt().toString(),
-                    true, w.sessionId(), List.copyOf(w.allergies()), w.allergyAnswered(), cart, chat));
+                    true, w.sessionId(), List.copyOf(w.allergies()), w.allergyAnswered(), cart, chat, phone));
         }
         return out;
     }
 
-    /** Seats one saved party again and, if it was parked, puts its chat back under "Return to my table". */
+    /** Seats one saved party again and, if it was parked, keeps its chat until the same phone number comes back. */
     private void restoreSaved(TableSessionsFile.SavedTable saved) {
         int tableNo = saved.tableNo();
         if (findTable(tableNo).isEmpty() || sessions.containsKey(tableNo)) {
@@ -291,6 +446,9 @@ public final class AppState {
         sessions.put(tableNo, new TableSession(tableNo, saved.sessionNo(), partySize,
                 seatedAt == null ? Instant.now() : seatedAt));
         lastSessionNo.merge(tableNo, saved.sessionNo(), Math::max);
+        if (saved.phoneHash() != null && saved.phoneHash().startsWith("ph-")) {
+            tablePhone.put(tableNo, saved.phoneHash());   // older files have no phone: staff must clear that table
+        }
         if (!saved.parked() || saved.sessionId() == null || saved.sessionId().isBlank()) {
             return;
         }
@@ -343,33 +501,6 @@ public final class AppState {
         } catch (RuntimeException e) {
             return null;
         }
-    }
-
-    /** Tables whose party logged out and is waiting to come back (staff have not cleared them). */
-    public List<Integer> parkedTableNumbers() {
-        return new ArrayList<>(parked.keySet());
-    }
-
-    /** "Return to my table": sits the customer back down with their chat, cart and orders. */
-    public boolean resumeParkedTable(int tableNo) {
-        Workspace saved = parked.get(tableNo);
-        Optional<DiningTable> table = findTable(tableNo);
-        if (saved == null || table.isEmpty()) {
-            return false;
-        }
-        resetCustomer();
-        parked.remove(tableNo);
-        restore(saved);
-        selectedTable = table.get();
-        dineIn = true;
-        TableSession session = sessions.get(tableNo);
-        if (session != null) {
-            pax = session.pax();
-        }
-        syncPlacedOrders();          // their orders from orders.json (also after the app was restarted)
-        fire(cartListeners);
-        fire(orderListeners);
-        return true;
     }
 
     /** True when a party that logged out still has its chat waiting at this table. */
@@ -1200,7 +1331,9 @@ public final class AppState {
      */
     public void clearTable(int tableNo) {
         if (!sessions.containsKey(tableNo)) {
+            kayaJarsByBill.remove("T" + tableNo);
             parked.remove(tableNo);
+            forgetPhone(tableNo);
             saveTables();
             if (gateway != null) {          // a table kept busy by an order from another screen
                 gateway.completeTable(tableNo);
@@ -1216,6 +1349,8 @@ public final class AppState {
         }
         parked.remove(tableNo);                 // the party is gone: their chat goes with them
         sessions.remove(tableNo);
+        forgetPhone(tableNo);                   // and the phone link: the next party starts fresh
+        kayaJarsByBill.remove("T" + tableNo);   // (a cleared table has no unpaid bill, so normally none)
         saveTables();                           // and out of runtime/table-sessions.json
         if (gateway != null) {
             gateway.completeTable(tableNo);
@@ -1255,6 +1390,7 @@ public final class AppState {
         quickReplies.clear();
         awaitingAllergyCheck = false;
         sessionId = newSessionId();
+        activePhone = null;                     // the next customer types their own number
         cartVersion++;
     }
 
@@ -1286,9 +1422,42 @@ public final class AppState {
         List<Bill> bills = new ArrayList<>();
         for (Map.Entry<String, List<SentOrder>> e : grouped.entrySet()) {
             SentOrder first = e.getValue().get(0);
-            bills.add(new Bill(e.getKey(), first.dineIn(), first.order().tableNo(), first.order().pax(), e.getValue()));
+            bills.add(new Bill(e.getKey(), first.dineIn(), first.order().tableNo(), first.order().pax(), e.getValue(),
+                    kayaJarsByBill.getOrDefault(e.getKey(), 0)));
         }
+        kayaJarsByBill.keySet().retainAll(grouped.keySet());   // jars of a bill that no longer exists are dropped
         return bills;
+    }
+
+    // ---- counter kaya jars (staff only; never the assistant: threat 4) ----------------
+
+    /** Kaya jars staff added at the counter, by bill key ("T6" or a takeaway order id). Memory only. */
+    private final Map<String, Integer> kayaJarsByBill = new LinkedHashMap<>();
+
+    /**
+     * Staff on the Payment screen: sets how many 300 g kaya jars are on this unpaid bill (0 removes them).
+     * Only for a logged-in staff member, so no customer screen can ever add a jar. This is plain Java, NOT a
+     * LangChain4j tool: the model cannot call it. Returns the bill with its new total.
+     */
+    public Bill setKayaJars(String billKey, int quantity) {
+        if (!staffLoggedIn) {
+            throw new IllegalStateException("Only staff can add kaya jars to a bill");
+        }
+        if (quantity < 0 || quantity > my.edu.taylors.ap.scenario.mine.CounterSale.MAX_JARS_PER_BILL) {
+            throw new IllegalArgumentException("Kaya jars per bill must be between 0 and "
+                    + my.edu.taylors.ap.scenario.mine.CounterSale.MAX_JARS_PER_BILL);
+        }
+        if (findBill(billKey).isEmpty()) {
+            throw new IllegalStateException("This bill is already paid or no longer exists");
+        }
+        if (quantity == 0) {
+            kayaJarsByBill.remove(billKey);
+        } else {
+            kayaJarsByBill.put(billKey, quantity);
+        }
+        Bill updated = findBill(billKey).orElseThrow();
+        fire(orderListeners);
+        return updated;
     }
 
     public Optional<Bill> findBill(String key) {
@@ -1337,7 +1506,9 @@ public final class AppState {
         }
         long cash = method == PaymentMethod.CASH ? cashReceivedSen : 0;
         long change = method == PaymentMethod.CASH ? cashReceivedSen - total : 0;
-        Payment payment = new Payment(receiptNo, bill.title(), bill.orderIds(), method, total, cash, change, now);
+        Payment payment = new Payment(receiptNo, bill.title(), bill.orderIds(), method, total, cash, change, now,
+                bill.kayaJars(), bill.jars().totalSen());
+        kayaJarsByBill.remove(billKey);        // paid: the next party at this table starts with no jars
         payments.add(payment);
         fire(orderListeners);
         return payment;

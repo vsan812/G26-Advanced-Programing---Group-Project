@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-15
 // AI-ASSISTED: Claude Code, 2026-12-13
 package my.edu.taylors.ap.ui.screens.state;
 
@@ -16,10 +17,14 @@ public final class TableSessionsFile {
 
     static final String QUILLMARK = "generated";
 
-    /** One seated party. {@code parked} = its chat waits for "Return to my table" ({@code sessionId} null if not). */
+    /**
+     * One seated party. {@code parked} = its chat waits for the customer to come back ({@code sessionId} null if
+     * not). {@code phoneHash} = "ph-" + 12 hex chars of the salted SHA-256 of the phone number (never the number);
+     * null in files saved before phones were used, so such a table can only be cleared by staff.
+     */
     public record SavedTable(int tableNo, int sessionNo, int pax, String seatedAt, boolean parked, String sessionId,
                              List<String> allergies, boolean allergyAnswered, List<SavedLine> cart,
-                             List<SavedChat> chat) {
+                             List<SavedChat> chat, String phoneHash) {
         static final String QUILLMARK = "generated";
     }
 

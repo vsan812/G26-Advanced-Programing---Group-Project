@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-15
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -18,6 +19,8 @@ import my.edu.taylors.ap.ui.screens.navigation.Route;
 import my.edu.taylors.ap.ui.screens.navigation.SceneNavigator;
 import my.edu.taylors.ap.ui.screens.state.AppState;
 import my.edu.taylors.ap.ui.screens.util.Dialogs;
+import my.edu.taylors.ap.ui.screens.util.PhoneId;
+import my.edu.taylors.ap.ui.screens.util.TraceWindow;
 
 /**
  * Figma frames 2 + 3 – "Let's get you seated". Dine in: choose a table and party size.
@@ -86,27 +89,12 @@ public class SeatingController {
             }
         });
 
-        // Someone logged out by accident? One tap puts them back at their table with chat and orders.
-        for (int tableNo : state.parkedTableNumbers()) {
-            Button back = new Button("↩ Return to my table " + tableNo);
-            back.getStyleClass().add("return-table-button");
-            back.setStyle("-fx-background-color: #3b2a1f; -fx-text-fill: white; -fx-font-family: 'Fredoka Bold'; -fx-font-weight: normal;"
-                    + " -fx-background-radius: 12; -fx-padding: 12 18 12 18; -fx-cursor: hand;");
-            back.setMaxWidth(Double.MAX_VALUE);
-            back.setOnAction(e -> {
-                try {
-                    if (state.resumeParkedTable(tableNo)) {
-                        SceneNavigator.get().replace(Route.MAIN_PAGE);
-                    } else {
-                        Dialogs.warn("Return to my table", "Table " + tableNo
-                                + " has no saved chat any more (staff may have cleared it). Please choose a table.");
-                    }
-                } catch (RuntimeException ex) {
-                    ex.printStackTrace();
-                    Dialogs.error("Return to my table", "Could not go back to table " + tableNo + ".", ex);
-                }
-            });
-            seatCard.getChildren().add(Math.min(1, seatCard.getChildren().size()), back);
+        // No "Return to my table" button: a customer gets back in by choosing their table and typing the same phone.
+        if (state.activePhoneId() == null) {
+            Label comeBack = new Label("Already seated? Choose your table and type the same phone number to continue.");
+            comeBack.getStyleClass().add("table-lock-note");
+            comeBack.setWrapText(true);
+            dineInSection.getChildren().add(0, comeBack);
         }
         showOrderType(state.isDineIn());
         showPax(state.getPax());
@@ -171,17 +159,68 @@ public class SeatingController {
                 showError("Please choose your table first – the number is on the table stand.");
                 return;
             }
-            if (!table.isFree() && state.getSession(table.getNumber()).isEmpty()) {
-                showError("Table " + table.getNumber() + " is not free. Please choose another table.");
-                return;
-            }
+            enterWithPhone(table.getNumber());
+            return;
         }
         hideError();
-        if (state.isDineIn()) {
-            // The table now shows as seated on the staff dashboard (frame 15).
-            state.seatTable(state.getTableNo(), state.getPax(), java.time.Instant.now());
-        }
         SceneNavigator.get().goTo(Route.MAIN_PAGE);
+    }
+
+    /**
+     * Dine in: the table is linked to the customer's phone. A free table asks for a number to link; a seated
+     * table opens only for the same number. The customer already at this table is not asked again.
+     * Only the "ph-..." hash leaves this method; the typed number is never stored, logged or traced.
+     */
+    private void enterWithPhone(int tableNo) {
+        boolean seated = state.getSession(tableNo).isPresent() || state.hasPhone(tableNo);
+        // the customer on screen keeps their number for their own table or a free one (Change table);
+        // anyone opening another seated table must type that table's number
+        String phoneId = state.isActiveCustomerTable(tableNo) || !seated ? state.activePhoneId() : null;
+        if (phoneId == null) {
+            String message = seated
+                    ? "Table " + tableNo + " is in use. Type the phone number you gave when you sat down."
+                    : "Type your phone number (e.g. 012-345 6789). You'll use it to get back to Table " + tableNo
+                            + " if you log out or the app closes.";
+            while (phoneId == null) {
+                java.util.Optional<String> typed = Dialogs.askText("Your phone number", message, "01x-xxxxxxx");
+                if (typed.isEmpty()) {
+                    return;                                  // Cancel: stay on this screen
+                }
+                if (PhoneId.isValid(typed.get())) {
+                    phoneId = PhoneId.hash(typed.get());
+                } else {
+                    message = "That doesn't look like a Malaysian mobile number. Please type it like 012-345 6789.";
+                }
+            }
+        }
+        AppState.TableEntry result = state.enterTable(tableNo, state.getPax(), phoneId, java.time.Instant.now());
+        switch (result) {
+            case NEW -> {
+                TraceWindow.note("app.phone", "table", String.valueOf(tableNo), "result", "phone.new", "id", phoneId);
+                hideError();
+                SceneNavigator.get().goTo(Route.MAIN_PAGE);
+            }
+            case RESUMED -> {
+                TraceWindow.note("app.phone", "table", String.valueOf(tableNo), "result", "phone.ok", "id", phoneId);
+                hideError();
+                SceneNavigator.get().replace(Route.MAIN_PAGE);
+            }
+            case WRONG -> {
+                TraceWindow.note("app.phone", "table", String.valueOf(tableNo), "result", "phone.wrong");
+                int left = state.wrongTriesLeft(tableNo);
+                showError("Sorry, that number doesn't match Table " + tableNo + ". Please try again ("
+                        + left + (left == 1 ? " try" : " tries") + " left), or ask our staff for help.");
+            }
+            case LOCKED -> {
+                TraceWindow.note("app.phone", "table", String.valueOf(tableNo), "result", "phone.locked");
+                showError("Too many wrong numbers for Table " + tableNo + ". Please wait a minute and try again,"
+                        + " or ask our staff for help.");
+            }
+            case NEEDS_STAFF -> showError("Table " + tableNo + " is in use. If it's your table, please ask our staff"
+                    + " to help you.");
+            case PHONE_IN_USE -> showError("This number is already linked to another table. Please go back to that"
+                    + " table, or ask our staff for help.");
+        }
     }
 
     // ---------- table grid ----------
@@ -231,9 +270,10 @@ public class SeatingController {
         tile.setToggleGroup(tableGroup);
         tile.getStyleClass().add("table-tile");
         tile.setMaxWidth(Double.MAX_VALUE);
-        // Taken tables can't be chosen – except this kiosk's own table.
-        tile.setDisable((!table.isFree() && table.getNumber() != state.getTableNo()
-                && !state.hasParkedChat(table.getNumber()))
+        // Taken tables can't be chosen – except this customer's own table, or a seated table linked to a phone
+        // (its customer gets back in with the same number). A busy table with no phone needs staff.
+        tile.setDisable((!table.isFree() && !state.isActiveCustomerTable(table.getNumber())
+                && !state.hasPhone(table.getNumber()))
                 || (state.isTableLocked() && table.getNumber() != state.getTableNo()));
         HBox.setHgrow(tile, Priority.ALWAYS);
         return tile;

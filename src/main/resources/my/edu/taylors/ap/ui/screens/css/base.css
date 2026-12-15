@@ -468,6 +468,41 @@
     -fx-border-color: kp-brown;
 }
 
+/* phone-number dialog (Dialogs.askText) */
+
+.kp-dialog-icon {
+    -fx-font-size: 30px;
+    -fx-background-color: kp-chip;
+    -fx-background-radius: 16;
+    -fx-padding: 10 14 10 14;
+    -fx-min-width: 60;
+    -fx-alignment: center;
+}
+
+.kp-dialog-title {
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-size: 19px;
+    -fx-text-fill: kp-dark;
+}
+
+.kp-dialog-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: kp-muted-2;
+}
+
+.kp-dialog-field {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: kp-line;
+    -fx-border-radius: 10;
+    -fx-padding: 9 12 9 12;
+    -fx-font-size: 15px;
+}
+
+.kp-dialog-field:focused {
+    -fx-border-color: kp-orange-1;
+}
+
 /* ---------- responsive: header & brand panel ---------- */
 
 .compact .top-bar {

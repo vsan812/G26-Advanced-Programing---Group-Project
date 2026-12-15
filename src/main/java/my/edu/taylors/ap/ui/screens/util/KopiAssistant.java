@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-15
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
@@ -499,6 +500,17 @@ public final class KopiAssistant {
     private static final List<String> FOOD_NOTES =
             List.of("Less spicy", "Extra spicy", "No chilli", "Less salty");
     private static final String NO_REQUEST = "No request";
+    /**
+     * Extra kaya served with the bread dishes: only a free kitchen NOTE on that line (no menu code, no price).
+     * It is not a kaya jar (counter only, faq.md / threat 4) and the chip is handled by the app, never the AI.
+     */
+    public static final String KAYA_SIDE = "Kaya on the side";
+    /** Kaya Toast, Steamed Kaya Butter Bread and Roti Canai. */
+    static final List<String> KAYA_SIDE_CODES = List.of("K01", "K02", "F03");
+
+    static boolean offersKayaSide(MenuItem item) {
+        return item != null && KAYA_SIDE_CODES.contains(item.code());
+    }
 
     /** True when {@code text} is one of the "any request?" buttons and a dish is waiting for its note. */
     public boolean isNoteChip(String text) {
@@ -507,20 +519,25 @@ public final class KopiAssistant {
         }
         String t = text.trim();
         return t.equalsIgnoreCase(NO_REQUEST) || DRINK_NOTES.stream().anyMatch(t::equalsIgnoreCase)
-                || FOOD_NOTES.stream().anyMatch(t::equalsIgnoreCase);
+                || FOOD_NOTES.stream().anyMatch(t::equalsIgnoreCase)
+                || (t.equalsIgnoreCase(KAYA_SIDE) && offersKayaSide(state.pendingNoteItem()));
     }
 
     /** Friendly, optional: "Tell me if you want anything adjusted, like less sugar or less ice." */
     private static String adjustAsk(MenuItem item) {
         boolean drink = item.tags().contains("drink");
         return "Tell me if you'd like anything adjusted for **" + item.name() + "**, like "
-                + (drink ? "less sweet, less sugar or less ice" : "less spicy or no chilli")
+                + (drink ? "less sweet, less sugar or less ice"
+                        : offersKayaSide(item) ? "kaya on the side" : "less spicy or no chilli")
                 + ". Tap below or just type it.";
     }
 
     /** Adjustment chips for the dish plus "Confirm order" (nothing has to be picked). */
     private static List<String> adjustChips(MenuItem item) {
         List<String> chips = new ArrayList<>(item.tags().contains("drink") ? DRINK_NOTES : FOOD_NOTES);
+        if (offersKayaSide(item)) {
+            chips.add(0, KAYA_SIDE);
+        }
         chips.add("✅ Confirm order");
         return chips;
     }
@@ -539,6 +556,9 @@ public final class KopiAssistant {
         }
         List<String> all = new ArrayList<>(DRINK_NOTES);
         all.addAll(FOOD_NOTES);
+        if (offersKayaSide(item)) {
+            all.add(KAYA_SIDE);
+        }
         for (String chip : all) {
             if (chip.toLowerCase(Locale.ROOT).equals(text)) {
                 String old = "";

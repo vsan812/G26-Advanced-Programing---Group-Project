@@ -77,6 +77,12 @@
     -fx-prompt-text-fill: #b8aca0;
 }
 
+/* dots shown while the PIN box is empty (hidden once the staff types) */
+.pin-dots {
+    -fx-font-size: 23px;
+    -fx-text-fill: #b8aca0;
+}
+
 .login-error {
     -fx-font-size: 14px;
     -fx-font-family: "Fredoka Bold";

@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-15
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-08
 package my.edu.taylors.ap.ui.screens.controller;
@@ -23,6 +24,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import my.edu.taylors.ap.scenario.mine.CounterSale;
 import my.edu.taylors.ap.ui.screens.model.Bill;
 import my.edu.taylors.ap.ui.screens.model.CartLine;
 import my.edu.taylors.ap.ui.screens.model.Payment;
@@ -37,6 +39,7 @@ import my.edu.taylors.ap.ui.screens.util.Money;
 import my.edu.taylors.ap.ui.screens.util.Pricing;
 import my.edu.taylors.ap.ui.screens.util.Receipts;
 import my.edu.taylors.ap.ui.screens.util.TimeAgo;
+import my.edu.taylors.ap.ui.screens.util.TraceWindow;
 
 /**
  * Figma frames 18–19 – collect a bill: pick it, choose the method, type the cash received
@@ -76,6 +79,12 @@ public class StaffPaymentController {
     @FXML private Label serviceLabel;
     @FXML private Label roundingLabel;
     @FXML private Label totalLabel;
+    @FXML private HBox jarRow;
+    @FXML private Label jarPriceLabel;
+    @FXML private Label jarQtyLabel;
+    @FXML private Button jarMinusButton;
+    @FXML private Button jarPlusButton;
+    @FXML private Button jarRemoveButton;
     @FXML private HBox methodRow;
     @FXML private ToggleButton cashMethod;
     @FXML private ToggleButton cardMethod;
@@ -201,6 +210,59 @@ public class StaffPaymentController {
         } catch (IllegalArgumentException | IllegalStateException e) {
             Dialogs.warn("Payment not taken", e.getMessage());
         }
+    }
+
+    // ---- counter kaya jars (staff only: this screen is behind the staff login) ----------
+
+    @FXML
+    private void onJarPlus(ActionEvent event) {
+        if (bill != null) {
+            changeJars(bill.kayaJars() + 1);
+        }
+    }
+
+    @FXML
+    private void onJarMinus(ActionEvent event) {
+        if (bill != null) {
+            changeJars(bill.kayaJars() - 1);
+        }
+    }
+
+    @FXML
+    private void onJarRemove(ActionEvent event) {
+        changeJars(0);
+    }
+
+    /** Sets the jars on the shown bill; the totals come from Bill.price() (CounterSale + the orders' K3/K4). */
+    private void changeJars(int quantity) {
+        if (bill == null || lastPayment != null) {
+            return;                                   // nothing to add to, or the bill is already paid
+        }
+        try {
+            Bill updated = state.setKayaJars(bill.key(), quantity);
+            // trace: the staff action only (bill title, quantity, amount) - never any customer data
+            TraceWindow.note("staff.counter_item", "by", "staff", "item", "kaya_jar", "bill", updated.title(),
+                    "quantity", String.valueOf(quantity), "lineSen", String.valueOf(updated.jars().totalSen()));
+            bill = updated;
+            showBill();
+            refreshLeft();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            Dialogs.warn("Kaya jar", e.getMessage());
+        }
+    }
+
+    /** "2× Kaya jar 300 g (counter)   RM30.00" in the bill lines. */
+    private static HBox jarLine(CounterSale.Jars jars) {
+        javafx.scene.text.Text name = new javafx.scene.text.Text(jars.quantity() + "× " + CounterSale.KAYA_JAR_NAME);
+        name.getStyleClass().add("bill-line-text");
+        javafx.scene.text.TextFlow left = new javafx.scene.text.TextFlow(name);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        Label amount = new Label(Money.format(jars.subtotalSen()));
+        amount.getStyleClass().add("line-amount");
+        amount.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = new HBox(left, amount);
+        row.getStyleClass().add("order-card-line");
+        return row;
     }
 
     @FXML
@@ -354,6 +416,10 @@ public class StaffPaymentController {
                     .append(" · Change ").append(Money.format(p.changeSen())).append('\n');
         }
         sb.append("Amount collected ").append(Money.format(p.amountSen())).append("\n");
+        if (p.kayaJars() > 0) {
+            sb.append("Includes ").append(p.kayaJars()).append("× ").append(CounterSale.KAYA_JAR_NAME)
+                    .append(" ").append(Money.format(p.kayaJarSen())).append(" (counter sale)\n");
+        }
         for (String orderId : p.orderIds()) {
             sb.append("\n----------------------------------------\n");
             sb.append(state.findSentOrder(orderId).map(Receipts::text).orElse("Order " + orderId));
@@ -396,6 +462,16 @@ public class StaffPaymentController {
         for (CartLine line : bill.lines()) {
             billLines.getChildren().add(StaffCards.lineRow(line, "bill-line-text"));
         }
+        CounterSale.Jars jars = bill.jars();
+        if (jars.quantity() > 0) {
+            billLines.getChildren().add(jarLine(jars));
+        }
+        jarQtyLabel.setText(String.valueOf(jars.quantity()));
+        jarPriceLabel.setText(Money.format(CounterSale.KAYA_JAR_PRICE_SEN) + " each · max "
+                + CounterSale.MAX_JARS_PER_BILL + " · no service charge");
+        jarMinusButton.setDisable(jars.quantity() <= 0);
+        jarPlusButton.setDisable(jars.quantity() >= CounterSale.MAX_JARS_PER_BILL);
+        show(jarRemoveButton, jars.quantity() > 0);
         PriceBreakdown price = bill.price();
         subtotalLabel.setText(Money.format(price.subtotalSen()));
         serviceName.setText(Pricing.feeLabel(bill.dineIn()));
@@ -474,6 +550,11 @@ public class StaffPaymentController {
             for (CartLine line : lastPaidBill.lines()) {
                 receiptRows.getChildren().add(receiptLine(line.quantity() + "× " + line.item().name()
                         + (line.hasNote() ? " (" + line.note() + ")" : ""), Money.format(line.lineTotalSen())));
+            }
+            CounterSale.Jars jars = lastPaidBill.jars();
+            if (jars.quantity() > 0) {
+                receiptRows.getChildren().add(receiptLine(jars.quantity() + "× " + CounterSale.KAYA_JAR_NAME,
+                        Money.format(jars.subtotalSen())));
             }
             PriceBreakdown price = lastPaidBill.price();
             receiptRows.getChildren().add(receiptLine("Subtotal", Money.format(price.subtotalSen())));

@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude, 2026-12-15
 // AI-ASSISTED: Claude, 2026-12-07
 package my.edu.taylors.ap.ui.screens.controller;
 
@@ -26,12 +27,15 @@ public class StaffLoginController {
     @FXML private Button backButton;
     @FXML private VBox loginCard;
     @FXML private PasswordField pinField;
+    @FXML private Label pinDots;
     @FXML private Label errorLabel;
     @FXML private Button loginButton;
 
     @FXML
     private void initialize() {
         brandPanelController.bindWidthTo(staffLoginRoot);
+        // the dots show only while the box is empty, so the cursor stays in the middle of the box
+        pinDots.visibleProperty().bind(pinField.textProperty().isEmpty());
         // Only digits, at most 8 (like the 8 dots in Figma).
         pinField.textProperty().addListener((obs, oldText, newText) -> {
             if (newText != null && !newText.matches("\\d{0," + StaffAuth.MAX_DIGITS + "}")) {

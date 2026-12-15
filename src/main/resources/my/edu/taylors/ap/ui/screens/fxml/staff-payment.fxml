@@ -86,6 +86,19 @@
                                 </HBox>
                             </VBox>
 
+                            <!-- Staff only: counter sale of 300 g kaya jars (no menu code; never via the assistant) -->
+                            <HBox fx:id="jarRow" styleClass="jar-row" alignment="CENTER_LEFT">
+                                <VBox HBox.hgrow="ALWAYS">
+                                    <Label styleClass="jar-title" text="🫙 Kaya jar 300 g (counter sale)"/>
+                                    <Label fx:id="jarPriceLabel" styleClass="jar-sub" text="RM15.00 each · max 10"/>
+                                </VBox>
+                                <Button fx:id="jarMinusButton" styleClass="jar-btn" text="−" onAction="#onJarMinus"/>
+                                <Label fx:id="jarQtyLabel" styleClass="jar-qty" text="0" minWidth="-Infinity"/>
+                                <Button fx:id="jarPlusButton" styleClass="jar-btn" text="+" onAction="#onJarPlus"/>
+                                <Button fx:id="jarRemoveButton" styleClass="jar-remove" text="Remove"
+                                        onAction="#onJarRemove"/>
+                            </HBox>
+
                             <Label styleClass="method-head" text="Payment method"/>
                             <HBox fx:id="methodRow" styleClass="method-row">
                                 <ToggleButton fx:id="cashMethod" styleClass="method-tile" text="💵&#10;Cash"

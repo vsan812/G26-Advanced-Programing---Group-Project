@@ -6,6 +6,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Figma frame 14: "Laptop - Admin log in" (node 124:1000). -->
@@ -36,8 +37,12 @@
                             </HBox>
                             <Label styleClass="login-title" text="Staff login"/>
                             <Label styleClass="login-sub" text="Enter the staff PIN"/>
-                            <PasswordField fx:id="pinField" styleClass="pin-field" alignment="CENTER"
-                                           maxWidth="Infinity" onAction="#onLogin"/>
+                            <StackPane>
+                                <PasswordField fx:id="pinField" styleClass="pin-field" alignment="CENTER"
+                                               maxWidth="Infinity" onAction="#onLogin"/>
+                                <Label fx:id="pinDots" styleClass="pin-dots" text="• • • • • • • •"
+                                       mouseTransparent="true"/>
+                            </StackPane>
                             <Label fx:id="errorLabel" styleClass="login-error" wrapText="true" minHeight="-Infinity"
                                    visible="false" managed="false"/>
                             <Button fx:id="loginButton" styleClass="btn-login" text="Log in"

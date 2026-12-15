@@ -160,3 +160,20 @@
 .receipt-row { -fx-cursor: hand; }
 .receipt-row:hover { -fx-background-color: #f1e8de; }
 .receipt-row-view { -fx-font-size: 12px; -fx-text-fill: #8a6a4a; }
+
+/* staff-only counter sale: 300 g kaya jars added to the bill before payment */
+.jar-row {
+    -fx-background-color: #fbf2dc; -fx-background-radius: 12; -fx-padding: 10 14 10 14; -fx-spacing: 8;
+}
+.jar-title { -fx-font-size: 14.5px; -fx-font-family: "Fredoka Bold"; -fx-font-weight: normal; -fx-text-fill: kp-dark; }
+.jar-sub { -fx-font-size: 12.5px; -fx-text-fill: #8a6a4a; }
+.jar-btn {
+    -fx-background-color: white; -fx-background-radius: 14; -fx-border-color: #e8dccd; -fx-border-radius: 14;
+    -fx-min-width: 30; -fx-min-height: 30; -fx-max-width: 30; -fx-max-height: 30; -fx-padding: 0;
+    -fx-font-size: 15px; -fx-text-fill: kp-ink; -fx-cursor: hand;
+}
+.jar-btn:hover { -fx-background-color: #fff3e4; }
+.jar-qty { -fx-font-size: 16px; -fx-font-family: "Fredoka Bold"; -fx-font-weight: normal; -fx-text-fill: kp-ink;
+    -fx-min-width: 22; -fx-alignment: center; }
+.jar-remove { -fx-background-color: transparent; -fx-font-size: 13px; -fx-text-fill: #8a6a4a; -fx-cursor: hand; }
+.jar-remove:hover { -fx-underline: true; }

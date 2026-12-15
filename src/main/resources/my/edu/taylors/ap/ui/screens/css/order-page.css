@@ -206,7 +206,10 @@
 .mo-row {
     -fx-background-color: transparent;
     -fx-background-radius: 10;
-    -fx-padding: 4 6 4 6;
+    /* no side padding: the row's content is bound to (row width - 4) in OrderPageController.sentRow, so 6+6
+       padding made it wider than the button; centred, the icon sat left of "Sent orders" and "›" was clipped */
+    -fx-padding: 4 0 4 0;
+    -fx-alignment: center-left;
     -fx-cursor: hand;
 }
 
