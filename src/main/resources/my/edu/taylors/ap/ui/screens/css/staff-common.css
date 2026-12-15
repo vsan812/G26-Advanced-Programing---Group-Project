@@ -265,6 +265,22 @@
     -fx-background-color: #e9dccb;
 }
 
+.btn-danger-sm {
+    -fx-background-color: white;
+    -fx-background-radius: 9;
+    -fx-border-color: #c9503f;
+    -fx-border-radius: 9;
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 13.5px;
+    -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal;
+    -fx-text-fill: #b13a2a;
+    -fx-cursor: hand;
+}
+
+.btn-danger-sm:hover {
+    -fx-background-color: #fdf2ef;
+}
 .btn-dark-lg {
     -fx-background-color: linear-gradient(to right, #5a3d2b 0%, #2e1d14 100%);
     -fx-background-radius: 12;
@@ -292,7 +308,8 @@
 .btn-dark-lg:disabled,
 .btn-soft-lg:disabled,
 .btn-dark-sm:disabled,
-.btn-soft-sm:disabled {
+.btn-soft-sm:disabled
+.btn-danger-sm:disabled {
     -fx-opacity: 0.5;
 }
 

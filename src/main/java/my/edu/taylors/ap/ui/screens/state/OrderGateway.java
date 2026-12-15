@@ -66,6 +66,10 @@ public interface OrderGateway {
     /** Cancels an order through the real tool (only the session that placed it, within its time limit). */
     void cancel(String sessionId, String orderId) throws Exception;
 
+    /** Staff cancels an open order (RECEIVED or READY). Does nothing in the standalone preview. */
+    default void staffCancel(String orderId) {
+    }
+
     /** Staff took payment: the order is finished (status COMPLETED). */
     void complete(String orderId);
 

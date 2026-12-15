@@ -1184,6 +1184,24 @@ public final class AppState {
         fire(cartListeners); // stock goes back on the menu
     }
 
+    /** Staff cancels a customer's whole order so a correct one can be placed. */
+    public void staffCancelOrder(String orderId) {
+        if (!staffLoggedIn) {
+            throw new IllegalStateException("Only staff can cancel an order for a customer");
+        }
+        SentOrder order = findSentOrder(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("No order " + orderId));
+        if (order.isCancelled() || order.isPaid()) {
+            throw new IllegalStateException("Order " + orderId + " cannot be cancelled (already cancelled or paid)");
+        }
+        if (gateway != null) {
+            gateway.staffCancel(orderId);
+        }
+        order.staffCancel();
+        fire(orderListeners);
+        fire(cartListeners); // stock goes back on the menu
+    }
+
     public List<SentOrder> getSentOrders() {
         return Collections.unmodifiableList(sentOrders);
     }

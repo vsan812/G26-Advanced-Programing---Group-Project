@@ -27,6 +27,9 @@ public final class SentOrder {
     /** Chat session of the customer who sent it (so a customer only sees their own orders). */
     private String owner = "";
 
+    /** True when staff cancelled it (not the customer). Not saved, so after a restart it shows as a normal cancel. */
+    private boolean cancelledByStaff;
+
     public SentOrder(OrderDraft order, Instant sentAt, Duration cancelWindow) {
         if (order.orderId().isEmpty()) {
             throw new IllegalArgumentException("A sent order needs an id");
@@ -123,6 +126,22 @@ public final class SentOrder {
     /** Cancelled elsewhere (for example by the AI in chat): just show it as cancelled. */
     public void markCancelled() {
         status = Status.CANCELLED;
+    }
+
+    public boolean isCancelledByStaff() {
+        return cancelledByStaff;
+    }
+
+    /** Staff cancels the whole order (for example a wrong item). Not allowed once paid or already cancelled. */
+    public void staffCancel() {
+        if (isCancelled()) {
+            throw new IllegalStateException("Order " + id() + " is already cancelled");
+        }
+        if (isPaid()) {
+            throw new IllegalStateException("Order " + id() + " is already paid and cannot be cancelled");
+        }
+        status = Status.CANCELLED;
+        cancelledByStaff = true;
     }
 
     /** Staff: "Start preparing" / "Mark ready". */

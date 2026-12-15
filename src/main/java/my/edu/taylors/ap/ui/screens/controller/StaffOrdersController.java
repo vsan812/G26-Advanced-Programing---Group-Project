@@ -34,6 +34,9 @@ import my.edu.taylors.ap.ui.screens.model.SentOrder;
 import my.edu.taylors.ap.ui.screens.navigation.Route;
 import my.edu.taylors.ap.ui.screens.state.AppState;
 import my.edu.taylors.ap.ui.screens.util.Money;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import my.edu.taylors.ap.ui.screens.util.Dialogs;
 
 /** Figma frame 17 – every order of the day with search, type and status filters and row actions. */
 public class StaffOrdersController {
@@ -269,7 +272,7 @@ public class StaffOrdersController {
         action.getStyleClass().add("cell-action");
         action.setAlignment(Pos.CENTER_LEFT);
         if (o.isCancelled()) {
-            Label note = new Label("Cancelled by customer");
+            Label note = new Label(o.isCancelledByStaff() ? "Cancelled by staff" : "Cancelled by customer");
             note.getStyleClass().add("cell-muted");
             note.setWrapText(true);
             note.setMinHeight(Region.USE_PREF_SIZE);
@@ -282,6 +285,24 @@ public class StaffOrdersController {
             Button pay = StaffCards.payButton(o);
             if (pay != null) {
                 action.getChildren().add(pay);
+            }
+            if (!o.isPaid()) {
+                Button cancelBtn = new Button("✖ Cancel order");
+                cancelBtn.getStyleClass().add("btn-danger-sm");
+                cancelBtn.setOnAction(e -> {
+                    ButtonType yes = new ButtonType("Cancel order", ButtonBar.ButtonData.OK_DONE);
+                    ButtonType no = new ButtonType("Keep", ButtonBar.ButtonData.CANCEL_CLOSE);
+                    var answer = Dialogs.ask("Cancel order " + o.id(),
+                            "Cancel this whole order? The customer will need a new order with the correct items.", yes, no);
+                    if (answer.isPresent() && answer.get() == yes) {
+                        try {
+                            state.staffCancelOrder(o.id());
+                        } catch (RuntimeException ex) {
+                            Dialogs.error("Cannot cancel", ex.getMessage(), null);
+                        }
+                    }
+                });
+                action.getChildren().add(cancelBtn);
             }
             if (action.getChildren().isEmpty()) {
                 Label done = new Label("✓ Done");

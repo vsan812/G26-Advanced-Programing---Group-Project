@@ -230,6 +230,12 @@ public final class RealOrderGateway implements OrderGateway {
     }
 
     @Override
+    public synchronized void staffCancel(String orderId) {
+        update(o -> o.orderId().equalsIgnoreCase(orderId), OrderRecord.STATUS_CANCELLED);
+        TraceWindow.note("staff.order.cancelled", "orderId", orderId, "by", "staff");
+    }
+
+    @Override
     public synchronized void completeTable(int tableNo) {
         update(o -> o.dineIn() && String.valueOf(tableNo).equals(o.tableNumber().trim()), STATUS_COMPLETED);
     }
