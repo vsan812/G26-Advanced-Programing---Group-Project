@@ -128,6 +128,14 @@
 .btn-confirm-pay:hover { -fx-background-color: #278a4f; }
 .btn-confirm-pay:disabled { -fx-opacity: 0.5; }
 
+.btn-cancel-pay {
+    -fx-background-color: white; -fx-background-radius: 14;
+    -fx-border-color: #c9503f; -fx-border-radius: 14;
+    -fx-padding: 14 18 14 18; -fx-font-size: 17px; -fx-font-family: "Fredoka Bold";
+    -fx-font-weight: normal; -fx-text-fill: #b13a2a; -fx-cursor: hand;
+}
+.btn-cancel-pay:hover { -fx-background-color: #fdf2ef; }
+
 /* ---- payment received (frame 19) ---- */
 .done-pane { -fx-spacing: 10; -fx-padding: 12 0 12 0; }
 .done-check {
@@ -155,6 +163,7 @@
 .compact .bill-title { -fx-font-size: 21px; }
 .compact .method-tile { -fx-padding: 8 4 8 4; }
 .compact .btn-confirm-pay { -fx-padding: 10 16 10 16; }
+.compact .btn-cancel-pay { -fx-padding: 10 16 10 16; }
 
 /* collected-today receipts can be clicked to open the full receipt */
 .receipt-row { -fx-cursor: hand; }

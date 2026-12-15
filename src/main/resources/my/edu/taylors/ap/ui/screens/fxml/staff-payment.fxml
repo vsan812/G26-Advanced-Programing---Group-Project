@@ -139,8 +139,12 @@
                             <Label fx:id="otherMethodNote" styleClass="other-note" wrapText="true" minHeight="-Infinity"
                                    visible="false" managed="false"/>
 
-                            <Button fx:id="confirmButton" styleClass="btn-confirm-pay" text="✅ Confirm payment · RM8.00"
-                                    maxWidth="Infinity" onAction="#onConfirm"/>
+                            <HBox spacing="12">
+                                <Button fx:id="cancelBillButton" styleClass="btn-cancel-pay" text="✖ Cancel order"
+                                        maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onCancelBill"/>
+                                <Button fx:id="confirmButton" styleClass="btn-confirm-pay" text="✅ Confirm payment · RM8.00"
+                                        maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onConfirm"/>
+                            </HBox>
                         </VBox>
 
                         <!-- Frame 19: payment received -->

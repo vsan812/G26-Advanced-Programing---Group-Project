@@ -40,6 +40,8 @@ import my.edu.taylors.ap.ui.screens.util.Pricing;
 import my.edu.taylors.ap.ui.screens.util.Receipts;
 import my.edu.taylors.ap.ui.screens.util.TimeAgo;
 import my.edu.taylors.ap.ui.screens.util.TraceWindow;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 
 /**
  * Figma frames 18–19 – collect a bill: pick it, choose the method, type the cash received
@@ -102,6 +104,7 @@ public class StaffPaymentController {
     @FXML private Label cashError;
     @FXML private Label otherMethodNote;
     @FXML private Button confirmButton;
+    @FXML private Button cancelBillButton;
     @FXML private VBox donePane;
     @FXML private Label doneSub;
     @FXML private VBox paidReceipt;
@@ -263,6 +266,31 @@ public class StaffPaymentController {
         HBox row = new HBox(left, amount);
         row.getStyleClass().add("order-card-line");
         return row;
+    }
+
+    @FXML
+    private void onCancelBill(ActionEvent event) {
+        if (bill == null) {
+            return;
+        }
+        Bill target = bill;
+        ButtonType yes = new ButtonType("Cancel order", ButtonBar.ButtonData.OK_DONE);
+        ButtonType no = new ButtonType("Keep", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var answer = Dialogs.ask("Cancel " + target.title(),
+                "Cancel all unpaid orders in this bill (" + String.join(", ", target.orderIds())
+                        + ")? The customer will need a new order with the correct items.", yes, no);
+        if (answer.isEmpty() || answer.get() != yes) {
+            return;
+        }
+        try {
+            for (var order : new java.util.ArrayList<>(target.orders())) {
+                if (!order.isCancelled() && !order.isPaid()) {
+                    state.staffCancelOrder(order.id());
+                }
+            }
+        } catch (RuntimeException e) {
+            Dialogs.warn("Cannot cancel", e.getMessage());
+        }
     }
 
     @FXML
