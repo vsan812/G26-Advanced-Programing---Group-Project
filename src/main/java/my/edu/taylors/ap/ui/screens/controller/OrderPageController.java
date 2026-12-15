@@ -220,7 +220,7 @@ public class OrderPageController {
         takeawayToTableButton.setManaged(hasTable);
         takeawayToTableButton.setDisable(false);
         takeawayToTableButton.setText(state.isDineIn()
-                ? "🥡 Also want takeaway? Add a takeaway order for Table " + state.getTableNo()
+                ? "🥡 Also want takeaway? Confirm your dine-in order first!"
                 : "🍽 Back to dine in at Table " + state.getTableNo());
         showOrderType();
         relayout();
