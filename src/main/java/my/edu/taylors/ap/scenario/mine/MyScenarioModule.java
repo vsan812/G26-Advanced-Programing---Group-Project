@@ -67,6 +67,9 @@ public class MyScenarioModule implements ScenarioModule {
         JsonStore<StoredQuote> quotes = JsonStore.of(runtimeDir.resolve("quotes.json"), StoredQuote.class);
         this.tools = new MyKopitiamTools(service, orders, quotes, clock);
 
+        cleanupOldMemoryFiles(runtimeDir.resolve("memory"));   // NEW: wipe stale chat memory on startup
+
+
         // B3: built once here, reused for every structured-extraction call.
         this.extractor = AiServices.builder(OrderExtractor.class)
                 .chatModel(model)
@@ -78,34 +81,44 @@ public class MyScenarioModule implements ScenarioModule {
             return;
         }
 
-        LocalDate today = LocalDate.now();
-        List<String> deleted = new ArrayList<>();
+        Path marker = memoryDir.resolve(".last-cleanup");
+        LocalDate today = LocalDate.now(clock);
 
+        try {
+            if (Files.exists(marker)) {
+                LocalDate lastRun = LocalDate.parse(Files.readString(marker).trim());
+                if (!lastRun.isBefore(today)) {
+                    return; // already cleaned today, e.g. app restarted twice this morning
+                }
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // unreadable/corrupt marker: fall through and clean anyway
+        }
+
+        List<String> deleted = new ArrayList<>();
         try (Stream<Path> files = Files.list(memoryDir)) {
             files.filter(Files::isRegularFile)
                     .filter(p -> p.getFileName().toString().endsWith(".json"))
                     .forEach(p -> {
                         try {
-                            Instant lastModified = Files.getLastModifiedTime(p).toInstant();
-                            LocalDate fileDate = lastModified.atZone(ZoneId.systemDefault()).toLocalDate();
-                            if (fileDate.isBefore(today)) {
-                                Files.deleteIfExists(p);
-                                deleted.add(p.getFileName().toString());
-                            }
+                            Files.delete(p);
+                            deleted.add(p.getFileName().toString());
                         } catch (IOException ignored) {
-                            // a single bad file shouldn't stop the cleaning or crash startup
                         }
                     });
         } catch (IOException ignored) {
-            // never let it block the app from starting
+        }
+
+        try {
+            Files.writeString(marker, today.toString());
+        } catch (IOException ignored) {
         }
 
         if (!deleted.isEmpty()) {
-            trace.log("memory.cleanup", Map.of(
-                    "deletedCount", deleted.size(),
-                    "deletedFiles", deleted));
+            trace.log("memory.cleanup", Map.of("deletedCount", deleted.size(), "deletedFiles", deleted));
         }
     }
+
 
     @Override
     public Scenario scenario() {
