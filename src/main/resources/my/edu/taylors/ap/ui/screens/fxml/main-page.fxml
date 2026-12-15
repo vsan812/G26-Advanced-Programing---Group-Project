@@ -76,7 +76,7 @@
                                 <VBox styleClass="pk-head-text" HBox.hgrow="ALWAYS">
                                     <Label styleClass="pk-title" text="LYS Kopi AI picks for you"
                                            wrapText="true" minHeight="-Infinity"/>
-                                    <Label styleClass="pk-sub" text="Chosen by qwen2.5:3b for the time of day"
+                                    <Label styleClass="pk-sub" text="We are here to listen to all you need"
                                            wrapText="true" minHeight="-Infinity"/>
                                 </VBox>
                                 <Button fx:id="newPicksButton" styleClass="pk-new" text="↻ New picks"
