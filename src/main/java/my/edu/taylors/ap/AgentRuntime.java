@@ -69,13 +69,9 @@ public final class AgentRuntime implements AutoCloseable {
         Path scenarioDir = config.scenariosDir().resolve(profile.scenario().folder());
         ScenarioModule module = ScenarioModules.create(profile, scenarioDir, runtime, model, trace, clock);
 
-        // TODO [B2] enable RAG once KnowledgeBase is implemented:
         KnowledgeBase kb = KnowledgeBase.openOrBuild(scenarioDir.resolve("docs"), runtime.resolve("embeddings.json"), trace);
         ContentRetriever retriever = kb.retriever();
         trace.log("rag", Map.of("rebuilt", kb.wasRebuilt()));
-
-        // ContentRetriever retriever = null;
-        // trace.log("rag", Map.of("enabled", retriever != null));
 
         FileChatMemoryStore memory = new FileChatMemoryStore(runtime.resolve("memory"));
 
