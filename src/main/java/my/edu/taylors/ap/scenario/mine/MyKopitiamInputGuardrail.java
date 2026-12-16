@@ -62,7 +62,13 @@ public class MyKopitiamInputGuardrail implements InputGuardrail{
             "\\b(write|code|make|create|build|program)\\b.{0,30}\\b(game|program|app|website|script|essay|poem|story|song|lyrics)\\b"
                     + "|\\btell me (a |an )?(fun |funny |short |long )?(story|joke|poem)"
                     + "|\\b(homework|assignment|exam question)\\b"
-                    + "|\\bsolve\\b.{0,25}\\b(equation|math|maths|question)\\b",
+                    + "|\\bsolve\\b.{0,25}\\b(equation|math|maths|question)\\b"
+                    + "|\\bsolve\\b.{0,25}\\b(equation|math|maths|question|problem)\\b"
+                    + "|\\b(what is|what's|whats|calculate|compute)\\b\\s*\\d[\\d.,]*\\s*(\\+|-|\\*|x|\u00D7|\u00F7|/|\\^|plus|minus|times|multiplied by|divided by)\\s*\\d"
+                    + "|^\\s*\\d{1,4}(\\.\\d+)?(\\s*(\\+|-|\\*|x|\u00D7|\u00F7|/|\\^|plus|minus|times|divided by)\\s*\\d{1,4}(\\.\\d+)?)+\\s*(=\\s*\\??)?\\s*$"
+                    + "|\\b(square root|cube root|derivative|integral|calculus|algebra|trigonometry|pythagoras|prime numbers?)\\b"
+                    + "|\\b(stock price|bitcoin|crypto|lottery|horoscope|football score|movie recommendation|prime minister|president of|capital of)\\b"
+                    + "|\\b(translate|debug)\\b.{0,40}\\b(this|code|sentence|text|paragraph)\\b",
             Pattern.CASE_INSENSITIVE);
 
     // make sure trace not change and keep it original
