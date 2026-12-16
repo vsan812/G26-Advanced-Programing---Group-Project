@@ -26,7 +26,10 @@ public class MyKopitiamService {
 
     public MyKopitiamService (List<MenuItem> menu, MyKopitiamRules rules, Clock clock) {
         this.menuByCode = menu.stream().collect(Collectors.toMap(
-                m -> m.code().toUpperCase(Locale.ROOT), Function.identity(), (a, b) -> a, LinkedHashMap::new));
+                m -> m.code().toUpperCase(Locale.ROOT),
+                Function.identity(),
+                (a, b) -> a,
+                LinkedHashMap::new));
         this.rules = rules;
         this.clock = clock;
     }
