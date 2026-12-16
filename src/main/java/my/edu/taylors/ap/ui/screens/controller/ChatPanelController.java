@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-16
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
@@ -44,6 +45,11 @@ import my.edu.taylors.ap.ui.screens.util.KopiAssistant;
  * so it is rebuilt unchanged when the customer switches between the Menu and Order pages.
  */
 public class ChatPanelController {
+
+    static final String QUILLMARK = "generated";
+
+    /** MCP bonus chip: asks the AI to save the receipt with its write_file tool (the app itself writes nothing). */
+    static final String SAVE_RECEIPT_CHIP = "🧾 Save my receipt";
 
     /** Prompt cards in the welcome block (frame 4); hidden once the conversation starts. */
     private static final List<String> PROMPTS = List.of(
@@ -133,6 +139,7 @@ public class ChatPanelController {
         }
         showQuickReplies();
         state.addQuickReplyListener(this::showQuickReplies);
+        state.addOrderListener(() -> Platform.runLater(this::showQuickReplies));   // receipt chip after a new order
 
         if (!state.getChatLog().isEmpty()) {
             scrollToBottom();
@@ -448,6 +455,11 @@ public class ChatPanelController {
 
     /** Free chat goes to the real agent; the UI's own buttons (confirm, tell me about) keep their cards. */
     private boolean useRealAi(String text) {
+        return routesToAi(state, assistant, text);
+    }
+
+    /** The routing rule of {@link #useRealAi}, without the FXML panel (so it can be unit tested). */
+    static boolean routesToAi(AppState state, KopiAssistant assistant, String text) {
         if (!state.hasAi() || state.isAwaitingAllergyCheck() || assistant.isNoteChip(text) || assistant.isClosingText(text)
                 || (!ALL_CHAT_TO_AI && (assistant.isOrderText(text) || assistant.isServiceModeText(text)))) {
             return false;
@@ -483,6 +495,11 @@ public class ChatPanelController {
         if (!hints.isEmpty()) {
             info.append(String.join("; ", hints)).append(". ");
         }
+        // MCP bonus: tell the AI the only folder the filesystem tool may write a receipt to (same folder McpSupport gets)
+        if (customerText != null && customerText.toLowerCase(Locale.ROOT).contains("receipt")) {
+            info.append("The receipts folder for the file tool is ")
+                    .append(java.nio.file.Path.of("runtime", "exports").toAbsolutePath()).append(". ");
+        }
         // the app's own menu parser knows the real codes: give them to the AI so it never guesses (B7 wrong codes)
         String codes = assistant.itemCodesHint(customerText);
         if (!codes.isEmpty()) {
@@ -493,10 +510,7 @@ public class ChatPanelController {
         // No other table's orders are ever sent, so "my previous order" gets a real answer without a leak.
         List<String> mine = new java.util.ArrayList<>();
         for (var sent : state.getSentOrders()) {
-            boolean sameChat = sent.owner().equals(state.sessionId());
-            boolean sameTable = state.isDineIn() && state.getTableNo() > 0 && sent.dineIn()
-                    && sent.order().tableNo() == state.getTableNo();
-            if (sameChat || sameTable) {
+            if (isOwnOrder(state, sent)) {
                 List<String> items = new java.util.ArrayList<>();
                 for (var line : sent.order().lines()) {
                     items.add(line.quantity() + " x " + line.item().name());
@@ -540,6 +554,39 @@ public class ChatPanelController {
             return "";                                   // nothing the AI needs to know: send the customer's words alone
         }
         return info.append("Do not add these again unless the customer asks.)").toString();
+    }
+
+    /** This customer's own order: same chat, or same dine-in table (checkOrderStatus's canSee rule). */
+    static boolean isOwnOrder(AppState state, my.edu.taylors.ap.ui.screens.model.SentOrder sent) {
+        boolean sameChat = sent.owner().equals(state.sessionId());
+        boolean sameTable = state.isDineIn() && state.getTableNo() > 0 && sent.dineIn()
+                && sent.order().tableNo() == state.getTableNo();
+        return sameChat || sameTable;
+    }
+
+    /** The newest order of this customer that is not cancelled, for the "Save my receipt" chip. */
+    static Optional<String> latestOwnOrderId(AppState state) {
+        List<my.edu.taylors.ap.ui.screens.model.SentOrder> sent = state.getSentOrders();
+        for (int i = sent.size() - 1; i >= 0; i--) {
+            if (isOwnOrder(state, sent.get(i)) && !sent.get(i).isCancelled()) {
+                return Optional.of(sent.get(i).id());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The words the receipt chip sends, exactly as if the customer typed them. */
+    static String receiptRequest(String orderId) {
+        return "save my receipt for " + orderId;
+    }
+
+    /**
+     * Shown only when there is an own order and the text would really reach the AI (not offline, not while the
+     * allergy question waits), because only the AI's MCP write_file tool saves the file.
+     */
+    static Optional<String> receiptChipRequest(AppState state, KopiAssistant assistant) {
+        return latestOwnOrderId(state).map(ChatPanelController::receiptRequest)
+                .filter(text -> routesToAi(state, assistant, text));
     }
 
     /** True when the words look like an order or a change to one (so the AI needs the table / takeaway info). */
@@ -709,6 +756,21 @@ public class ChatPanelController {
             chip.setMinWidth(Region.USE_PREF_SIZE);
             chip.setOnAction(e -> onQuickReply(quick));
             quickReplies.getChildren().add(chip);
+        }
+        if (receiptChipRequest(state, assistant).isPresent()) {
+            Button receipt = new Button(SAVE_RECEIPT_CHIP);
+            receipt.getStyleClass().add("qr");
+            receipt.setMinWidth(Region.USE_PREF_SIZE);
+            receipt.setOnAction(e -> {
+                // the latest order id at click time; same path as a typed message (sendUserMessage -> AI)
+                Optional<String> request = receiptChipRequest(state, assistant);
+                if (request.isPresent()) {
+                    sendUserMessage(request.get());
+                } else {
+                    showQuickReplies();       // no longer available (order cancelled, AI offline): hide it
+                }
+            });
+            quickReplies.getChildren().add(receipt);
         }
     }
 
