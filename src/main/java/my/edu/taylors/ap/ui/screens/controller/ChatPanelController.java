@@ -1,3 +1,4 @@
+// AI-ASSISTED: Claude Code, 2026-12-16
 // AI-ASSISTED: Claude, 2026-12-13
 // AI-ASSISTED: Claude Code, 2026-12-13
 // AI-ASSISTED: Claude, 2026-12-13
@@ -482,6 +483,11 @@ public class ChatPanelController {
         }
         if (!hints.isEmpty()) {
             info.append(String.join("; ", hints)).append(". ");
+        }
+        // MCP bonus: tell the AI the only folder the filesystem tool may write a receipt to (same folder McpSupport gets)
+        if (customerText != null && customerText.toLowerCase(Locale.ROOT).contains("receipt")) {
+            info.append("The receipts folder for the file tool is ")
+                    .append(java.nio.file.Path.of("runtime", "exports").toAbsolutePath()).append(". ");
         }
         // the app's own menu parser knows the real codes: give them to the AI so it never guesses (B7 wrong codes)
         String codes = assistant.itemCodesHint(customerText);
